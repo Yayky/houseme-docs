@@ -1,0 +1,10 @@
+# local working notes, not group material
+docs/RESUME-NOTES.md
+
+# Blender backups
+*.blend1
+
+# tooling
+node_modules/
+.venv/
+__pycache__/

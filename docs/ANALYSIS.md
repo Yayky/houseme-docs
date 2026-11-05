@@ -372,7 +372,7 @@ Full part list, quantities and wiring warnings live in `HARDWARE-BOM.md`. Summar
 | OWASP ZAP, Burp Community, nmap        | Testing our own deployed site                              | Adam, Andrei           |
 | Nginx or similar                       | Web server — Nginx                                         | Vivien                 |
 | HTML/JS dashboard                      | Display — plain JavaScript with Chart.js                   | Vivien                 |
-| To be decided                          | REST API between the database and the dashboard            | Vivien                 |
+| PHP                                    | REST API between the database and the dashboard            | Vivien                 |
 
 ---
 

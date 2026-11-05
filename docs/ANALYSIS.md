@@ -258,10 +258,8 @@ MoSCoW. IDs carry across to the design and validation documents.
 
 ### 6.1 On instrumenting two rooms of six
 
-This is the single line keeping the project inside six weeks, and it is a choice rather than a
-compromise. Four more identical rooms would add wiring hours and nothing to the argument. Two
-instrumented rooms give a comparison — one on the cold side, one on the warm side — which is more
-interesting than six rooms of the same reading.
+This is the single line keeping the project inside six weeks, and it is a choice rather than a compromise. Four more identical rooms would add wiring hours and nothing to the argument.
+Two instrumented rooms give a comparison — one on the cold side, one on the warm side — which is more interesting than six rooms of the same reading.
 
 ---
 

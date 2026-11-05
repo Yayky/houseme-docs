@@ -11,11 +11,11 @@ set -euo pipefail
 
 # ---------------------------------------------------------------- fill this in
 declare -A TEAM=(
-  [Kaloyan]="GITHUB-USERNAME-HERE"
-  [Joensley]="GITHUB-USERNAME-HERE"
-  [Vivien]="GITHUB-USERNAME-HERE"
-  [Adam]="GITHUB-USERNAME-HERE"
-  [Andrei]="GITHUB-USERNAME-HERE"
+  [Kaloyan]="Kaloyan-Ilarionov"
+  [Joensley]="joensleycristina2-ops"
+  [Vivien]="vivienbk"
+  [Adam]="BallaAdamLevente"
+  [Andrei]="o_andrei"
 )
 # ------------------------------------------------------------------------------
 
@@ -34,21 +34,25 @@ done
 [[ $missing -eq 1 ]] && { echo "Fill in the usernames at the top of this script first." >&2; exit 1; }
 
 say "Checking the usernames exist"
+declare -A VALID=()
+bad=0
 for name in "${!TEAM[@]}"; do
   u="${TEAM[$name]}"
   if gh api "users/$u" --jq .login >/dev/null 2>&1; then
     echo "  ok    $name -> $u"
+    VALID[$name]="$u"
   else
-    echo "  WRONG $name -> $u  (no such GitHub user)" >&2
-    exit 1
+    warn "$name -> $u is not a GitHub user. Skipping them, inviting everyone else."
+    bad=1
   fi
 done
+[[ ${#VALID[@]} -eq 0 ]] && { echo "No valid usernames. Nothing to do." >&2; exit 1; }
 
 # ---------------------------------------------------------------- repos
 say "Inviting to repositories with push access"
 for repo in "${REPOS[@]}"; do
-  for name in "${!TEAM[@]}"; do
-    u="${TEAM[$name]}"
+  for name in "${!VALID[@]}"; do
+    u="${VALID[$name]}"
     if gh api --method PUT "repos/$OWNER/$repo/collaborators/$u" -f permission=push >/dev/null 2>&1; then
       echo "  $repo <- $u"
     else
@@ -59,17 +63,22 @@ done
 
 # ---------------------------------------------------------------- project board
 say "Adding to the project board with write access"
-LOGINS=$(printf '"%s",' "${TEAM[@]}" | sed 's/,$//')
-gh api graphql -f query="mutation {
-  updateProjectV2Collaborators(input: {
-    projectId: \"$PROJECT_ID\",
-    collaborators: [$(for u in "${TEAM[@]}"; do printf '{userId: null, role: WRITER, login: \\\"%s\\\"},' "$u"; done | sed 's/,$//')]
-  }) { clientMutationId }
-}" >/dev/null 2>&1 && echo "  board access granted" || {
+# The API takes user node IDs, not logins — there is no login field on ProjectV2Collaborator.
+COLLAB=""
+for name in "${!VALID[@]}"; do
+  uid=$(gh api "users/${VALID[$name]}" --jq .node_id)
+  COLLAB="$COLLAB{userId:\"$uid\", role: WRITER},"
+done
+COLLAB="${COLLAB%,}"
+if gh api graphql -f query="mutation{ updateProjectV2Collaborators(input:{projectId:\"$PROJECT_ID\", collaborators:[$COLLAB]}){ collaborators(first:20){ nodes { ... on User { login } } } } }" \
+     --jq '.data.updateProjectV2Collaborators.collaborators.nodes[].login' 2>/dev/null; then
+  echo "  board access granted"
+else
   warn "Could not set board collaborators through the API."
-  warn "Do it in the UI instead: project -> ... -> Settings -> Manage access -> Invite collaborators"
-  warn "Give each person the Write role."
-}
+  warn "Do it in the UI: project -> ... -> Settings -> Manage access -> Invite collaborators, role Write"
+fi
+
+[[ $bad -eq 1 ]] && warn "One or more usernames were skipped. Fix them above and re-run."
 
 say "Done"
 cat <<NOTE

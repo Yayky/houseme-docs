@@ -370,8 +370,9 @@ Full part list, quantities and wiring warnings live in `HARDWARE-BOM.md`. Summar
 | pfSense                                | Perimeter and internal firewalls                           | Adam                   |
 | ModSecurity + OWASP Core Rule Set      | Web application firewall — a different layer from pfSense | Adam                   |
 | OWASP ZAP, Burp Community, nmap        | Testing our own deployed site                              | Adam, Andrei           |
-| Nginx or similar                       | Web server — **choice open**                        | Vivien                 |
-| HTML/JS dashboard                      | Display — **framework open**                        | Vivien                 |
+| Nginx or similar                       | Web server — Nginx                                         | Vivien                 |
+| HTML/JS dashboard                      | Display — plain JavaScript with Chart.js                   | Vivien                 |
+| To be decided                          | REST API between the database and the dashboard            | Vivien                 |
 
 ---
 

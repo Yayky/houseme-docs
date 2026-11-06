@@ -98,14 +98,43 @@ resource-intensive. Shipping containers are a plausible answer because they are:
 - **Structurally strong and stackable**, so the primary structure already exists.
 - **Widely available as surplus**, so reusing them diverts construction waste.
 
-Low cost must not mean low comfort, and that is where the ICT problem starts. A steel box is poorly
-insulated, overheats, and holds moisture. Two specific problems follow, and they are the two this MVP
-targets:
+### 2.1 Why the building has a common area
 
-**A. Shared space that nobody owns.** In a building where the common area belongs to everyone, no
-single tenant has a reason to switch anything off. Lights and heating run in a room that is empty most
-of the day and the operator pays for it. This is a measurement problem before it is a control problem:
-nobody currently knows how empty the space actually is.
+This is the question the whole concept rests on, so it is worth answering plainly rather than assuming
+it is obvious.
+
+**A 20 ft container gives about 14 m² of floor.** That is a perfectly normal size for a room to live in
+— but only if the kitchen and the living space are somewhere else. Put a kitchen and a sitting area
+inside every unit and one of two things happens: either the unit has to grow, and the cost per resident
+grows with it, or the kitchen takes a third of the room and nobody wants to live there. Either way the
+affordability argument is gone, and affordability is the entire point.
+
+So the common area is **not an amenity added on top. It is what lets the private rooms be small enough
+to be cheap.** Six rooms share one kitchen, one dining table and one lounge on the ground floor, and
+each resident gets a 14 m² room rather than a 14 m² room with a hob in the corner of it. Shared student
+housing already works exactly this way. Containers only make it sharper, because a container is a fixed
+size — you cannot widen it by half a metre when the layout does not fit.
+
+That trade is also what creates our ICT problem, which is the part that matters here. **In a private
+room the resident is their own switch:** they pay for the electricity, they are standing next to the
+light, and they have every reason to turn it off. **A shared room has neither of those things.** Its
+electricity goes into the service charge, which everyone pays and no one controls, so no resident has a
+reason to switch anything off on the way out — and if one of them did, there would be no way to see
+that it made any difference.
+
+That is why the common area, and not a bedroom, is where this project puts its sensors.
+
+### 2.2 The two problems this MVP targets
+
+Low cost must not mean low comfort, and that is where the ICT problem starts. A steel box is poorly
+insulated, overheats, and holds moisture. Two specific problems follow:
+
+**A. Shared space that nobody owns.** Lights run in a room that is empty most of the day, and the
+operator pays for it. The reason is in 2.1: the incentive to switch off and the ability to see the
+effect both sit with the wrong person. But before it is a control problem it is a **measurement**
+problem — right now nobody, operator included, knows what share of the day that space is actually
+empty. Nobody has ever counted. So we measure it first, then act on it, and then measure what acting
+on it saved.
 
 **B. Damp discovered too late.** Warm, humid indoor air meets a cold steel wall and condenses on it.
 Mould follows. Today the operator finds out when a tenant complains, which is after the damage. The
@@ -118,6 +147,21 @@ no form and no stored personal data in this version (W10).
 
 A smart building also produces data that has to be collected, stored, shown over a network, and
 secured. That is not a side effect — it is half the project.
+
+### 2.3 What each feature is for
+
+Every sensor in this project is here to answer one of the problems above. Nothing is in the model
+because it was available.
+
+| Feature                                                              | The problem it answers                                                                                                          | How we show it worked                                                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Motion sensing in the common area (M5, F4)                           | Nobody knows what share of the day the shared space is empty, because it has never been counted                                 | An hour-of-week occupancy profile (S3). We can state the figure instead of guessing it              |
+| Lighting from occupancy **and** daylight (M5, F6)              | Lights run in an empty shared room because nobody owns the switch — and run in bright daylight, because a timer cannot see sun | Two scripted tests: nothing switches on in daylight, nothing switches off with somebody sitting still |
+| Current measurement on the supply rail (S11)                         | "This saves energy" stays a claim until somebody measures it                                                                    | Measured kWh with the lighting rule running, against a baseline of the lights simply left on        |
+| Wall surface temperature (M4) and a dew-point risk score (S2)        | Damp is found when a tenant complains, which is after the damage is done                                                        | The risk score rises *before* visible condensation in a forced-humidity test                      |
+| Enclosed corridor, door state (M6), keycard on one room (S7)         | In the first sketch a room door opened straight to the outside. Nobody should be able to stand at a resident's door without entering the building first | The printed layout, plus door and entry events in the database                                      |
+| Gas and water-leak sensors (`HARDWARE-BOM.md`)                     | In a shared space a hazard nobody owns is a hazard nobody reports                                                               | A triggered reading arriving on the dashboard. W4 limits what we may call it — the MQ-2 is not a certified smoke detector |
+| Dashboard (M13, F13)                                                 | Residents cannot see the space they live in, and an operator has no overview across units                                       | The running dashboard, live values and history                                                      |
 
 ---
 
@@ -542,7 +586,7 @@ Merging Josip's document with the team document surfaced seven real contradictio
 
 | # | Conflict                    | The two positions                                                                                                                               | Why it matters                                                                                                                           |
 | - | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | **Push or pull**      | Team doc: the data server *pulls* readings from the ESP32. Joensley: self-hosted Mosquitto, which is publish/subscribe — the node *pushes* | These are different architectures and different firmware. MQTT cannot be polled by a server                                              |
+| 1 | **Push or pull** — **resolved** | Team doc: the data server *pulls* readings from the ESP32. Joensley: self-hosted Mosquitto, which is publish/subscribe — the node *pushes* | **Settled 6 November: the node pushes.** A server in EDUCloud has no route to a node on the campus Wi-Fi, so pull does not merely cost more — it cannot work. Reasoning in `ADVICE.md` 1.6 |
 | 2 | **Fontys VM or GNS3** — **resolved** | Joensley: hosted on a Fontys virtual machine. Team doc: servers emulated in GNS3 | **Settled: Fontys EDUCloud.** GNS3 cannot be reached from outside the laptop running it, which blocks four of the six of us. Section 3 and `ADVICE.md` 1.4 |
 
 ---
@@ -555,7 +599,7 @@ just a worry.
 | # | Open                                                                                                          | Owner            | By     |
 | - | ------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
 | 1 | **Which two of Student Housing BV's challenges we claim to cover.** The assignment asks for at least two and we have not written down which. This is a gap, not an oversight we are hiding | Whole group      | Week 1 |
-| 2 | **Push or pull** (conflict 1). Everything designed so far assumes push. `ADVICE.md` 1.5 recommends it and gives the reasons | Whole group      | Week 2 |
+| 2 | **Resolved 6 November: the node pushes.** Kept in the table so the decision has a date against it. Reasoning in `ADVICE.md` 1.6 | — | Done |
 | 3 | Can an ESP32 on the campus Wi-Fi reach the broker in EDUCloud?                                                | Josip, Joensley  | Week 2 |
 | 4 | How many servers EDUCloud actually gives us, and whether the school VPN is enough to administer them          | Joensley         | Week 2 |
 | 5 | Whether the teachers accept a camera at all, given that the privacy workstream is cut                         | Adam, Andrei     | Week 1 |

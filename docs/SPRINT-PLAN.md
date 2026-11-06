@@ -43,7 +43,7 @@ tell us whether the design survives contact with PLA and the campus network.
 
 | # | Decision | Owner | If it goes the other way |
 | --- | --- | --- | --- |
-| D-1 | **Push or pull.** The design assumes the node publishes to Mosquitto. The team document says the data server pulls | Group | `DESIGN.md` sections 5 and 6.1 get rewritten. Firmware changes shape |
+| D-1 | **Resolved: push.** The node publishes to Mosquitto. Pull was rejected because a server in EDUCloud has no route to a node on the campus Wi-Fi | Group | Settled. `DESIGN.md` sections 5 and 6.1 stand |
 | D-2 | **Resolved: Fontys EDUCloud.** What is left is how many servers and external addresses the quota gives us | Joensley | Decides whether the nodes can reach the broker at all |
 | D-3 | **20 ft or 40 ft containers, and six rooms or thirteen** | Group | At 1:25 a 40 ft container is 488 mm and does not fit a plate. The Blender model needs rebuilding either way |
 | D-4 | **Camera: keep it.** Confirm the teachers accept the reduced privacy position in `ADVICE.md` | Group | If they refuse, the camera comes out of the hardware list this week, not in week 4 |

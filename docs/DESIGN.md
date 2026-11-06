@@ -22,7 +22,7 @@
 | --- | ----------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------- |
 | D1  | Scale             | 1:25, 20 ft containers, six rooms, two instrumented                                        | A 242 mm container fits one P1S plate and gives a 94 mm interior that is pleasant to wire                      | M1, W5            |
 | D2  | Control locality  | **Lighting is decided on the node, not in the cloud**                                | Lights must work when the broker is down. Telemetry is remote, control is local                                | M5, F6            |
-| D3  | Transport         | MQTT over Wi-Fi to self-hosted Mosquitto, QoS 1                                            | Publish/subscribe matches "node pushes every 10 s". QoS 1 survives a brief drop without us writing retry logic | M7, M11           |
+| D3  | Transport         | MQTT over Wi-Fi to self-hosted Mosquitto, QoS 1. **Push, confirmed 6 November**       | The node pushes; a server in EDUCloud cannot reach a node on campus Wi-Fi to poll it. QoS 1 survives a brief drop without us writing retry logic | M7, M11           |
 | D4  | Publish cadence   | Every 10 s, all nodes, unsynchronised                                                      | Joensley's number. Unsynchronised so three nodes do not hit the broker in the same millisecond                 | M7                |
 | D5  | Buffering         | 360-record ring buffer in RAM, 16 bytes per record, 5.8 KB                                 | One hour deep, oldest discarded first. Covers any realistic interruption without touching flash                | M8                |
 | D6  | Clock             | NTP at boot, **no RTC module**. A reading with no valid time is flagged, not guessed | Nodes are always on, so reboots are rare. The flag makes the rare case visible instead of silently wrong       | M9                |
@@ -97,6 +97,10 @@ Separate repositories joined by the message contract in section 6.1. Nobody edit
 ---
 
 ## 3. Physical design
+
+Why there is a ground-floor common area at all, and why the sensors go there rather than in a bedroom,
+is in `ANALYSIS.md` 2.1. Short version: sharing the kitchen and lounge is what keeps a 14 m² private
+room affordable, and a shared room is the one place where nobody has a reason to switch the lights off.
 
 ### 3.1 Dimensions
 
@@ -595,7 +599,7 @@ reachable, any page within two clicks of home, no horizontal scrolling at 320 px
 
 | # | Open                                                                                                                       | Resolves by                                                                    |
 | - | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1 | **Push or pull** (conflict 1). This design assumes push, because Mosquitto is publish/subscribe and cannot be polled | The group, at the next meeting. If pull wins, sections 5 and 6.1 are rewritten |
+| 1 | **Resolved 6 November: push.** A server in EDUCloud has no route to a node on the campus Wi-Fi, so pull has no path at all. Sections 5 and 6.1 stand as written | Done. Reasoning in `ADVICE.md` 1.6 |
 | 2 | **Resolved in version 1.1: Fontys EDUCloud.** What is still open is how many servers and external addresses the quota allows | Joensley, week 2. Merge order is in 7.1 |
 | 3 | Can an ESP32 on the campus Wi-Fi reach the broker inside EDUCloud? The single biggest unknown in the project    | One node, one publish, the real room, week 2. Fallback in `ADVICE.md` 1.4 |
 | 3b | Will the campus Wi-Fi let the nodes use our DNS server, or do they need the broker's address with the name in a comment | Same test, same week |

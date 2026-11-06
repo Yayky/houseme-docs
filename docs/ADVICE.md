@@ -125,6 +125,35 @@ If the campus Wi-Fi hands out its own resolver and will not accept ours, the fir
 broker's address with the name written next to it in a comment. Worth testing in the same week-2 test
 as reachability.
 
+### 1.6 Push, not pull — decided 6 November
+
+The team document had the data server polling each ESP32. Everything else assumes the node publishes to
+Mosquitto. **The group settled it on push.** The reasons, strongest first:
+
+**1. Pull cannot work now that the servers are in EDUCloud.** To poll a node, the server has to open a
+connection *to* that node. The nodes sit on the campus Wi-Fi with addresses EDUCloud cannot route to,
+behind network equipment we do not administer and cannot put a port forward on. There is nothing for
+the server to connect to. This is not "pull costs more" — it is "pull has no path".
+
+**2. A server cannot poll Mosquitto.** MQTT is publish/subscribe: a publisher pushes, subscribers
+receive. Choosing pull means removing the broker, and the broker is the centre of Joensley's work on
+this project.
+
+**3. Buffer and replay only exist under push.** M8 says a node holds an hour of readings through a
+Wi-Fi drop and replays them with their original timestamps. That works because the node decides when
+to send its backlog. Under pull, whatever happened during the outage is simply gone — nobody was asking
+at the time, and by the time anybody asks again the moment has passed.
+
+**4. It costs nothing in responsiveness.** Lighting is decided on the node and never involves the
+network (D2 in `DESIGN.md`), so nothing a resident can see waits on a publish either way.
+
+Pull's one genuine advantage is that the server controls the cadence. At a fixed 10-second interval
+that is worth nothing.
+
+**Worth writing down as considered and rejected, not just left out.** A requirement dropped with a
+stated reason is better evidence than one that quietly disappears, and "we understood why the other
+option fails" is the part an assessor is actually looking for.
+
 ---
 
 ---

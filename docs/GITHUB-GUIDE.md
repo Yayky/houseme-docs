@@ -189,11 +189,9 @@ are changing somebody else's section.
 
 ## 8. Still open
 
-Three things nobody has answered, and they block other people. If one is yours, it is on the board
+Two things nobody has answered, and they block other people. If one is yours, it is on the board
 under Sprint 2 with your name on it.
 
-- **Push or pull** — does the node publish to the broker, or does the server poll the node? The design
-  assumes publish. The team document says poll. These are different systems.
 - **How much EDUCloud gives us** — four servers and four external addresses, or fewer. The merge order if it is fewer is in `DESIGN.md` 7.1.
 - **Which two of Student Housing BV's challenges we claim to cover** — the assignment asks for at least
   two, and we have not written down which.

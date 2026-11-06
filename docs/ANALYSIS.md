@@ -10,7 +10,7 @@
 | Coaches   | Amalia, Jeroen, Tulin, Ceryl, Vladimir                                                  |
 | Course    | Fontys ICT, semester 1, block 3                                                         |
 | Start     | 2 November 2026                                                                         |
-| Version   | 2.0 — merge of Josip's `ANALYSE-ADVISE.md` and the team's `Analysis HouseMe!.docx` |
+| Version   | 2.1 — server stack moved from GNS3 to Fontys EDUCloud; DNS server and admin dashboard added |
 
 ---
 
@@ -35,7 +35,7 @@ section names its owner, and section 12 breaks the work down per person.
 | Josip    | Intelligent Technologies | Shared with Kaloyan. Leads firmware, message contract, condensation model  |
 | Adam     | Cyber Security           | Threat model, firewall rules, authentication and authorisation             |
 | Andrei   | Cyber Security           | Privacy of camera and entry data, secrets handling, testing our own system |
-| Joensley | Network & Cloud          | Broker, ingest, database, hosting, GNS3 network                            |
+| Joensley | Network & Cloud          | Broker, ingest, database, DNS, EDUCloud servers and their networks         |
 | Vivien   | Interactive Media        | Website, dashboard, REST API                                               |
 
 ### 0.2 Four focus topics, not six
@@ -59,8 +59,14 @@ Adam and Andrei, and Vivien all on 3 November 2026. Their answers are in section
 asked us to fill a gap on best practice, the proposal is marked as ours rather than theirs, and it
 lives in the companion `ADVICE.md`.
 
-**Section 13 lists seven places where the two source documents contradicted each other.** One is now
-resolved — the resident login. The rest are the first thing to settle as a group.
+Section 13 lists the places where the two source documents contradicted each other. Two are now
+resolved: the resident login, and where the servers run.
+
+**Changed in version 2.1.** The server side was going to be built entirely in GNS3. It is now four real
+virtual servers in **Fontys EDUCloud**, because GNS3 only simulates and nobody outside the laptop
+running it can reach anything inside. The reasoning is in section 3 and in `ADVICE.md` 1.4. The same
+change adds two things the group asked for: our own **DNS server**, and a separate **admin dashboard**
+for the building manager next to the public site.
 
 ---
 
@@ -73,8 +79,9 @@ The project has three parts:
 
 1. A scaled physical model of a smart container building, 3D printed, with sensors, lighting and wiring.
 2. A website with a dashboard showing the building's live sensor data.
-3. A hosting and network layer — a broker, a data server and a web server — with the network design
-   built and tested in GNS3.
+3. A hosting and network layer: the website, the admin dashboard, the database, the MQTT broker and
+   our own DNS server, running as real virtual servers in **Fontys EDUCloud** and reached over the
+   school VPN.
 
 This document describes the problem, the scope, the requirements, the architecture and the risks, and
 forms the basis for the design phase.
@@ -128,25 +135,40 @@ collected, hosted and displayed securely, using a scaled prototype and a designe
 - Controlled lighting, driven by occupancy and daylight
 - ESP32 nodes, wiring, and a service void under the model for the electronics
 - Battery power, charged by solar panels on the container roofs
-- Website with a dashboard showing live and historical data
-- A broker, a data server and a web server, with the network design built in GNS3
-- Firewalls separating internet, DMZ and internal zones
+- Public website with a dashboard showing live and historical data
+- A separate admin dashboard for the building manager, behind the operator password
+- Four servers in **Fontys EDUCloud**: web, database, DNS, and the broker with the ingest service
+- Our own DNS server, so every part of the system is reached by name rather than by IP address
+- The servers split across separate networks, with only the connections we have written down allowed
 
 ### Out of scope, this version
 
 - Remote control of lights or climate from the dashboard. **Display only.**
 - Real construction, structural calculations, building permits
-- Real internet hosting or real public IP addresses
+- Hosting reachable from the open internet. EDUCloud is reachable from the Fontys network and over the school VPN, which is enough for the demo
 - Instrumenting all six rooms. Two rooms plus the common area are wired (see 6.1)
 - Actual ventilation hardware. A 1:25 room is 94 mm wide
 
-### On simulating the network
+### On where the servers run: EDUCloud, not GNS3
 
-A real deployment needs a public IP range, an internet provider, hardware firewalls and several
-physical servers. We have none of those, and testing firewall rules against a real public network
-would be unsafe and unrealistic for a student project. GNS3 lets us emulate each device and test
-connectivity and rules safely. For the "random internet user" we use an address from
-**203.0.113.0/24**, the range reserved for documentation, which is never routed on the real internet.
+The first version of this plan built the whole server side in GNS3 and emulated every device. **We
+changed it to Fontys EDUCloud.**
+
+GNS3 only simulates. The servers inside it exist on one laptop, and nobody outside that laptop can
+open the website, administer a server, or point a sensor at the broker. As a network exercise that is
+fine. As the thing the rest of the group has to build on, it is a dead end: Vivien cannot develop
+against a web server she cannot reach, and an ESP32 cannot publish into a simulation.
+
+EDUCloud gives us real virtual servers. We install and administer them ourselves, and anyone on the
+Fontys network or on the school VPN can reach them. The network design does not go away — EDUCloud
+lets us put the servers on separate networks and write down what may talk to what, which is what
+M14–M16 were always about. The difference is that the rules now apply to real traffic, and we can
+prove it by trying.
+
+Two things it costs us, both stated rather than hidden. The servers are not reachable from the open
+internet, so "a random internet user" becomes someone on the school VPN who is not on our admin
+allowlist. And the sensor nodes sit **outside** EDUCloud, on the campus Wi-Fi, so whether they can
+reach the broker at all is the first thing we test — risk 1 in section 11.
 
 ---
 
@@ -156,7 +178,7 @@ connectivity and rules safely. For the "random internet user" we use an address 
 | -------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | Residents                              | Comfortable, affordable, low energy bills; a dry room                          | Represented through the quality criteria in section 10          |
 | Building managers / owners             | Overview of performance, lower running costs, damp found before it is a repair | The damp risk score and the occupancy profile are aimed at them |
-| System administrators                  | A secure, manageable network and servers                                       | The GNS3 design and the firewall rule table                     |
+| System administrators                  | A secure, manageable network and servers                                       | The EDUCloud network layout and the firewall rule table         |
 | Internet users / visitors              | Access to the public website and the data behind it                            | Everything is public; no login exists (W9)                      |
 | Municipalities / housing organisations | Affordable, fast-to-build, modular housing                                     | Modularity is a Should (S1)                                     |
 | Construction workers                   | Units that arrive ready to place and connect                                   | **Open — nobody has written their interest yet**         |
@@ -176,7 +198,7 @@ connectivity and rules safely. For the "random internet user" we use an address 
 | Building manager     | to see energy consumption                              | I can reduce waste                                      |
 | Building manager     | to be warned before condensation forms, not after      | a repair becomes a ventilation setting                  |
 | System administrator | a management PC with controlled access to the servers  | I can maintain the system safely                        |
-| System administrator | firewalls between internet, web server and data server | an attack on the website cannot reach the building data |
+| System administrator | the database server unreachable from outside              | an attack on the website cannot reach the building data |
 | Internet user        | to open the HouseMe! website from anywhere             | I can learn about the concept                           |
 | Housing organisation | a modular design                                       | units can be added or relocated                         |
 | Construction worker  | *(to be written)*                                    |                                                         |
@@ -201,15 +223,17 @@ MoSCoW. IDs carry across to the design and validation documents.
 | M8  | Readings are buffered on the node and replayed after a Wi-Fi drop, one hour deep                                                                | Josip                  |
 | M9  | Timestamps record the moment of measurement, not the moment of publish                                                                          | Josip                  |
 | M10 | One documented message contract, published in week 1, before any hardware works                                                                 | Josip                  |
-| M11 | A data server receives, validates and stores readings                                                                                           | Joensley               |
+| M11 | The ingest service receives and validates readings and stores them in the database                                                              | Joensley               |
 | M12 | A web server hosts the website and dashboard                                                                                                    | Vivien                 |
 | M13 | The dashboard displays live sensor data, and history as charts                                                                                  | Vivien                 |
-| M14 | The GNS3 network contains web server, data server, firewall(s), management PC and internet user PC                                              | Joensley, Adam, Andrei |
+| M14 | The system runs on four EDUCloud servers — web, database, DNS, and broker with ingest — plus a management workstation and an outside user for testing | Joensley, Adam, Andrei |
 | M15 | Firewalls allow only the necessary traffic                                                                                                      | Adam                   |
-| M16 | The internet user PC can reach the website but not the data server                                                                              | Adam, Andrei           |
+| M16 | A machine on the school VPN that is not on the admin allowlist reaches the website but not the database server                                   | Adam, Andrei           |
 | M17 | No credential or secret appears in the repository or its history                                                                                | Adam                   |
 | M18 | Every API endpoint that writes, configures or administers rejects an unauthenticated request. Read-only sensor endpoints are public (ADVICE.md) | Adam, Vivien           |
-| M19 | Default credentials changed on pfSense, the broker and the database                                                                             | Adam, Joensley         |
+| M19 | Default credentials changed on every server, the broker and the database                                                                        | Adam, Joensley         |
+| M20 | Our own DNS server resolves the website, the API and the broker by name                                                                         | Joensley               |
+| M21 | A separate admin dashboard for the building manager, reachable only with the operator password                                                   | Vivien, Adam           |
 
 ### Should
 
@@ -220,7 +244,7 @@ MoSCoW. IDs carry across to the design and validation documents.
 | S3  | Occupancy profile of the common area, by hour of week                                       | Kaloyan        |
 | S4  | Invalid or missing sensor data is detected and logged                                       | Joensley       |
 | S5  | Dashboard shows history as charts as well as live values                                    | Vivien         |
-| S6  | The network is divided into separate zones: internet, DMZ, internal                         | Adam, Joensley |
+| S6  | The servers sit on separate networks — public-facing, internal, management — not all on one | Adam, Joensley |
 | S7  | Keycard entry on one room                                                                   | Josip          |
 | S8  | Camera at the front entrance                                                                | Andrei         |
 | S9  | A written threat model                                                                      | Adam, Andrei   |
@@ -246,14 +270,14 @@ MoSCoW. IDs carry across to the design and validation documents.
 | ID  | Requirement                                                                                                                                  |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | W1  | Remote control of lights or climate from the dashboard                                                                                       |
-| W2  | Real internet hosting with a public IP address                                                                                               |
+| W2  | Hosting reachable from the open internet. EDUCloud is reachable over the Fontys network and the school VPN |
 | W3  | A mobile app                                                                                                                                 |
 | W4  | Certified smoke detection. The MQ-2 is a gas sensor                                                                                          |
 | W5  | All six rooms instrumented                                                                                                                   |
 | W6  | Real resident data of any kind                                                                                                               |
 | W7  | Anything requiring a paid cloud account                                                                                                      |
 | W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei; the reasoning is in ADVICE.md                       |
-| W9  | User accounts and login of any kind. The dashboard is public, with a view selector demonstrating the resident and operator views (ADVICE.md) |
+| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operator password (ADVICE.md)        |
 | W10 | A rental application form, and any stored personal data                                                                                      |
 
 ### 6.1 On instrumenting two rooms of six
@@ -275,14 +299,16 @@ Two instrumented rooms give a comparison — one on the cold side, one on the wa
 | F6  | Control lighting            | Lights switch and dim on occupancy *and* daylight together                         |
 | F7  | Publish data                | ESP32 transmits readings every 10 s over Wi-Fi                                       |
 | F8  | Buffer and replay           | Readings are held on the node during an outage and replayed with original timestamps |
-| F9  | Validate and store          | Data server checks readings and saves them; errors are logged                        |
+| F9  | Validate and store          | Ingest service checks readings and saves them; errors are logged                     |
 | F10 | Compute risk                | Condensation risk per room derived from F1 and F2                                    |
 | F11 | Profile occupancy           | Motion events accumulate into an hour-of-week usage profile                          |
 | F12 | Host website                | Web server serves the site and dashboard                                             |
 | F13 | Display data                | Dashboard shows live and historical values, read-only                                |
-| F14 | Filter traffic              | Firewalls permit only allowed connections between zones                              |
+| F14 | Filter traffic              | Only the connections we have written down are allowed between the servers            |
 | F15 | Administer                  | Management PC reaches the servers for maintenance                                    |
-| F16 | Simulate internet user      | A PC on 203.0.113.0/24 reaches the public website only                               |
+| F16 | Represent an outside user   | A machine on the school VPN, not on the admin allowlist, reaches the public site only |
+| F17 | Resolve names               | Our DNS server answers for the website, the API and the broker                        |
+| F18 | Administer the building     | Admin dashboard shows all rooms and node status, behind the operator password         |
 
 ---
 
@@ -329,19 +355,29 @@ This is the most useful thing the hardware half can hand the other four people, 
 3. **It decouples the repositories.** Six first-years editing one codebase produces merge chaos. Six
    publishing to one documented contract produces a system.
 
-### 8.3 Network design
+### 8.3 Server and network design
 
-Built and tested in GNS3, for the reasons in section 3:
+Four virtual servers in Fontys EDUCloud, for the reasons in section 3:
 
-- **Web server** — hosts the website and dashboard, in the DMZ
-- **Data server** — receives and stores readings, internal zone
-- **Perimeter firewall** — between the internet and the DMZ
-- **Internal firewall** — between the DMZ and the data server
-- **Management PC** — administers both servers, internal zone
-- **User PC** — 203.0.113.0/24, represents an average internet user
+| Server                   | What runs on it                                      | Reachable from                       |
+| ------------------------ | ---------------------------------------------------- | ------------------------------------ |
+| **Web**            | Public website, admin dashboard, REST API            | The Fontys network and the school VPN |
+| **Database**       | Relational database, 7-day retention                 | The web and broker servers only      |
+| **Broker + ingest** | Mosquitto, and the service that validates and stores | The sensor nodes; the database       |
+| **DNS**            | Our own zone for the website, the API and the broker | Everything in the project            |
+
+Plus two machines that are part of the setup but not servers: a **management workstation** — one of our
+laptops on the VPN, the only place SSH is allowed from — and an **outside user**, another laptop on the
+VPN that is deliberately not on that allowlist.
+
+**Why our own DNS server.** Without it everything is addressed by IP, including the broker address
+compiled into the firmware. One EDUCloud address change then means reflashing three ESP32s. With a
+name, the change is one DNS record. It is also the cleanest demonstration Joensley's topic has: a
+service of our own that every other part of the system depends on.
 
 The rule that matters, and the one worth demonstrating: **an attack that lands on the website must not
 reach the building data.** That is M16, and it is the clearest security story the project has.
+Separate networks make it true; the rule table in `DESIGN.md` 7.2 makes it checkable.
 
 ---
 
@@ -366,12 +402,14 @@ Full part list, quantities and wiring warnings live in `HARDWARE-BOM.md`. Summar
 | 3D printer, PLA                        | The model                                                  | Fontys P1S             |
 | Mosquitto                              | MQTT broker                                                | Joensley               |
 | Relational database                    | Reading storage, one week retention                        | Joensley               |
-| GNS3 + Docker/QEMU                     | Network simulation                                         | Joensley, Adam, Andrei |
-| pfSense                                | Perimeter and internal firewalls                           | Adam                   |
-| ModSecurity + OWASP Core Rule Set      | Web application firewall — a different layer from pfSense | Adam                   |
+| Fontys EDUCloud                        | Four virtual servers, reached over the school VPN          | Joensley               |
+| BIND9                                  | Our own DNS server                                         | Joensley               |
+| EDUCloud network rules + host firewall | Filtering between the servers, default deny                | Adam, Joensley         |
+| ModSecurity + OWASP Core Rule Set      | Web application firewall — reads HTTP bodies, which a packet filter cannot | Adam  |
 | OWASP ZAP, Burp Community, nmap        | Testing our own deployed site                              | Adam, Andrei           |
 | Nginx or similar                       | Web server — Nginx                                         | Vivien                 |
-| HTML/JS dashboard                      | Display — plain JavaScript with Chart.js                   | Vivien                 |
+| HTML/JS dashboard                      | Public display — plain JavaScript with Chart.js            | Vivien                 |
+| Admin dashboard                        | Operator view, behind the operator password                | Vivien, Adam           |
 | PHP                                    | REST API between the database and the dashboard            | Vivien                 |
 
 ---
@@ -389,9 +427,11 @@ Requirements say what we build. These say how we know it works.
 | Lighting logic is correct         | No switching on in daylight; no switching off with somebody sitting still                              | Two scripted tests, recorded                                    |
 | Replay preserves time             | After a 10-minute Wi-Fi cut, replayed readings land at their original timestamps, not bunched          | Cut the router, compare timestamps in the database              |
 | Buffer does not overflow silently | A node reports how many readings it dropped, if any                                                    | Field in the first message after reconnect                      |
-| Nodes reach the broker            | An ESP32 publishes to the real broker from the actual demo network                                     | Week-2 test, documented either way                              |
+| Nodes reach the broker            | An ESP32 on the campus Wi-Fi publishes to the EDUCloud broker                                          | Week-2 test, documented either way                              |
+| Names resolve                     | Website, API and broker all reachable by name, with no IP address written in any config                | `dig` output plus a grep of the repositories for literal IPs  |
+| Admin dashboard is not public     | The operator view returns 401 without the password, from a machine on the VPN                          | Tried live from the outside-user laptop                         |
 | Power budget is measured          | Whole-model draw known to ±10 %                                                                       | INA219 on the supply rail, logged over an hour                  |
-| Firewall rules do what we claim   | The user PC reaches the website and is refused by the data server                                      | Demonstrated live, both directions                              |
+| Network rules do what we claim    | An outside laptop reaches the website and is refused by the database server                            | Demonstrated live, both directions                              |
 | Contract is usable                | Vivien and Joensley build against it with no questions to us                                           | They do it in week 2, before the hardware works                 |
 | Model is presentable              | Assembles and disassembles without glue; a room can be unplugged                                       | Reprint one room in week 5 and swap it                          |
 | Individual contribution visible   | A teacher can say what each of us did without asking the group                                         | This document, decision logs, commit history                    |
@@ -404,7 +444,7 @@ Seven further criteria covering secrets, API authentication, zone isolation and 
 
 | Risk                                                   | Impact | Likelihood | Mitigation                                                                                                                                                   |
 | ------------------------------------------------------ | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ESP32 cannot join the demo network or reach the broker | High   | Medium     | Test one node against the real network in week 2. Fallback: broker on a laptop or Pi, chosen deliberately, not in week 6                                     |
+| ESP32 cannot reach the EDUCloud broker from the campus Wi-Fi | High   | Medium     | Test one node in week 2. Fallback: a small Mosquitto beside the model on a laptop or Pi, bridging up to the EDUCloud broker — chosen deliberately, not in week 6 |
 | Print errors or wrong dimensions                       | High   | Medium     | Print a test coupon first; leave tolerances                                                                                                                  |
 | Print queue contention on shared printers              | High   | High       | Priority order: two instrumented rooms, floor tiles, common area, then the plain shells. The plain shells are expendable                                     |
 | No space for wiring inside the model                   | High   | Low        | Wire channels designed into the CAD; 1:25 gives a 94 mm interior                                                                                             |
@@ -412,7 +452,7 @@ Seven further criteria covering secrets, API authentication, zone isolation and 
 | Integration left to week 6                             | High   | Medium     | First real reading must reach the website in week 3. If it does not, say so at the retrospective                                                             |
 | Scope creep through sensors                            | Medium | High       | The Won't list. "Any sensor you can think of" is how this project dies                                                                                       |
 | MQ-2 output damages an ESP32                           | High   | Medium     | 10 kΩ / 20 kΩ divider built before the sensor is ever connected                                                                                            |
-| GNS3 too heavy for our laptops                         | Medium | Medium     | Lightweight Docker nodes; limit the number of VMs                                                                                                            |
+| EDUCloud quota or VPN access smaller than we assume    | Medium | Medium     | Request the project and the four servers in week 2, before anything depends on them. Fewer servers means merging roles onto one, which is not a redesign     |
 | Firewall misconfiguration blocks needed traffic        | Medium | Medium     | Test each rule step by step; keep a rule table                                                                                                               |
 | WAF rule set blocks the dashboard                      | Medium | High       | Run ModSecurity in detection-only mode first, tune against the log, switch to blocking once the dashboard is stable                                          |
 | Camera kept while the privacy work is cut              | Medium | Medium     | State in writing that the prototype films a plastic model and processes no personal data, plus what a real deployment would need. Ask the teachers in week 1 |
@@ -462,7 +502,7 @@ a Must (M4) and not a nice-to-have.
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Threat model method    | Research the common and relevant threats for this type of application, rather than applying a formal method top-down                                 |
 | Controls               | TLS on the broker, authn/authz on the API, secrets out of the repository, zone segmentation — all accepted. Must/Should split filled in below by us |
-| Firewall platform      | **pfSense**, plus a **WAF recommendation** for the web server                                                                            |
+| Firewall platform      | **pfSense**, plus a **WAF recommendation** for the web server. Since EDUCloud replaced GNS3 there is no pfSense box to configure, so the packet-filtering half moves to EDUCloud network rules plus a host firewall — `ADVICE.md` 2. The WAF is unaffected |
 | Testing                | Have a user try different methods against the deployed website. Agreed that testing stops at our own system                                          |
 | Camera                 | **Keep the camera, cut the privacy workstream**                                                                                                |
 | Device-based presence  | **Leave it as a future expansion**                                                                                                             |
@@ -473,13 +513,13 @@ a Must (M4) and not a nice-to-have.
 
 | Question                          | Answer                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| Hosting                           | A **Fontys virtual machine** — see conflict 2 in section 14                          |
+| Hosting                           | **Fontys EDUCloud**, four virtual servers over the school VPN. Replaces the earlier GNS3 plan — section 3 |
 | Broker                            | **Self-hosted Mosquitto**                                                             |
 | Database                          | **Relational**, one week retention, since this is a test version                      |
 | Publish interval                  | **Every 10 seconds**                                                                  |
 | Behaviour on Wi-Fi drop           | **Buffer on the node and replay**, to avoid losing data                               |
 | Where his layer ends              | Broker, ingest and database are his. **The REST API is Vivien's**, as web development |
-| Network segmentation              | Not known yet; will be known after implementation                                           |
+| Network segmentation              | Separate EDUCloud networks per role; the rule table is `DESIGN.md` 7.2                   |
 | Uptime, backup, demo-failure plan | Not decided yet                                                                             |
 | Quality criteria                  | Not supplied yet                                                                            |
 
@@ -503,4 +543,41 @@ Merging Josip's document with the team document surfaced seven real contradictio
 | # | Conflict                    | The two positions                                                                                                                               | Why it matters                                                                                                                           |
 | - | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 | **Push or pull**      | Team doc: the data server *pulls* readings from the ESP32. Joensley: self-hosted Mosquitto, which is publish/subscribe — the node *pushes* | These are different architectures and different firmware. MQTT cannot be polled by a server                                              |
-| 2 | **Fontys VM or GNS3** | Joensley: hosted on a Fontys virtual machine. Team doc: servers emulated in GNS3                                                                | Possibly both — GNS3 running on the VM — but it has to be said out loud. It also decides whether the nodes can reach the broker at all |
+| 2 | **Fontys VM or GNS3** — **resolved** | Joensley: hosted on a Fontys virtual machine. Team doc: servers emulated in GNS3 | **Settled: Fontys EDUCloud.** GNS3 cannot be reached from outside the laptop running it, which blocks four of the six of us. Section 3 and `ADVICE.md` 1.4 |
+
+---
+
+## 14. Open items
+
+Things nobody has answered yet. Each has an owner and a date, because an open item without either is
+just a worry.
+
+| # | Open                                                                                                          | Owner            | By     |
+| - | ------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
+| 1 | **Which two of Student Housing BV's challenges we claim to cover.** The assignment asks for at least two and we have not written down which. This is a gap, not an oversight we are hiding | Whole group      | Week 1 |
+| 2 | **Push or pull** (conflict 1). Everything designed so far assumes push. `ADVICE.md` 1.5 recommends it and gives the reasons | Whole group      | Week 2 |
+| 3 | Can an ESP32 on the campus Wi-Fi reach the broker in EDUCloud?                                                | Josip, Joensley  | Week 2 |
+| 4 | How many servers EDUCloud actually gives us, and whether the school VPN is enough to administer them          | Joensley         | Week 2 |
+| 5 | Whether the teachers accept a camera at all, given that the privacy workstream is cut                         | Adam, Andrei     | Week 1 |
+| 6 | Whether the dashboard shows climate and damp risk, or only the two graph families Vivien named                | Vivien           | Week 1 |
+| 7 | The construction worker's interest in section 4 and user story in section 5                                   | Whole group      | Week 2 |
+| 8 | Battery capacity and chemistry, from whatever Fontys actually stocks                                          | Kaloyan          | Week 2 |
+
+Items 3 and 4 can change the design rather than just fill it in. That is why both are week-2 tests and
+not week-five surprises.
+
+---
+
+## 15. Conclusion
+
+HouseMe! answers two measurable problems in container housing: a shared space nobody switches off, and
+damp that is found after the damage. Both are measurement problems before they are control problems,
+which is why this MVP measures first and controls only the lighting.
+
+The scope is deliberately narrow — 1:25, two instrumented rooms of six, display-only dashboard — and
+the Won't list in section 6 is as much a part of the plan as the Must list. What makes it a system
+rather than six parallel exercises is the message contract in 8.2 and the server stack in 8.3: one
+documented format, four real servers, and names instead of addresses. Everything else is each
+discipline's own work against those.
+
+The design follows in `DESIGN.md`. The recommendations behind the open choices are in `ADVICE.md`.

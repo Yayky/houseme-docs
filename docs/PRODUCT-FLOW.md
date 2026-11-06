@@ -16,18 +16,19 @@ The whole system in one path. Everything after this is a zoom into one box.
 ```mermaid
 flowchart TD
     S([Sensor in a room]) --> Read[Node reads BME280 and DS18B20<br/>every 2 s, averaged]
-    Read --> Pub{Broker reachable?}
+    Read --> Name[Resolve broker.houseme.local<br/>via our own DNS server]
+    Name --> Pub{Broker reachable?}
     Pub -->|No| Buf[Hold in the 360-slot ring buffer<br/>lighting keeps working locally]
     Buf --> Pub
     Pub -->|Yes| Send[Publish to houseme/blockA/room/climate<br/>QoS 1, every 10 s]
-    Send --> Broker[Mosquitto broker<br/>internal zone]
+    Send --> Broker[Mosquitto broker<br/>EDUCloud, front network]
     Broker --> Ingest[Ingest service]
     Ingest --> Valid{Reading inside its plausible band?}
     Valid -->|No| Err[Write to ingest_error<br/>field omitted, never substituted]
     Valid -->|Yes| Store[Insert into reading table]
     Store --> Derive[Compute dew point and risk level<br/>update the occupancy profile]
     Derive --> DB[(Relational database<br/>7-day retention)]
-    DB --> API[REST API<br/>public read]
+    DB --> API[REST API on the web server<br/>public read, read-only database user]
     API --> Dash[Dashboard polls every 5 s<br/>with ETag]
     Dash --> User([Visitor sees the room])
     Err --> DB
@@ -214,33 +215,46 @@ improves with time.
 
 ### 4.1 Request path, allowed and denied
 
-M16 in one picture. The right-hand branch is the thing we have to *show*, not assert.
+M16 in one picture. The deny branches are the thing we have to *show*, not assert — and since the
+servers are real EDUCloud machines now, showing it means a real laptop failing to connect.
 
 ```mermaid
 flowchart TD
-    U([User PC<br/>203.0.113.10]) --> Choice{What is it asking for?}
-    Choice -->|Website on port 443| FW1[Perimeter pfSense<br/>rule R1]
-    Choice -->|Data server on port 5432| FW1b[Perimeter pfSense<br/>rule R2]
-    FW1b --> Deny[DENY and log<br/>packet never leaves the internet zone]
-    Deny --> Show([Shown live in the firewall log])
-    FW1 --> WAF[ModSecurity, OWASP Core Rule Set]
-    WAF --> Clean{Request matches an attack rule?}
-    Clean -->|Yes| Block[Blocked, logged<br/>detection-only until tuned]
-    Clean -->|No| Web[Web server<br/>10.10.10.10, DMZ]
-    Web --> API[REST API]
-    API --> Auth{Does it write or administer?}
+    U([Outside laptop<br/>on the school VPN]) --> DNS[Ask our DNS server<br/>for www.houseme.local]
+    DNS --> Choice{What is it asking for?}
+    Choice -->|Public site, port 443| Rule1[Rule R1 allows it]
+    Choice -->|Admin dashboard| Rule2[Rule R2 allows it<br/>to the web server]
+    Choice -->|Database, port 5432| Rule8[Rule R8<br/>explicit deny, logged]
+    Choice -->|SSH, port 22| Rule7[Rule R7<br/>not the management laptop]
+    Rule8 --> Deny[Refused<br/>never reaches the data network]
+    Rule7 --> Deny
+    Deny --> Show([Shown live in the log])
+    Rule2 --> Pass{Operator password?}
+    Pass -->|No| R401[401 refused]
+    Pass -->|Yes| Web
+    Rule1 --> WAF[ModSecurity, OWASP Core Rule Set]
+    WAF --> Clean{Matches an attack rule?}
+    Clean -->|Yes| Block[Blocked and logged<br/>detection-only until tuned]
+    Clean -->|No| Web[Web server<br/>Nginx and the REST API]
+    Web --> Auth{Does it write or administer?}
     Auth -->|Yes| Cred{Authenticated?}
-    Cred -->|No| R401[401 refused]
-    Cred -->|Yes| FW2
-    Auth -->|No| FW2[Internal pfSense<br/>rule R3]
-    FW2 --> DB[(Data server<br/>10.10.20.10)]
-    DB --> Resp([Response to the user])
+    Cred -->|No| R401
+    Cred -->|Yes| Admin[Admin action<br/>its own database user]
+    Auth -->|No| RO[Read-only database user<br/>rule R5]
+    RO --> DB[(Database server<br/>data network)]
+    Admin --> DB
+    DB --> Resp([Response])
 ```
+
+The nodes take a different path into the same system: campus Wi-Fi to the broker on port 8883, rule R3,
+and nothing else. Rule R9 denies the broker server any route to the web server, so a compromised node
+cannot turn into a compromised website.
 
 ### 4.2 Security testing loop
 
-Adam and Andrei's working cycle. Scope is our own deployed site and our own GNS3 environment, nothing
-else.
+Adam and Andrei's working cycle. Scope is our own site and our own four EDUCloud servers, named by
+address in the rules of engagement — nothing else, and no scanning of ranges. EDUCloud has neighbours;
+a laptop running GNS3 did not.
 
 ```mermaid
 flowchart TD
@@ -264,20 +278,24 @@ students usually skip.
 
 ## 5. Website — Vivien
 
-No accounts exist, so there is no login step anywhere in this flow. The role switch is a view selector,
-and the page says so.
+Two destinations rather than one page with a role switch. The public site has no login at all; the admin
+dashboard is behind one shared operator password. Nobody has an account either way.
 
 ```mermaid
 flowchart TD
     V([Visitor opens the site]) --> Home[Home: what HouseMe! is]
     Home --> Pick{What do they want?}
     Pick -->|How it works| About[About the data<br/>shows both derived formulas]
-    Pick -->|See the building| Dash[Dashboard]
-    Dash --> View{View selector}
-    View -->|Resident| One[One room<br/>climate now, damp level,<br/>door state, 24 h chart]
-    View -->|Operator| All[All rooms at once<br/>damp flags first<br/>node online status]
-    All --> Click[Click a room] --> One
+    Pick -->|See the building| Dash[Public dashboard<br/>all rooms, climate, the two graph families]
+    Pick -->|Manage the building| AdminURL[Open /admin]
+    AdminURL --> Pass{Operator password?}
+    Pass -->|No| R401[401 refused<br/>no hint about what is behind it]
+    Pass -->|Yes| All[Admin dashboard<br/>damp flags first, node status, ingest errors]
+    Dash --> Click[Click a room]
+    All --> Click
+    Click --> One[Room detail<br/>climate now, damp level, door state, 24 h chart]
     One --> Poll[Poll every 5 s with ETag]
+    All --> Poll
     Poll --> Fresh{New reading?}
     Fresh -->|No| Poll
     Fresh -->|Yes| Update[Update values and chart]
@@ -289,6 +307,9 @@ flowchart TD
 
 The grey-out matters. A dashboard that keeps showing the last known temperature as if it were live is
 worse than one that admits it does not know.
+
+The 401 matters for a different reason: it is the one access boundary in the project that an attacker
+meets, so it is the one Adam and Andrei can put a test result against.
 
 ---
 

@@ -14,7 +14,7 @@ If you have never used git beyond cloning something, that is fine — section 4 
 | --- | --- | --- |
 | [`houseme-docs`](https://github.com/Yayky/houseme-docs) | everyone | Analysis, advice, design, product flow, sprint plan, the Blender model |
 | [`houseme-firmware`](https://github.com/Yayky/houseme-firmware) | Josip, Kaloyan | ESP32 code for the three nodes |
-| [`houseme-platform`](https://github.com/Yayky/houseme-platform) | Joensley | Broker, ingest service, database, GNS3 |
+| [`houseme-platform`](https://github.com/Yayky/houseme-platform) | Joensley | Broker, ingest service, database, DNS, the EDUCloud servers |
 | [`houseme-web`](https://github.com/Yayky/houseme-web) | Vivien | Website, dashboard, REST API |
 | [`houseme-security`](https://github.com/Yayky/houseme-security) | Adam, Andrei | Threat model, firewall rules, WAF, test reports |
 
@@ -194,6 +194,6 @@ under Sprint 2 with your name on it.
 
 - **Push or pull** — does the node publish to the broker, or does the server poll the node? The design
   assumes publish. The team document says poll. These are different systems.
-- **Fontys VM or GNS3** — where the broker and servers actually run.
+- **How much EDUCloud gives us** — four servers and four external addresses, or fewer. The merge order if it is fewer is in `DESIGN.md` 7.1.
 - **Which two of Student Housing BV's challenges we claim to cover** — the assignment asks for at least
   two, and we have not written down which.

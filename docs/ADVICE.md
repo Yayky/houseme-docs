@@ -7,8 +7,8 @@
 | Project   | HouseMe! — affordable smart housing from refurbished shipping containers |
 | Challenge | Challenge 3, group challenge, PR.Student Housing BV case                  |
 | Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                            |
-| Written   | 3 November 2026                                                           |
-| Version   | 1.0                                                                       |
+| Written   | 3 November 2026, revised 6 November 2026                                   |
+| Version   | 1.1 — adds 1.4 (EDUCloud) and 1.5 (push or pull)                         |
 
 > The problem statement, requirements, architecture, quality criteria and risks are in the companion document, **`ANALYSIS.md`**. 
 > Requirement IDs (M1, S2, C3, W4) refer to its section 6.
@@ -74,6 +74,57 @@ it needs no phone at all.
 This belongs to Adam and Andrei rather than to us. Device tracking inside a rented room is a privacy
 decision before it is a technical one.
 
+### 1.4 Where the servers run: EDUCloud, not GNS3
+
+**All four servers move to Fontys EDUCloud. GNS3 comes out of the plan.**
+
+The original plan emulated the whole server side in GNS3. The problem is simple: a GNS3 server is only
+reachable from the laptop running the simulation. Vivien cannot build a website against a web server
+she cannot open. An ESP32 cannot publish into a simulation — it has no way in. Adam and Andrei would be
+testing a model of a system rather than the system. Four of the six of us would be blocked on one
+person's laptop being switched on.
+
+EDUCloud gives us real virtual servers that we install and administer ourselves, reachable from the
+Fontys network and over the school VPN. Everyone can work against the same thing at the same time.
+
+**The network part of the project survives the change intact, which is the point worth making to an
+assessor.** M14–M16 were never about GNS3 specifically; they were about separate zones and a written
+rule set that stops the website reaching the building data. EDUCloud does that with separate networks
+and rules on what may talk to what. The difference is that we can now *try* the thing we claim is
+blocked, from a real machine, instead of demonstrating it inside an emulator.
+
+Two honest costs:
+
+- **Not reachable from the open internet.** W2 is unchanged — no public IP. The "random internet user"
+  in M16 becomes a laptop on the school VPN that is deliberately not on our admin allowlist. That is a
+  weaker story than a real stranger on the internet, and the document should say so rather than imply
+  otherwise.
+- **The sensor nodes are outside.** They sit on the campus Wi-Fi, not inside EDUCloud, so the hop from
+  node to broker crosses a network we do not control. Whether that works is now the single biggest
+  technical unknown in the project — risk 1 in `ANALYSIS.md` section 11, and a week-2 test.
+
+**Fallback if the nodes cannot reach EDUCloud, decided now rather than in week 6:** run a small
+Mosquitto on a laptop or a Pi next to the model and have it forward everything up to the EDUCloud
+broker. Mosquitto does this out of the box, the firmware does not change at all, and the dashboard
+never knows the difference. It is one config file, and having it written down means a failed week-2
+test costs an afternoon instead of a redesign.
+
+### 1.5 Our own DNS server is worth the extra machine
+
+Joensley's list includes a DNS server, and it earns its place for a reason that is easy to state: the
+broker address is compiled into the firmware. Address by IP, and one EDUCloud change means reflashing
+three ESP32s by hand. Address by name, and it is one DNS record.
+
+It also gives the website, the API and the broker names a human can read, which is what makes the
+whole thing look like a system rather than a collection of addresses. And it is a service of our own
+that everything else depends on — a better demonstration of Joensley's topic than another VM running
+somebody else's software.
+
+One thing to get right: the nodes have to use our DNS server, or the names will not resolve for them.
+If the campus Wi-Fi hands out its own resolver and will not accept ours, the firmware falls back to the
+broker's address with the name written next to it in a comment. Worth testing in the same week-2 test
+as reachability.
+
 ---
 
 ---
@@ -104,25 +155,35 @@ They accepted all four controls but did not tier them, so here is the split, wit
 | -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Secrets kept out of the repository           | **Must**   | Free to do, and a credential in git history is the single most common real-world failure. Also unrecoverable once pushed |
 | Authentication and authorisation on the API  | **Must**   | Without it the "which rooms are empty" feed is public. This is the control that actually protects residents              |
-| Zone segmentation, internet / DMZ / internal | **Must**   | Already M14–M16. It is the project's clearest security story and it is demonstrable                                     |
-| Default credentials changed on every device  | **Must**   | pfSense, broker and database all ship with known defaults. Free, and the first thing any attacker tries                  |
+| Separate networks, public-facing / internal  | **Must**   | Already M14–M16. It is the project's clearest security story and it is demonstrable                                     |
+| Default credentials changed on every device  | **Must**   | The servers, the broker and the database all ship with known defaults. Free, and the first thing any attacker tries     |
 | TLS on the broker                            | **Should** | Correct, but it means certificate management on an ESP32, which is real work. Worth doing after the Musts hold           |
-| HTTPS on the website                         | **Should** | C3 already. In a GNS3 environment a self-signed certificate is fine and the demo still makes the point                   |
+| HTTPS on the website                         | **Should** | C3 already. On EDUCloud a self-signed certificate is fine, since the site is not public — the demo still makes the point |
 | WAF in front of the web server               | **Should** | See below                                                                                                                |
 
-### On pfSense and the WAF — they are different layers
+### On the firewall and the WAF — they are different layers
 
-Worth being precise about, because it is easy to claim a WAF and ship a packet filter. pfSense is a
-network firewall: it filters by address, port and protocol, which is exactly what M15 and M16 need. It
-does not inspect HTTP request bodies, so it cannot stop SQL injection or cross-site scripting.
+Worth being precise about, because it is easy to claim a WAF and ship a packet filter.
 
-A web application firewall is the layer that does. The usual pairing, and the one we recommend:
+**The first layer is the network filter.** On EDUCloud this is the rules attached to each server saying
+which addresses and ports may reach it, plus a firewall on the server itself. It filters by address,
+port and protocol, which is exactly what M15 and M16 need. It does not read HTTP request bodies, so it
+cannot stop SQL injection or cross-site scripting.
 
-- **pfSense** at the perimeter and between the DMZ and the internal zone — the two firewalls already in
-  the GNS3 design.
+Doing this in EDUCloud rather than on a pfSense box is, if anything, closer to how real hosting works.
+If the group wants pfSense on the CV, a pfSense VM can still sit between two EDUCloud networks as the
+router — but it is extra work for the same requirement, so it belongs in Could, not Must. Our advice
+is EDUCloud rules plus a host firewall, with the full table written down the way a pfSense ruleset
+would have been. The written rule table is the assessed artefact, not the brand of firewall.
+
+**The second layer is the web application firewall**, and that is the one that reads request bodies.
+The usual pairing, and the one we recommend:
+
+- **EDUCloud network rules plus `nftables` or `ufw` on each server**, default deny, as the packet
+  filter between the four servers.
 - **ModSecurity with the OWASP Core Rule Set**, running on the web server itself (Nginx or Apache), as
   the WAF. The CRS ships rules for the OWASP Top 10, so it connects directly to the threat research
-  above. pfSense can also front it with HAProxy if they prefer it on the firewall rather than the host.
+  above.
 
 **Expect false positives.** The Core Rule Set in blocking mode will reject legitimate dashboard
 requests until it is tuned. Run it in detection-only mode first, watch the log, then switch to blocking
@@ -134,10 +195,12 @@ appears broken.
 "Have a user try different methods against the deployed website" is black-box testing, which is a fair
 approach and produces a readable report. Two things still need writing down:
 
-**Rules of engagement, in one paragraph.** Testing covers only our own deployed site and our own GNS3
-environment. No Fontys infrastructure, no third-party service, no network we do not own. This is worth
-writing even though everyone already agrees, because it is the kind of thing an assessor asks about
-and a written answer is better than a remembered one.
+**Rules of engagement, in one paragraph.** Testing covers only our own site and our own four EDUCloud
+servers. No other EDUCloud project, no Fontys infrastructure outside our own servers, no third-party
+service, no network we do not own. This matters more now than it did under GNS3: a simulation on a
+laptop has no neighbours, and EDUCloud does. Scanning a subnet rather than a named host is the one
+mistake that turns a good report into a conversation with the service desk, so the rule table lists
+our own addresses explicitly and nothing is pointed at a range.
 
 **Tools, so the report says what was actually run:** OWASP ZAP for an automated baseline scan, Burp
 Suite Community for manual request tampering, nmap for the port and service surface, and sqlmap only
@@ -179,9 +242,9 @@ evidence than one quietly left unfinished.
 | ------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
 | No secrets in the repository                | A secret scanner finds nothing in the full history                | `gitleaks detect` on the repo, output saved        |
 | API rejects anonymous access                | Every endpoint returns 401 or 403 without credentials             | Enumerate endpoints, test each one, table of results |
-| Zone isolation holds                        | The user PC reaches the website and is refused by the data server | Demonstrated live, both directions                   |
-| Deployed ruleset matches the documented one | No difference between the rule table and the running config       | Export the pfSense config, diff against the table    |
-| No default credentials anywhere             | pfSense, broker and database all have changed passwords           | Checklist, signed off                                |
+| Network isolation holds                     | An outside laptop reaches the website and is refused by the database server | Demonstrated live, both directions          |
+| Deployed ruleset matches the documented one | No difference between the rule table and what the servers enforce | Export the EDUCloud rules and `nft list ruleset`, diff against the table |
+| No default credentials anywhere             | Every server, the broker and the database have changed passwords  | Checklist, signed off                                |
 | No High findings on the site                | OWASP ZAP baseline scan reports no High severity items            | Scan log with timestamp                              |
 | WAF is tuned, not just installed            | The dashboard works with the Core Rule Set in blocking mode       | Click through every page with blocking on            |
 
@@ -192,12 +255,32 @@ evidence than one quietly left unfinished.
 | Josip    | Node list, topic namespace, and the credential model          | Week 2 |
 | Josip    | A broker instance they can attack, separate from the demo one | Week 2 |
 | Vivien   | The API endpoint list, before the API is finished             | Week 2 |
-| Joensley | GNS3 topology and the current firewall rule table             | Week 2 |
+| Joensley | The EDUCloud network diagram and the current rule table       | Week 2 |
 | Everyone | A deployed site stable enough to scan                         | Week 4 |
 
 ---
 
 ## 3. Advice to Network & Cloud — Joensley
+
+### Which server gets what
+
+Four servers, and the split that follows from who needs to reach what:
+
+| Server              | Runs                                  | Why not somewhere else                                                                                       |
+| ------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Web                 | Nginx, the public site, the admin dashboard, the API | The only server anything outside the project talks to. Keeping it alone is what makes M16 meaningful |
+| Broker + ingest     | Mosquitto and the service that validates and stores  | They talk constantly and only to each other. Two servers for one conversation buys nothing      |
+| Database            | The relational database                              | The one thing both the web server and the ingest service need, and the one thing an attacker wants |
+| DNS                 | Our own zone                                         | Small, and everything depends on it, so it should not share a reboot with anything else        |
+
+Putting the broker and the ingest service together is the one place we would merge rather than split.
+If EDUCloud turns out to be stingier than expected, the next merge is DNS onto the broker server — not
+the database onto the web server, which would undo M16.
+
+**Two credentials, not one.** The ingest service writes to the database and the API only reads from it.
+Give them separate database users with separate rights. It costs two `GRANT` statements and it means a
+hole in Vivien's API cannot be used to write rows, which is the difference between a leak and a
+takeover. This is also the cleanest answer to "Vivien needs database access" below.
 
 **What 10 s costs.** Six messages a minute per node is 8,640 readings per node per day, roughly 26,000
 a day across three nodes, about 180,000 rows over the one-week window. Tens of megabytes. Relational is
@@ -217,7 +300,14 @@ Either a DS3231 RTC (~€3) or server-side reconciliation against arrival time. 
 REST API (Vivien) → website (Vivien), so Vivien's API reads Joensley's database directly. Shared
 ownership of an interface is how a week gets lost. **Advice: the schema belongs to Joensley, written
 down in week 1 and changed deliberately, the same way we treat the message contract.** It also means
-Vivien needs database credentials and network access, which is a question for Adam and Andrei.
+Vivien needs database credentials and network access — answered by the read-only database user above,
+and by one rule allowing the web server to reach the database server and nothing else to.
+
+**One thing to decide early, because it is annoying late: who administers what.** Four servers means
+four sets of updates, four sets of logs and four chances for a wrong password. Write down which of our
+laptops is the management machine, allow SSH from that one place, and keep the server passwords
+somewhere the group can get at them that is not the repository. That last part is M17, and four servers
+is four times the opportunity to break it.
 
 ---
 
@@ -239,11 +329,24 @@ no real data to protect — the building is plastic. Four ways out:
 | One shared password on the operator view                               | Mostly — not user accounts | Yes                      | Yes                                         |
 | Public dashboard with a "view as resident / view as operator" selector | Yes                         | Yes, as a demonstration  | Yes, if labelled a demonstration            |
 
-**Our advice: the last one.** The dashboard is public, and a view selector shows what each role would
-see. It costs nothing, it satisfies "no login" exactly, it gives both the resident and the operator
-views Vivien described, and it is honest as long as the document says it demonstrates role-based views
-rather than implementing them. The design document then states that a real deployment needs
-authentication — which is also where the privacy position in section 2 lands.
+**Our advice, revised 6 November: option three, now that there is an admin dashboard.** The group's
+server list has a separate management dashboard on it, and that changes the answer. A view selector
+pretending to be two roles is no longer the best we can do — we can simply have two places:
+
+- **The public site and dashboard**, open to anyone who can reach it. It shows the building, the rooms
+  and their data. No login, exactly as Vivien asked.
+- **The admin dashboard**, behind **one shared operator password** — HTTP basic authentication over
+  HTTPS is enough. It shows every room at once, damp flags first, and which nodes are offline.
+
+One shared password is not user accounts, so W9 still holds as written: nobody registers, nothing about
+a person is stored, and there is no account database to leak. What it does give us is a real access
+boundary instead of a demonstrated one, which is a better answer to Adam's M18 and a thing Adam and
+Andrei can actually test — a request to the admin dashboard without the password must come back 401,
+and that is a line in a test report.
+
+The design document still has to say what a real deployment would need: per-resident accounts, so a
+resident sees their own room and not their neighbour's. We are not building that, and saying why is
+worth more than pretending otherwise.
 
 **2. A public dashboard contradicts M18.** Adam's requirement is that every API endpoint rejects an
 unauthenticated request. A dashboard with no login means the API has to serve anonymous reads. Both
@@ -256,8 +359,8 @@ is a burglary aid" argument from section 2 does not apply to a model, but it sho
 as the reason a real deployment would need authentication on reads too.
 
 Worth noting that this does not weaken the project's main security demonstration at all. M16 — the
-internet user PC reaches the website and is refused by the data server — is unaffected, and it is the
-clearest security story we have.
+outside laptop reaches the website and is refused by the database server — is unaffected, and it is
+the clearest security story we have. The admin dashboard adds a second, smaller one.
 
 **3. Polling every second is ten times faster than the data changes.** Nodes publish every 10 s, so ten
 of every eleven responses would be identical. One request per second per open browser tab is also

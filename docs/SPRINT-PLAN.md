@@ -44,7 +44,7 @@ tell us whether the design survives contact with PLA and the campus network.
 | # | Decision | Owner | If it goes the other way |
 | --- | --- | --- | --- |
 | D-1 | **Push or pull.** The design assumes the node publishes to Mosquitto. The team document says the data server pulls | Group | `DESIGN.md` sections 5 and 6.1 get rewritten. Firmware changes shape |
-| D-2 | **Fontys VM or GNS3, or both** — where the broker and servers physically run | Joensley | Decides whether the nodes can reach the broker at all |
+| D-2 | **Resolved: Fontys EDUCloud.** What is left is how many servers and external addresses the quota gives us | Joensley | Decides whether the nodes can reach the broker at all |
 | D-3 | **20 ft or 40 ft containers, and six rooms or thirteen** | Group | At 1:25 a 40 ft container is 488 mm and does not fit a plate. The Blender model needs rebuilding either way |
 | D-4 | **Camera: keep it.** Confirm the teachers accept the reduced privacy position in `ADVICE.md` | Group | If they refuse, the camera comes out of the hardware list this week, not in week 4 |
 
@@ -70,7 +70,7 @@ T-1 and T-2 can change the design rather than just fill it in. They are the two 
 | Joensley | Mosquitto running, reachable, TLS deferred | `mosquitto_pub` from another machine lands |
 | Joensley | Database schema from `DESIGN.md` 6.2 created | Tables exist, index on `reading(room_id, ts)` |
 | Joensley | Ingest skeleton: subscribe, parse, insert | One hand-published message ends up as a row |
-| Joensley + Adam | GNS3 base topology, three zones, addressing from `DESIGN.md` 7.1 | Ping works where it should |
+| Joensley + Adam | EDUCloud project requested, four servers up, two networks, addressing from `DESIGN.md` 7.1 | Ping works where it should, and only where it should |
 | Vivien | Dashboard skeleton against the fake publisher | One room's live value renders |
 | Adam | Threat model: asset list, mapped against OWASP Top 10 and OWASP IoT Top 10 | A table of which items apply and which do not |
 | Andrei | Privacy position written: prototype processes no personal data, and what a real deployment needs | Half a page in the design document |
@@ -100,8 +100,8 @@ simulation, not the fake publisher. One room is enough; the second comes later.
 | Joensley | Ingest validates against the bands and stores real messages | M11, S4 |
 | Joensley | Dew point, margin and risk level computed and stored | S2 |
 | Vivien | Dashboard shows live values from the database, not the fake publisher | M13 |
-| Adam | Firewall rule table written and the rules loaded in GNS3 | M15 |
-| Adam | The M16 demonstration works: website reachable, data server refused, denial logged | M16 |
+| Adam | Rule table written, and the rules actually applied on the EDUCloud servers | M15 |
+| Adam | The M16 demonstration works: website reachable, database server refused, denial logged | M16 |
 | Adam | ModSecurity installed in detection-only mode | S13 |
 
 ### The gate — Thursday 19 November

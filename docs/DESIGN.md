@@ -7,8 +7,8 @@
 | Project   | HouseMe! — affordable smart housing from refurbished shipping containers |
 | Challenge | Challenge 3, group challenge, PR.Student Housing BV case                  |
 | Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                            |
-| Written   | 4 November 2026                                                           |
-| Version   | 1.0                                                                       |
+| Written   | 4 November 2026, revised 6 November 2026                                   |
+| Version   | 1.1 — servers on EDUCloud, own DNS, admin dashboard                      |
 
 > `ANALYSIS.md` states the problem, the requirements (M/S/C/W) and the quality criteria.
 > `ADVICE.md` states what we recommend about the open choices and why.
@@ -32,10 +32,12 @@
 | D10 | Database          | Relational, one table per event kind, 7-day retention by scheduled delete                  | Joensley's choice. ~180,000 rows a week is tens of megabytes                                                   | M11               |
 | D11 | API               | Public read, authenticated write                                                           | A public dashboard means public reads; everything that changes state still needs auth                          | M18, W9           |
 | D12 | Dashboard refresh | Poll every 5 s with `ETag`                                                               | Half a publish interval. One request per second was ten times faster than the data changes                     | M13               |
-| D13 | Roles             | Public dashboard with a view selector, no accounts                                         | Satisfies "no login" and still demonstrates the resident and operator views                                    | W9                |
-| D14 | Network           | Three zones behind two pfSense firewalls, built in GNS3                                    | An attack landing on the website must not reach the building data                                              | M14, M15, M16, S6 |
-| D15 | WAF               | ModSecurity + OWASP CRS on the web server, detection mode first                            | pfSense filters packets; it does not read HTTP bodies                                                          | S13               |
+| D13 | Roles             | Public site open to all; operator view moved to the admin dashboard (D18)                  | Superseded in version 1.1. Two places beat one page pretending to be two                                       | W9                |
+| D14 | Hosting           | **Four virtual servers in Fontys EDUCloud**, two networks, default deny between them | Real servers everyone can reach. GNS3 is only reachable from the laptop running it, which blocks four of us | M14, M15, M16, S6 |
+| D15 | WAF               | ModSecurity + OWASP CRS on the web server, detection mode first                            | A packet filter cannot read an HTTP body, so it cannot stop SQL injection                                      | S13               |
 | D16 | Secrets           | `config.h` excluded from git, credentials injected at flash time                         | A credential in git history is unrecoverable                                                                   | M17               |
+| D17 | Naming            | **Our own DNS server**; nothing addresses anything by IP                               | The broker address is compiled into the firmware. A name change is one DNS record, not three reflashes         | M20, F17          |
+| D18 | Admin access      | **Separate admin dashboard behind one shared operator password**                       | A real access boundary rather than a demonstrated one, and still not per-user accounts, so W9 holds             | M21, M18, W9      |
 
 ---
 
@@ -49,25 +51,36 @@
   │                                                     │
   │  service void: battery · INA219 · 5 V rail · wiring│
   └────────────────────────┬────────────────────────────┘
-                           │  MQTT, QoS 1, every 10 s
-                           │  houseme/blockA/<room>/<kind>
-  ┌────────────────────────▼────────────────────────────┐
-  │  Mosquitto broker          internal zone            │
-  └────────────────────────┬────────────────────────────┘
-                           │
-  ┌────────────────────────▼────────────────────────────┐
-  │  ingest service   validate → store → derive         │
-  │                   dew point, risk level, occupancy  │
-  └────────────────────────┬────────────────────────────┘
-                           │
-  ┌────────────────────────▼────────────────────────────┐
-  │  relational database      7-day retention           │
-  └────────────────────────┬────────────────────────────┘
-                           │ read-only queries
-  ┌────────────────────────▼────────────────────────────┐
-  │  REST API  →  web server  →  dashboard   DMZ        │
-  └─────────────────────────────────────────────────────┘
+                           │  MQTT, QoS 1, every 10 s, TLS
+                           │  to broker.houseme.local  (resolved by our DNS)
+   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ ─ ─ ─ ─ ─ ─  campus Wi-Fi ends here
+  ╔════════════════════════▼═══════════════ Fontys EDUCloud ══════╗
+  ║  front network                                                 ║
+  ║  ┌───────────────────────┐   ┌──────────────────────────────┐  ║
+  ║  │ broker + ingest       │   │ DNS server                   │  ║
+  ║  │ Mosquitto             │   │ our own zone: web, api,      │  ║
+  ║  │ validate → derive     │   │ broker, db                   │  ║
+  ║  └───────────┬───────────┘   └──────────────────────────────┘  ║
+  ║              │ writes        ┌──────────────────────────────┐  ║
+  ║              │               │ web server                   │  ║
+  ║              │               │ Nginx · public site          │  ║
+  ║              │               │       · admin dashboard 🔒   │  ║
+  ║              │               │       · REST API             │  ║
+  ║              │               └───────────┬──────────────────┘  ║
+  ║ ─ ─ ─ ─ ─ ─ ─│─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─│─ ─ default deny ─  ║
+  ║  data network│                           │ reads, read-only    ║
+  ║  ┌───────────▼───────────────────────────▼──────────────────┐  ║
+  ║  │ database server    relational · 7-day retention          │  ║
+  ║  └──────────────────────────────────────────────────────────┘  ║
+  ╚════════════════════════════════════════════════════════════════╝
+         ▲                                    ▲
+         │ SSH, management laptop only        │ HTTPS, anyone on the
+         │                                    │ Fontys network or VPN
 ```
+
+The dashed line across the top is the part that is new and the part that can fail: the nodes are on the
+campus Wi-Fi and the broker is in EDUCloud, so that hop crosses a network we do not control. Section 12
+item 3 is the test, and `ADVICE.md` 1.4 has the fallback.
 
 ### Responsibility split
 
@@ -75,9 +88,9 @@
 | ------------------------------------------ | --------------------- | -------------------- |
 | Printed model, enclosure, wiring           | Kaloyan (lead), Josip | `houseme-model`    |
 | Firmware, buffer, local control            | Josip (lead), Kaloyan | `houseme-firmware` |
-| Broker, ingest, database, GNS3             | Joensley              | `houseme-platform` |
+| Broker, ingest, database, DNS, EDUCloud servers | Joensley         | `houseme-platform` |
 | REST API, website, dashboard               | Vivien                | `houseme-web`      |
-| Firewall rules, WAF, threat model, testing | Adam, Andrei          | `houseme-security` |
+| Network rules, WAF, threat model, testing  | Adam, Andrei          | `houseme-security` |
 
 Separate repositories joined by the message contract in section 6.1. Nobody edits anyone else's files.
 
@@ -382,42 +395,74 @@ hour with control enabled. The difference is the claim, and it evidences problem
 
 ## 7. Network design
 
-### 7.1 Zones and addressing
+### 7.1 Servers, networks and names
 
-| Zone     | Subnet         | Hosts                                                                                |
-| -------- | -------------- | ------------------------------------------------------------------------------------ |
-| Internet | 203.0.113.0/24 | User PC `.10`, perimeter firewall outside `.1`                                   |
-| DMZ      | 10.10.10.0/24  | Web server `.10`, perimeter inside `.1`, internal firewall outside `.2`        |
-| Internal | 10.10.20.0/24  | Data server `.10`, broker `.11`, management PC `.50`, internal firewall `.1` |
-| Sensors  | 10.10.30.0/24  | ESP32 nodes `.11`–`.13`, cameras `.21`–`.22`                               |
+Everything runs in one EDUCloud project, split into two networks. Addresses inside the project are ours
+to choose; the externally reachable addresses are assigned by EDUCloud and go into our DNS zone, which
+is why nothing anywhere in the repositories contains a literal IP address.
 
-203.0.113.0/24 is the reserved documentation range (TEST-NET-3). It is never routed on the real
-internet, which is exactly why it is the right choice for a simulated public user.
+| Network       | Subnet        | Servers                                                   | Reachable from                                 |
+| ------------- | ------------- | --------------------------------------------------------- | ---------------------------------------------- |
+| Front         | 10.20.10.0/24 | Web `.10`, broker + ingest `.20`, DNS `.30`         | Fontys network and school VPN; nodes to the broker |
+| Data          | 10.20.20.0/24 | Database `.10`                                          | The web and broker servers only                |
 
-### 7.2 Firewall rules
+**Management is a rule, not a third network.** Our laptops are not in EDUCloud, so there is nothing to
+put a management subnet around. SSH to all four servers is allowed from one address — the management
+laptop on the VPN — and refused from everywhere else. That is S12, and it is honest about what we have
+rather than drawing a zone we do not own.
 
-Default policy **deny** on every interface. Only these pass:
+**The DNS zone.** One zone of our own, `houseme.local` or whatever EDUCloud permits, with four records:
 
-| #  | From           | To                         | Port        | Firewall  | Why                                                                     |
-| -- | -------------- | -------------------------- | ----------- | --------- | ----------------------------------------------------------------------- |
-| R1 | 203.0.113.0/24 | 10.10.10.10                | tcp 80, 443 | Perimeter | The public website                                                      |
-| R2 | 203.0.113.0/24 | 10.10.20.0/24              | any         | Perimeter | **Explicit deny, logged.** This is M16                            |
-| R3 | 10.10.10.10    | 10.10.20.10                | tcp 5432    | Internal  | API reads the database                                                  |
-| R4 | 10.10.30.0/24  | 10.10.20.11                | tcp 8883    | Internal  | Nodes publish to the broker over TLS                                    |
-| R5 | 10.10.20.11    | 10.10.20.10                | tcp 5432    | Internal  | Ingest writes readings                                                  |
-| R6 | 10.10.20.50    | 10.10.10.10, 10.10.20.0/24 | tcp 22, 443 | Both      | Management PC                                                           |
-| R7 | 10.10.30.0/24  | 10.10.10.0/24              | any         | Internal  | **Explicit deny.** A compromised node cannot reach the web server |
+| Name                   | Points at              | Who uses it                     |
+| ---------------------- | ---------------------- | ------------------------------- |
+| `www.houseme.local`  | web server             | Visitors, the dashboard         |
+| `api.houseme.local`  | web server             | The dashboard's fetch calls     |
+| `broker.houseme.local` | broker server          | The three ESP32 nodes           |
+| `db.houseme.local`   | database server        | The ingest service and the API  |
 
-R2 and R7 are deny rules written down on purpose. A default-deny policy would block them anyway, but a
-logged explicit deny is demonstrable, and M16 is a requirement we have to *show*, not assert.
+`broker.houseme.local` is the one that earns the server. It is compiled into the firmware, so without a
+name an address change means reflashing three nodes by hand.
+
+**If EDUCloud gives us fewer externally reachable addresses than servers**, the merge order is: DNS onto
+the broker server first, then the broker onto the web server. The database never moves. M16 is the claim
+that the database is unreachable from outside, and that survives every merge in that list.
+
+### 7.2 What may talk to what
+
+Default policy **deny**, both in the EDUCloud network rules and in `nftables` on each server. Only these
+pass:
+
+| #  | From                         | To                     | Port             | Why                                                               |
+| -- | ---------------------------- | ---------------------- | ---------------- | ----------------------------------------------------------------- |
+| R1 | Fontys network / school VPN  | web                    | tcp 443, 80      | The public site and the API. 80 redirects to 443                  |
+| R2 | Fontys network / school VPN  | web `/admin`         | tcp 443          | Admin dashboard. The password is checked by the web server, not here |
+| R3 | Campus Wi-Fi (the nodes)     | broker                 | tcp 8883         | Nodes publish over TLS                                            |
+| R4 | Fontys network / school VPN  | DNS                    | udp 53, tcp 53   | Name resolution, including for the nodes                          |
+| R5 | web                          | database               | tcp 5432         | The API reads, as a **read-only** database user               |
+| R6 | broker (ingest)              | database               | tcp 5432         | Ingest writes, as a separate user with insert rights              |
+| R7 | management laptop            | all four servers       | tcp 22           | Administration, S12                                               |
+| R8 | **anything else**      | database               | any              | **Explicit deny, logged. This is M16**                      |
+| R9 | broker                       | web                    | any              | **Explicit deny.** A compromised node cannot reach the site |
+
+R8 and R9 are deny rules written down on purpose. Default deny would block them anyway, but a logged
+explicit deny is demonstrable, and M16 is a requirement we have to *show*, not assert.
+
+Two database users rather than one is the cheapest control in the whole design. A hole in the API can
+read rows; it cannot write them.
 
 ### 7.3 The demonstration
 
-The clearest security story the project has, and it takes thirty seconds:
+The clearest security story the project has, and it takes a minute. From the outside-user laptop — on
+the VPN, not on the management allowlist:
 
-1. From the user PC, open the website. It works.
-2. From the user PC, try to reach the data server. Refused.
-3. Show the perimeter firewall log with the denied packet in it.
+1. Open `www.houseme.local`. The site loads, the dashboard updates.
+2. Try to reach the database server on 5432. Refused.
+3. Try to SSH into any server. Refused.
+4. Open `/admin`. 401 until the operator password is given.
+5. Show the denied connections in the log.
+
+Under GNS3 this was a demonstration inside an emulator. Here it is a real laptop, failing to reach a
+real server.
 
 ---
 
@@ -425,11 +470,14 @@ The clearest security story the project has, and it takes thirty seconds:
 
 | Control                         | Where it lives                                                                         | Requirement       |
 | ------------------------------- | -------------------------------------------------------------------------------------- | ----------------- |
-| Zone segmentation, default deny | pfSense ×2 in GNS3                                                                    | M14, M15, M16, S6 |
+| Network segmentation, default deny | EDUCloud network rules plus `nftables` on each server                            | M14, M15, M16, S6 |
 | WAF, OWASP Core Rule Set        | ModSecurity on the web server                                                          | S13               |
 | API authentication              | Write, configure and admin endpoints only; reads are public                            | M18, W9           |
+| Admin dashboard                 | One shared operator password, HTTP basic over HTTPS. Not per-user accounts             | M21, W9           |
+| Least-privilege database users  | API reads with a read-only user; only the ingest service may insert                    | M18               |
+| SSH from one place              | Management laptop only, rule R7                                                        | S12               |
 | Secrets out of git              | `config.h` in `.gitignore`, credentials injected at flash time; `gitleaks` in CI | M17               |
-| No default credentials          | pfSense, broker, database all changed; checklist signed off                            | M19               |
+| No default credentials          | All four servers, the broker and the database changed; checklist signed off             | M19               |
 | TLS on the broker               | Mosquitto on 8883, node holds the CA certificate                                       | S10               |
 | Camera stream auth              | Required even though the footage is of a plastic model                                 | S8                |
 
@@ -453,14 +501,26 @@ during integration week makes a working site look broken.
 | Home           | What HouseMe! is, the container concept, the model              | Everyone                        |
 | Dashboard      | Live values per room, the two graph families, room status tiles | Everyone                        |
 | Room detail    | One room: climate now, damp level, door state, 24 h chart       | Everyone                        |
-| Operator view  | All rooms at once, damp flags first, node online status         | Everyone, via the view selector |
+| Admin dashboard | All rooms at once, damp flags first, node online status, ingest errors | Building manager, behind the operator password |
 | About the data | Where the numbers come from, and the two derived formulas       | Everyone                        |
 
-### 9.2 The view selector (D13, W9)
+### 9.2 Two places, not one page with a switch (D18, W9)
 
-No accounts exist. A control in the header switches between **resident view** (one room, the one
-selected) and **operator view** (all rooms). The page states in plain words that this demonstrates
-role-based views rather than implementing them, and that a real deployment needs authentication.
+**The public site** is open to anyone who can reach the server: the building, the rooms, their current
+climate, and the two graph families. No login, exactly as asked.
+
+**The admin dashboard** lives at `/admin` behind **one shared operator password**, HTTP basic
+authentication over HTTPS. It shows every room at once, damp flags sorted first, which nodes are
+offline, and the ingest error count.
+
+One shared password is not a user account. Nobody registers, nothing is stored about any person, and
+there is no account table to leak — so W9 stands as written. What it buys over the view selector in
+version 1.0 is a real boundary: a request without the password comes back 401, which Adam and Andrei can
+test and put in a report, where a view selector could only be described.
+
+The site states in plain words that a real deployment needs per-resident accounts, so a resident sees
+their own room and not their neighbour's. We are not building that, and saying so is worth more than
+pretending the selector was the same thing.
 
 ### 9.3 API
 
@@ -473,6 +533,7 @@ role-based views rather than implementing them, and that a real deployment needs
 | GET    | `/api/energy?from=&to=`              | public             | Power samples and derived kWh       |
 | GET    | `/api/occupancy/common`              | public             | The 168-bucket profile              |
 | GET    | `/api/nodes`                         | public             | Online status from the retained LWT |
+| GET    | `/api/nodes/errors`                  | **required** | Ingest errors, for the admin dashboard |
 | POST   | `/api/admin/*`                       | **required** | Anything that changes state         |
 
 Reads carry `ETag` and `Cache-Control: max-age=5`. The dashboard polls every 5 s, which is half a
@@ -517,7 +578,9 @@ reachable, any page within two clicks of home, no horizontal scrolling at 320 px
 | M10 contract      | 6.1            | Published in week 1, before any hardware works            |
 | M11 ingest        | 6.2            | Row counts and `ingest_error` entries                   |
 | M12, M13 website  | 9.1, 9.3       | The running dashboard                                     |
-| M14–M16 network  | 7.1, 7.2, 7.3  | GNS3 topology, rule table, the denied-packet log          |
+| M14–M16 hosting  | 7.1, 7.2, 7.3  | EDUCloud server list, rule table, the denied-connection log |
+| M20 DNS           | 7.1            | `dig` output, and no literal IP in any repository       |
+| M21 admin         | 9.1, 9.2       | 401 without the password, from the outside-user laptop    |
 | M17 secrets       | 8              | `gitleaks` output over full history                     |
 | M18 API auth      | 9.3            | Endpoint table with response codes                        |
 | M19 credentials   | 8              | Signed checklist                                          |
@@ -533,8 +596,9 @@ reachable, any page within two clicks of home, no horizontal scrolling at 320 px
 | # | Open                                                                                                                       | Resolves by                                                                    |
 | - | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | 1 | **Push or pull** (conflict 1). This design assumes push, because Mosquitto is publish/subscribe and cannot be polled | The group, at the next meeting. If pull wins, sections 5 and 6.1 are rewritten |
-| 2 | **Fontys VM or GNS3, or both** (conflict 2). Section 7 is the GNS3 topology; where it physically runs is unresolved  | Joensley, week 2                                                               |
-| 3 | Can an ESP32 associate with the demo network and reach the broker?                                                         | One node, one publish, the real room, week 2                                   |
+| 2 | **Resolved in version 1.1: Fontys EDUCloud.** What is still open is how many servers and external addresses the quota allows | Joensley, week 2. Merge order is in 7.1 |
+| 3 | Can an ESP32 on the campus Wi-Fi reach the broker inside EDUCloud? The single biggest unknown in the project    | One node, one publish, the real room, week 2. Fallback in `ADVICE.md` 1.4 |
+| 3b | Will the campus Wi-Fi let the nodes use our DNS server, or do they need the broker's address with the name in a comment | Same test, same week |
 | 4 | Does a 1.6 mm PLA wall show a usable gradient against room air? If not, 6.3 falls back to air dew point alone              | DS18B20 test, week 2                                                           |
 | 5 | RC522 read range through 1.6 mm PLA                                                                                        | Printed test coupon, week 2                                                    |
 | 6 | Battery capacity and chemistry                                                                                             | Fontys component catalogue                                                     |

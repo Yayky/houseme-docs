@@ -9,8 +9,14 @@ node_modules/
 .venv/
 __pycache__/
 
-# print-kit generator and its write-up - my working tooling, not group material.
-# The printable output in model/print/ IS shared; only the source that makes it
-# and the long technical write-up stay local.
+# Print-kit generator and its write-up - working tooling, not group material.
 model/gen/
 docs/PRINT-KIT.md
+
+# Generated printable output. Ignored by default so the automated commit cannot
+# dump all 44 parts at once; Josip adds the ones actually being printed, as they
+# are printed, with:   git add -f model/print/kit_1-25/<part>.stl
+model/print/kit_1-25/
+model/print/kit_1-50/
+model/print/plates_1-25/
+model/print/plates_1-50/

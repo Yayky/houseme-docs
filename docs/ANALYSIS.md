@@ -158,8 +158,8 @@ because it was available.
 | Motion sensing in the common area (M5, F4)                    | Nobody knows what share of the day the shared space is empty, because it has never been counted                                                         | An hour-of-week occupancy profile (S3). We can state the figure instead of guessing it                                     |
 | Lighting from occupancy **and** daylight (M5, F6)       | Lights run in an empty shared room because nobody owns the switch — and run in bright daylight, because a timer cannot see sun                         | Two scripted tests: nothing switches on in daylight, nothing switches off with somebody sitting still                      |
 | Current measurement on the supply rail (S11)                  | "This saves energy" stays a claim until somebody measures it                                                                                            | Measured kWh with the lighting rule running, against a baseline of the lights simply left on                               |
-| Wall surface temperature (M4) and a dew-point risk score (S2) | Damp is found when a tenant complains, which is after the damage is done                                                                                | The risk score rises *before* visible condensation in a forced-humidity test                                             |
-| Enclosed corridor, door state (M6), keycard on one room (S7)  | In the first sketch a room door opened straight to the outside. Nobody should be able to stand at a resident's door without entering the building first | The printed layout, plus door and entry events in the database                                                             |
+| Surface temperature (M4) and a dew-point risk score (S2) | Damp is found when a tenant complains, which is after the damage is done. In a real building the cold surface is the steel wall; in the model it is the floor — 6.2 | The risk score rises *before* visible condensation in a forced-humidity test |
+| Enclosed corridor, keycard at the front door (S7), entry-state LEDs (M6) | In the first sketch a room door opened straight to the outside. Nobody should be able to stand at a resident's door without entering the building first | The printed layout, plus entry events in the database and the LED pair changing on a scan |
 | Gas and water-leak sensors (`HARDWARE-BOM.md`)              | In a shared space a hazard nobody owns is a hazard nobody reports                                                                                       | A triggered reading arriving on the dashboard. W4 limits what we may call it — the MQ-2 is not a certified smoke detector |
 | Dashboard (M13, F13)                                          | Residents cannot see the space they live in, and an operator has no overview across units                                                               | The running dashboard, live values and history                                                                             |
 
@@ -260,9 +260,9 @@ MoSCoW. IDs carry across to the design and validation documents.
 | M1  | The model is a scaled, 3D-printed container building, two storeys, enclosed corridor, internal stair                                                    | Kaloyan                |
 | M2  | The model has wired LED lighting                                                                                                                        | Kaloyan                |
 | M3  | Temperature, relative humidity and air pressure measured per instrumented space                                                                         | Josip                  |
-| M4  | Wall surface temperature measured per instrumented room                                                                                                 | Josip                  |
+| M4  | Surface temperature measured per instrumented space. The **wall** in a real building, the **floor** in the model — see 6.2                   | Josip                  |
 | M5  | Motion and ambient light measured in the common area, and they drive the lighting                                                                       | Kaloyan                |
-| M6  | Door open/closed state on both instrumented rooms                                                                                                       | Josip                  |
+| M6  | Entry state is shown at the front door by a green and a red LED: green open or opening, red closing. The model has no moving doors                       | Josip, Kaloyan         |
 | M7  | The ESP32 publishes readings over Wi-Fi every 10 s                                                                                                      | Josip                  |
 | M8  | Readings are buffered on the node and replayed after a Wi-Fi drop, one hour deep                                                                        | Josip                  |
 | M9  | Timestamps record the moment of measurement, not the moment of publish                                                                                  | Josip                  |
@@ -284,12 +284,12 @@ MoSCoW. IDs carry across to the design and validation documents.
 | ID  | Requirement                                                                                   | Owner          |
 | --- | --------------------------------------------------------------------------------------------- | -------------- |
 | S1  | The model is modular — units can be combined or relocated                                    | Kaloyan        |
-| S2  | Condensation risk score per room, from dew point against surface temperature                  | Josip          |
+| S2  | Condensation risk score per space, from dew point against the measured surface temperature    | Josip          |
 | S3  | Occupancy profile of the common area, by hour of week                                         | Kaloyan        |
 | S4  | Invalid or missing sensor data is detected and logged                                         | Joensley       |
 | S5  | Dashboard shows history as charts as well as live values                                      | Vivien         |
 | S6  | The servers sit on separate networks — public-facing, internal, management — not all on one | Adam, Joensley |
-| S7  | Keycard entry on one room                                                                     | Josip          |
+| S7  | Keycard entry at the front door, with the LED pair of M6 as its output                        | Josip          |
 | S8  | Camera at the front entrance                                                                  | Andrei         |
 | S9  | A written threat model                                                                        | Adam, Andrei   |
 | S10 | TLS on the broker                                                                             | Adam           |
@@ -323,11 +323,41 @@ MoSCoW. IDs carry across to the design and validation documents.
 | W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei; the reasoning is in ADVICE.md                |
 | W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operator password (ADVICE.md) |
 | W10 | A rental application form, and any stored personal data                                                                               |
+| W11 | Moving doors in the model — hinges, latches, or anything that opens or closes by itself. The LED pair in M6 replaces it             |
+| W12 | Wall surface temperature in the model presented as realistic building data. PLA at 1.6 mm is not steel, and 6.2 says so             |
 
 ### 6.1 On instrumenting two rooms of six
 
 This is the single line keeping the project inside six weeks, and it is a choice rather than a compromise. Four more identical rooms would add wiring hours and nothing to the argument.
 Two instrumented rooms give a comparison — one on the cold side, one on the warm side — which is more interesting than six rooms of the same reading.
+
+### 6.2 The final building versus the 1:25 model
+
+Two different things are being specified in this project, and until now the document mixed them. **What
+a real container building would need** is one list. **What a 1:25 plastic model can honestly do** is a
+shorter one. Keeping them apart is not an admission of weakness — it is the difference between a
+prototype and a toy, and it is the part an assessor can check.
+
+| System                | What the final building needs                                                                                                  | What the 1:25 model does                                                                     | Why they differ                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Air climate** | Temperature, humidity and pressure per unit and in the common area, feeding ventilation and heating                            | The same: BME280 in two rooms and the common area                                            | **Transfers directly.** Air in a small box behaves like air in a big one, so this is the one measurement that is equally real at both scales |
+| **Surface temperature** | DS18B20 or equivalent on the **steel wall**, because a cold steel wall is where condensation forms. Plus the floor-heating loop temperature | DS18B20 on the **floor**, not the wall                                                 | A 1.6 mm PLA wall is a fair insulator with no cold outdoor side behind it, so a wall reading at model scale is a number with no physical meaning. The floor sits against the plinth, which is a different thermal mass, so it has a gradient that is at least real. Floor heating is also a plausible thing for a container building to have, which makes it worth measuring in its own right |
+| **Door state and closing** | A door contact on every door, plus an electric strike or maglock and a door closer, so the door shuts itself and the system knows it did | **No moving doors at all.** A green and a red LED at the front door: green for open or opening, red for closing | Printed hinges, a latch and an actuator at 1:25 is a mechanism project, not an ICT one. The LED pair shows the same state machine — the information the system holds — without pretending we built a door |
+| **Keycard entry**     | One reader per room door, plus the front door                                                                                  | **One reader, at the front door only**                                                 | The RC522 is 60 × 39 mm. A room's whole end wall at 1:25 is 98 mm wide, so a reader per door would not fit and would be the largest object in the room |
+| **Occupancy and lighting** | Presence sensing and daylight sensing in every shared space, driving the lights                                           | The same, in the common area                                                                 | **Transfers directly.** This is the core of problem A and it works identically at both scales                                          |
+| **Fire and gas**      | Certified smoke and CO detectors on a monitored alarm panel                                                                    | An MQ-2 gas sensor as a stand-in                                                             | W4. The MQ-2 is not a smoke detector and we never call it one                                                                               |
+| **Water leak**        | Leak detection with an automatic shut-off valve                                                                                | Two-probe detection only. Nothing is shut off                                                | Display-only is W1 across the whole project                                                                                                 |
+| **Camera**            | Cameras plus the full privacy regime: lawful basis, retention, who may view, signage, DPIA                                     | ESP32-CAM filming a plastic model, with authentication on the stream                         | No identifiable person appears, so there is no personal data to protect — but the technical control stays                                   |
+| **Power**             | Grid connection, with roof solar feeding the building                                                                          | Battery in the service void, solar trickle-charging it                                       | D9 and ADVICE.md 1.2. A 2 W panel cannot run the model, let alone a building                                                                |
+
+**The pattern worth noticing.** Everything to do with *air* and *people* transfers from the
+model to the building unchanged. Everything to do with *the building fabric* — steel walls, real doors,
+actual water — does not, because PLA at 1:25 is not what it stands for. So the model is honest evidence
+for the sensing and the logic, and a scale drawing for the rest. Section 10's quality criteria are
+written against the first of those, not the second.
+
+---
+
 
 ---
 
@@ -339,7 +369,7 @@ Two instrumented rooms give a comparison — one on the cold side, one on the wa
 | F2  | Measure surface temperature | Wall temperature, the input the damp model needs                                      |
 | F3  | Measure light               | Daylight level in the common area                                                     |
 | F4  | Detect occupancy            | PIR detects presence in a room or the common area                                     |
-| F5  | Detect door state           | Reed switch reports open or closed                                                    |
+| F5  | Show entry state            | Green LED for open or opening, red for closing, after a keycard scan or a timeout      |
 | F6  | Control lighting            | Lights switch and dim on occupancy *and* daylight together                          |
 | F7  | Publish data                | ESP32 transmits readings every 10 s over Wi-Fi                                        |
 | F8  | Buffer and replay           | Readings are held on the node during an outage and replayed with original timestamps  |
@@ -407,7 +437,7 @@ Full part list, quantities and wiring warnings live in `HARDWARE-BOM.md`. Summar
 | DS18B20                                | Wall surface temperature                                                    | Borrow            |
 | AM312 PIR                              | Occupancy                                                                   | Have              |
 | BH1750                                 | Light level                                                                 | Borrow            |
-| Reed switch                            | Door open/closed                                                            | Buy               |
+| Green + red 3 mm LEDs                  | Entry state at the front door, standing in for a real door                  | Have / buy        |
 | RC522 + tags                           | Keycard entry                                                               | Borrow            |
 | MQ-2                                   | Gas, standing in for smoke                                                  | Borrow            |
 | INA219                                 | Current and voltage, for the power budget                                   | Buy               |

@@ -7,10 +7,10 @@
 | Project   | HouseMe! — affordable smart housing from refurbished shipping containers |
 | Challenge | Challenge 3, group challenge, PR.Student Housing BV case                  |
 | Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                            |
-| Written   | 3 November 2026, revised 6 November 2026                                   |
+| Written   | 3 November 2026, revised 6 November 2026                                  |
 | Version   | 1.1 — adds 1.4 (EDUCloud) and 1.5 (push or pull)                         |
 
-> The problem statement, requirements, architecture, quality criteria and risks are in the companion document, **`ANALYSIS.md`**. 
+> The problem statement, requirements, architecture, quality criteria and risks are in the companion document, **`ANALYSIS.md`**.
 > Requirement IDs (M1, S2, C3, W4) refer to its section 6.
 
 ---
@@ -22,7 +22,7 @@
 **1:25, two rooms instrumented, plain shells printed last.**
 
 At 1:25 a 20 ft container prints as **242 × 98 × 104 mm** — one per Bambu P1S plate with about 7 mm of
-margin each side, and a room interior of roughly 239 × 94 × 100 mm after 1.6 mm walls. Every sensor
+margin each side, and a room interior of roughly 240 × 94 × 100 mm after 1.6 mm walls. Every sensor
 fits comfortably; the RC522 at 60 × 39 mm is no longer a tight squeeze. A six-room building is about
 293 × 581 mm in plan, so floors print as tiles.
 
@@ -40,17 +40,11 @@ demo still works.
 **One battery in the service void powers the whole model. Solar panels on the container roofs charge
 it. For the model the battery charges over USB.**
 
-The model draws roughly **3–4 W** at peak. A 2 W panel makes about 300 mA at 6 V in full sun, 10–25 mA
-behind classroom glass, and a couple of mA under ceiling LEDs. So the panels cannot run the building
-live, and nothing in the design pretends they do — they trickle into the battery, and the battery runs
+The model draws roughly **3–4 W** at peak. A 2 W panel makes about 300 mA at 6 V in full sun, less inside a classrooom
+and a couple of mA under ceiling LEDs. So the panels cannot run the building live,
+and nothing in the design pretends they do — they trickle into the battery, and the battery runs
 the building. With an INA219 on the rail we can state the model's actual draw rather than estimate it,
 which turns problem A in ANALYSIS.md section 2 from an assertion into a measurement.
-
-One warning for whoever collects parts: **TP4056 is the wrong charge module for a solar input.** It is
-a constant-current USB charger — when the panel sags, it keeps demanding full current, the voltage
-collapses, and it browns out and restarts in a loop. A CN3065 or CN3791 limits input current to what
-the panel can actually deliver. If TP4056 is all Fontys stocks, we measure the brownout and report it.
-A measured failure is still evidence.
 
 ### 1.3 Presence detection: a research question, not a feature
 
@@ -154,6 +148,41 @@ that is worth nothing.
 stated reason is better evidence than one that quietly disappears, and "we understood why the other
 option fails" is the part an assessor is actually looking for.
 
+### 1.7 Two materials lists: the building and the model
+
+The sensor list was doing two jobs at once — specifying a real container building and specifying a
+plastic model — and the two do not want the same parts. `ANALYSIS.md` 6.2 now splits them. The three
+changes that came out of it, and the reasoning:
+
+**Surface temperature moves from the wall to the floor.** In a real container the cold steel wall is
+exactly where condensation forms, so that is where the sensor belongs. At 1:25 the wall is 1.6 mm of
+PLA with warm room air on both sides — a reasonable insulator with nothing cold behind it. A reading
+from it would be a number we could plot and could not defend. The floor sits against the service void,
+which is a different thermal mass, so it has a gradient that actually exists. It also gives the metric
+a purpose of its own: floor heating is a sensible thing for a container building to have, and knowing
+the slab temperature is how you run it.
+
+This does **not** weaken S2. The dew-point calculation is unchanged and the comparison is still
+surface-against-dew-point; only the surface is different, and the model still demonstrates the method.
+What we must not do is call the model's number a wall temperature. Open item 4 in the design document
+asked whether a PLA wall shows a usable gradient — this answers it in advance with "no", which is
+better than discovering it in week 5.
+
+**One keycard reader, at the front door.** The RC522 board is 60 × 39 mm. A room's end wall at 1:25 is
+98 mm wide and 104 mm tall, so a reader per room door would be the largest object in the room and would
+not fit behind the wall at all. One at the front door is also the better story: it is the boundary that
+matters, and it is the one place a real building would definitely have one.
+
+**No doors, and an LED pair instead.** Printing a hinged leaf, a latch, and something to drive it is a
+mechanism project. It would eat Kaloyan's CAD time, and none of it is Intelligent Technologies. What we
+actually want to show is that the system **knows and decides** — the scan is accepted, the door is
+released, a timer runs, the door closes. That is a state machine, and a green and a red LED show a state
+machine perfectly well: green for open or opening, red for closing. Honest, cheap, and it is the logic
+rather than the hardware that is being assessed.
+
+W11 and W12 record both of these as deliberately out of scope rather than unfinished, which is the
+difference between a decision and a gap.
+
 ---
 
 ---
@@ -180,15 +209,15 @@ first is not.
 
 They accepted all four controls but did not tier them, so here is the split, with reasoning:
 
-| Control                                      | Tier             | Why                                                                                                                      |
-| -------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Secrets kept out of the repository           | **Must**   | Free to do, and a credential in git history is the single most common real-world failure. Also unrecoverable once pushed |
-| Authentication and authorisation on the API  | **Must**   | Without it the "which rooms are empty" feed is public. This is the control that actually protects residents              |
-| Separate networks, public-facing / internal  | **Must**   | Already M14–M16. It is the project's clearest security story and it is demonstrable                                     |
-| Default credentials changed on every device  | **Must**   | The servers, the broker and the database all ship with known defaults. Free, and the first thing any attacker tries     |
-| TLS on the broker                            | **Should** | Correct, but it means certificate management on an ESP32, which is real work. Worth doing after the Musts hold           |
-| HTTPS on the website                         | **Should** | C3 already. On EDUCloud a self-signed certificate is fine, since the site is not public — the demo still makes the point |
-| WAF in front of the web server               | **Should** | See below                                                                                                                |
+| Control                                     | Tier             | Why                                                                                                                       |
+| ------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Secrets kept out of the repository          | **Must**   | Free to do, and a credential in git history is the single most common real-world failure. Also unrecoverable once pushed  |
+| Authentication and authorisation on the API | **Must**   | Without it the "which rooms are empty" feed is public. This is the control that actually protects residents               |
+| Separate networks, public-facing / internal | **Must**   | Already M14–M16. It is the project's clearest security story and it is demonstrable                                      |
+| Default credentials changed on every device | **Must**   | The servers, the broker and the database all ship with known defaults. Free, and the first thing any attacker tries       |
+| TLS on the broker                           | **Should** | Correct, but it means certificate management on an ESP32, which is real work. Worth doing after the Musts hold            |
+| HTTPS on the website                        | **Should** | C3 already. On EDUCloud a self-signed certificate is fine, since the site is not public — the demo still makes the point |
+| WAF in front of the web server              | **Should** | See below                                                                                                                 |
 
 ### On the firewall and the WAF — they are different layers
 
@@ -267,15 +296,15 @@ evidence than one quietly left unfinished.
 
 ### Proposed quality criteria — ours, for them to accept or replace
 
-| Criterion                                   | Target                                                            | How measured                                         |
-| ------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| No secrets in the repository                | A secret scanner finds nothing in the full history                | `gitleaks detect` on the repo, output saved        |
-| API rejects anonymous access                | Every endpoint returns 401 or 403 without credentials             | Enumerate endpoints, test each one, table of results |
-| Network isolation holds                     | An outside laptop reaches the website and is refused by the database server | Demonstrated live, both directions          |
-| Deployed ruleset matches the documented one | No difference between the rule table and what the servers enforce | Export the EDUCloud rules and `nft list ruleset`, diff against the table |
-| No default credentials anywhere             | Every server, the broker and the database have changed passwords  | Checklist, signed off                                |
-| No High findings on the site                | OWASP ZAP baseline scan reports no High severity items            | Scan log with timestamp                              |
-| WAF is tuned, not just installed            | The dashboard works with the Core Rule Set in blocking mode       | Click through every page with blocking on            |
+| Criterion                                   | Target                                                                      | How measured                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| No secrets in the repository                | A secret scanner finds nothing in the full history                          | `gitleaks detect` on the repo, output saved                              |
+| API rejects anonymous access                | Every endpoint returns 401 or 403 without credentials                       | Enumerate endpoints, test each one, table of results                       |
+| Network isolation holds                     | An outside laptop reaches the website and is refused by the database server | Demonstrated live, both directions                                         |
+| Deployed ruleset matches the documented one | No difference between the rule table and what the servers enforce           | Export the EDUCloud rules and `nft list ruleset`, diff against the table |
+| No default credentials anywhere             | Every server, the broker and the database have changed passwords            | Checklist, signed off                                                      |
+| No High findings on the site                | OWASP ZAP baseline scan reports no High severity items                      | Scan log with timestamp                                                    |
+| WAF is tuned, not just installed            | The dashboard works with the Core Rule Set in blocking mode                 | Click through every page with blocking on                                  |
 
 ### What they need from us, and when — our proposal
 
@@ -295,12 +324,12 @@ evidence than one quietly left unfinished.
 
 Four servers, and the split that follows from who needs to reach what:
 
-| Server              | Runs                                  | Why not somewhere else                                                                                       |
-| ------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Web                 | Nginx, the public site, the admin dashboard, the API | The only server anything outside the project talks to. Keeping it alone is what makes M16 meaningful |
-| Broker + ingest     | Mosquitto and the service that validates and stores  | They talk constantly and only to each other. Two servers for one conversation buys nothing      |
-| Database            | The relational database                              | The one thing both the web server and the ingest service need, and the one thing an attacker wants |
-| DNS                 | Our own zone                                         | Small, and everything depends on it, so it should not share a reboot with anything else        |
+| Server          | Runs                                                 | Why not somewhere else                                                                               |
+| --------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Web             | Nginx, the public site, the admin dashboard, the API | The only server anything outside the project talks to. Keeping it alone is what makes M16 meaningful |
+| Broker + ingest | Mosquitto and the service that validates and stores  | They talk constantly and only to each other. Two servers for one conversation buys nothing           |
+| Database        | The relational database                              | The one thing both the web server and the ingest service need, and the one thing an attacker wants   |
+| DNS             | Our own zone                                         | Small, and everything depends on it, so it should not share a reboot with anything else              |
 
 Putting the broker and the ingest service together is the one place we would merge rather than split.
 If EDUCloud turns out to be stingier than expected, the next merge is DNS onto the broker server — not

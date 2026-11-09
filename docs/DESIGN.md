@@ -26,7 +26,7 @@
 | D4  | Publish cadence   | Every 10 s, all nodes, unsynchronised                                                      | Joensley's number. Unsynchronised so three nodes do not hit the broker in the same millisecond                 | M7                |
 | D5  | Buffering         | 360-record ring buffer in RAM, 16 bytes per record, 5.8 KB                                 | One hour deep, oldest discarded first. Covers any realistic interruption without touching flash                | M8                |
 | D6  | Clock             | NTP at boot, **no RTC module**. A reading with no valid time is flagged, not guessed | Nodes are always on, so reboots are rare. The flag makes the rare case visible instead of silently wrong       | M9                |
-| D7  | Damp model        | Magnus dew point, compared against measured wall surface temperature                       | The risk is surface condensation, so air data alone cannot answer it                                           | S2, M4, F10       |
+| D7  | Damp model        | Magnus dew point against a measured surface temperature — the wall in a real building, the **floor** in the model | The risk is surface condensation, so air data alone cannot answer it. A 1.6 mm PLA wall has no cold side behind it, so the floor is the only surface here with a real gradient | S2, M4, F10, 6.2 |
 | D8  | Occupancy profile | 168 hour-of-week buckets, EWMA with α = 0.2, computed server-side                         | A node should not hold a week of history. The server already has the data                                      | S3, F11           |
 | D9  | Node power        | All three nodes always on, 5 V rail from the battery in the service void                   | The battery powers the model and charges over USB, so deep sleep buys nothing                                  | S11               |
 | D10 | Database          | Relational, one table per event kind, 7-day retention by scheduled delete                  | Joensley's choice. ~180,000 rows a week is tens of megabytes                                                   | M11               |
@@ -38,6 +38,7 @@
 | D16 | Secrets           | `config.h` excluded from git, credentials injected at flash time                         | A credential in git history is unrecoverable                                                                   | M17               |
 | D17 | Naming            | **Our own DNS server**; nothing addresses anything by IP                               | The broker address is compiled into the firmware. A name change is one DNS record, not three reflashes         | M20, F17          |
 | D18 | Admin access      | **Separate admin dashboard behind one shared operator password**                       | A real access boundary rather than a demonstrated one, and still not per-user accounts, so W9 holds             | M21, M18, W9      |
+| D19 | Doors             | **No moving doors in the model.** One keycard reader at the front door, and a green/red LED pair showing entry state | Hinges, a latch and an actuator at 1:25 is a mechanism project. The LEDs show the state the system holds, without claiming we built a door | M6, S7, W11 |
 
 ---
 
@@ -46,8 +47,8 @@
 ```
   ┌──────────────── the printed model ─────────────────┐
   │  Node A  common area   BME280 BH1750 PIR×2 MQ-2    │
-  │  Node B  corridor+room2 RC522 reed×2 BME280 DS18B20│   local control
-  │  Node C  room 1        BME280 DS18B20 reed  LED    │   never leaves the node
+  │  Node B  corridor+room2 RC522 LED×2 BME280 DS18B20│   local control
+  │  Node C  room 1        BME280 DS18B20 floor LED    │   never leaves the node
   │                                                     │
   │  service void: battery · INA219 · 5 V rail · wiring│
   └────────────────────────┬────────────────────────────┘
@@ -133,9 +134,9 @@ The plain shells are cosmetic — if two are missing in week 6 the demo still wo
 | Where                    | Sensor        | Mounting note                                                                               |
 | ------------------------ | ------------- | ------------------------------------------------------------------------------------------- |
 | Room 1 and 2, inside     | BME280        | Ceiling corner, away from the LED, which self-heats                                         |
-| Room 1 and 2, outer wall | DS18B20       | **Kapton tape against the inner wall face.** Hot glue insulates and ruins the reading |
-| Room 1 and 2, door       | Reed switch   | Frame side, magnet in the door leaf                                                         |
-| Room 1, hallway side     | RC522         | Flat under the corridor floor tile, reads through 1.6 mm PLA                                |
+| Room 1 and 2, floor      | DS18B20       | **Kapton tape flat against the underside of the floor tile.** Floor, not wall — see ANALYSIS.md 6.2. Hot glue insulates and ruins the reading |
+| Front door, outside face | RC522         | Flat behind the entrance wall, reads through 1.6 mm PLA |
+| Front door, inside face  | LED pair      | Green and red, 3 mm, in the entrance wall beside the door opening |
 | Common area, ceiling     | AM312 PIR ×2 | Opposite corners, overlapping cones                                                         |
 | Common area, ceiling     | BH1750        | Facing the window wall, not the LED                                                         |
 | Common area, ceiling     | MQ-2          | Needs airflow; do not bury it in the slab                                                   |
@@ -191,7 +192,7 @@ analog line must sit on ADC1 (32–39) because ADC2 does not work while Wi-Fi is
 | RC522 SCK / MISO / MOSI / SS / RST | 18 / 19 / 23 / 5 / 17 | **3.3 V only.** 5 V destroys it |
 | I²C SDA / SCL                     | 21 / 22               | BME280 at 0x77                        |
 | DS18B20                            | 4                     | 4.7 kΩ pull-up                       |
-| Reed, room 2 / entrance            | 16 / 13               | `INPUT_PULLUP`, switch to ground    |
+| Entry LED green / red              | 16 / 13               | 3 mm, 220 Ω series resistor each     |
 | PIR, corridor                      | 27                    |                                       |
 | LED group PWM                      | 25                    |                                       |
 
@@ -200,8 +201,7 @@ analog line must sit on ADC1 (32–39) because ADC2 does not work while Wi-Fi is
 | Signal         | GPIO    | Note             |
 | -------------- | ------- | ---------------- |
 | I²C SDA / SCL | 21 / 22 | BME280 at 0x76   |
-| DS18B20        | 4       | 4.7 kΩ pull-up  |
-| Reed           | 27      | `INPUT_PULLUP` |
+| DS18B20        | 4       | 4.7 kΩ pull-up, on the floor tile |
 | LED PWM        | 25      |                  |
 
 **Only two BME280s can share one I²C bus** — the address pin selects 0x76 or 0x77 and there is no third
@@ -231,7 +231,7 @@ somebody walks in. That is D2, and it is the design decision most likely to save
 
 | Task                    | Period                                        | Note                             |
 | ----------------------- | --------------------------------------------- | -------------------------------- |
-| Read PIR, reed          | 50 ms                                         | Edge-detected, debounced 30 ms   |
+| Read PIR, card reader   | 50 ms                                         | Edge-detected, debounced 30 ms   |
 | Read BME280, DS18B20    | 2 s                                           | Averaged over the publish window |
 | Lighting decision       | 200 ms                                        |                                  |
 | Publish                 | 10 s ± a per-node random offset of 0–900 ms | So three nodes do not collide    |

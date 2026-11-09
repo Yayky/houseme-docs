@@ -8,3 +8,9 @@ docs/RESUME-NOTES.md
 node_modules/
 .venv/
 __pycache__/
+
+# print-kit generator and its write-up - my working tooling, not group material.
+# The printable output in model/print/ IS shared; only the source that makes it
+# and the long technical write-up stay local.
+model/gen/
+docs/PRINT-KIT.md

@@ -1,0 +1,25 @@
+[
+ {
+  "file": "plainroom_1.3mf",
+  "parts": [
+   "room_shell_plain",
+   "room_tray"
+  ],
+  "extent": [
+   193.1,
+   246.0,
+   108.0
+  ]
+ },
+ {
+  "file": "plainroom_2.3mf",
+  "parts": [
+   "roof_tile"
+  ],
+  "extent": [
+   87.8,
+   239.0,
+   2.0
+  ]
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "file": "ffcorr_1.3mf",
+  "parts": [
+   "ff_corr_2bay",
+   "ff_corr_1bay"
+  ],
+  "extent": [
+   202.0,
+   202.0,
+   108.0
+  ]
+ }
+]

@@ -1,0 +1,35 @@
+[
+ {
+  "file": "kitchen_1.3mf",
+  "parts": [
+   "plinth_2bay"
+  ],
+  "extent": [
+   202.0,
+   246.0,
+   52.0
+  ]
+ },
+ {
+  "file": "kitchen_2.3mf",
+  "parts": [
+   "gf_kitchen_2bay"
+  ],
+  "extent": [
+   202.0,
+   246.0,
+   108.0
+  ]
+ },
+ {
+  "file": "kitchen_3.3mf",
+  "parts": [
+   "gf_deck_2bay"
+  ],
+  "extent": [
+   198.3,
+   242.3,
+   2.0
+  ]
+ }
+]

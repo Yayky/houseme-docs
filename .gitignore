@@ -3,6 +3,8 @@ docs/RESUME-NOTES.md
 
 # Local catalogue research; publish separately when reviewed.
 docs/HARDWARE-AVAILABILITY.md
+# Already tracked: local skip-worktree flag also protects BOM research edits.
+docs/HARDWARE-BOM.md
 
 # Blender backups
 *.blend1

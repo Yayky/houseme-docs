@@ -25,3 +25,9 @@ model/print/kit_1-25/
 model/print/kit_1-50/
 model/print/plates_1-25/
 model/print/plates_1-50/
+
+# Plain-language versions of the group documents. Local only - the tracked
+# ANALYSIS.md, ADVICE.md and DESIGN.md stay the ones we hand in.
+docs/ANALYSIS_V2.md
+docs/ADVICE_V2.md
+docs/DESIGN_V2.md

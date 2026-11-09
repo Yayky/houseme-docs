@@ -576,7 +576,7 @@ a Must (M4) and not a nice-to-have.
 | Login                                                           | **No user login**                                                                                                                                      |
 | Application form                                                | **None, and no user records**                                                                                                                          |
 | Stack and framework                                             | To be decided when development starts                                                                                                                        |
-| Live push or polling                                            | **Polling, every second**                                                                                                                              |
+| Live push or polling                                            | **Polling, every 5 seconds**                                                                                                                              |
 | Usability                                                       | Accessible, easy to navigate between pages, easy to read                                                                                                     |
 | Our delivery plan (fake publisher week 2, real readings week 3) | Accepted                                                                                                                                                     |
 
@@ -603,9 +603,8 @@ just a worry.
 | 3 | Can an ESP32 on the campus Wi-Fi reach the broker in EDUCloud?                                                                                                                                   | Josip, Joensley | Week 2 |
 | 4 | How many servers EDUCloud actually gives us, and whether the school VPN is enough to administer them                                                                                             | Joensley        | Week 2 |
 | 5 | Whether the teachers accept a camera at all, given that the privacy workstream is cut                                                                                                            | Adam, Andrei    | Week 1 |
-| 6 | Whether the dashboard shows climate and damp risk, or only the two graph families Vivien named                                                                                                   | Vivien          | Week 1 |
-| 7 | The construction worker's interest in section 4 and user story in section 5                                                                                                                      | Whole group     | Week 2 |
-| 8 | Battery capacity and chemistry, from whatever Fontys actually stocks                                                                                                                             | Kaloyan         | Week 2 |
+| 6 | The construction worker's interest in section 4 and user story in section 5                                                                                                                      | Whole group     | Week 2 |
+| 7 | Battery capacity and chemistry, from whatever Fontys actually stocks                                                                                                                             | Kaloyan         | Week 2 |
 
 Items 3 and 4 can change the design rather than just fill it in. That is why both are week-2 tests and
 not week-five surprises.

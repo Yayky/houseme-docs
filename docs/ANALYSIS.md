@@ -2,19 +2,20 @@
 
 **Affordable smart housing from refurbished shipping containers.**
 
-|           |                                                                                         |
-| --------- | --------------------------------------------------------------------------------------- |
-| Project   | HouseMe!                                                                                |
-| Challenge | Challenge 3, group challenge, PR.Student Housing BV case                                |
-| Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                                          |
-| Coaches   | Amalia, Jeroen, Tulin, Ceryl, Vladimir                                                  |
-| Course    | Fontys ICT, semester 1, block 3                                                         |
-| Start     | 2 November 2026                                                                         |
+|           |                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------- |
+| Project   | HouseMe!                                                                                     |
+| Challenge | Challenge 3, group challenge, PR.Student Housing BV case                                     |
+| Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                                               |
+| Coaches   | Amalia, Jeroen, Tulin, Ceryl, Vladimir                                                       |
+| Course    | Fontys ICT, semester 1, block 3                                                              |
+| Start     | 2 November 2026                                                                              |
 | Version   | 2.1 — server stack moved from GNS3 to Fontys EDUCloud; DNS server and admin dashboard added |
 
 ---
 
-> Advice and recommendations live in a companion document, **`ADVICE.md`**. This one states what the problem is, what we are building, and how we will know it works.
+> Advice and recommendations live in a companion document, **`ADVICE.md`**.
+> This one states what the problem is, what we are building, and how we will know it works.
 > That one states what we recommend doing about the open choices, and why.
 
 ---
@@ -46,8 +47,7 @@ are what we are assessed on.
 
 Process Data in Organisations and Software Design & Engineering get touched because the system cannot
 work without them — there is a database, there is an API, there are design decisions written down —
-but we do not claim them as focus areas. Covering them partially does not hurt. Claiming them as a
-focus we cannot evidence would.
+but we do not claim them as focus areas.
 
 The assignment asks for an MVP covering **at least two of Student Housing BV's challenges**, not at
 least two topics. Those are different things, and the first is still open — item 1 in section 14.
@@ -153,15 +153,15 @@ secured. That is not a side effect — it is half the project.
 Every sensor in this project is here to answer one of the problems above. Nothing is in the model
 because it was available.
 
-| Feature                                                              | The problem it answers                                                                                                          | How we show it worked                                                                               |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Motion sensing in the common area (M5, F4)                           | Nobody knows what share of the day the shared space is empty, because it has never been counted                                 | An hour-of-week occupancy profile (S3). We can state the figure instead of guessing it              |
-| Lighting from occupancy **and** daylight (M5, F6)              | Lights run in an empty shared room because nobody owns the switch — and run in bright daylight, because a timer cannot see sun | Two scripted tests: nothing switches on in daylight, nothing switches off with somebody sitting still |
-| Current measurement on the supply rail (S11)                         | "This saves energy" stays a claim until somebody measures it                                                                    | Measured kWh with the lighting rule running, against a baseline of the lights simply left on        |
-| Wall surface temperature (M4) and a dew-point risk score (S2)        | Damp is found when a tenant complains, which is after the damage is done                                                        | The risk score rises *before* visible condensation in a forced-humidity test                      |
-| Enclosed corridor, door state (M6), keycard on one room (S7)         | In the first sketch a room door opened straight to the outside. Nobody should be able to stand at a resident's door without entering the building first | The printed layout, plus door and entry events in the database                                      |
-| Gas and water-leak sensors (`HARDWARE-BOM.md`)                     | In a shared space a hazard nobody owns is a hazard nobody reports                                                               | A triggered reading arriving on the dashboard. W4 limits what we may call it — the MQ-2 is not a certified smoke detector |
-| Dashboard (M13, F13)                                                 | Residents cannot see the space they live in, and an operator has no overview across units                                       | The running dashboard, live values and history                                                      |
+| Feature                                                       | The problem it answers                                                                                                                                  | How we show it worked                                                                                                      |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Motion sensing in the common area (M5, F4)                    | Nobody knows what share of the day the shared space is empty, because it has never been counted                                                         | An hour-of-week occupancy profile (S3). We can state the figure instead of guessing it                                     |
+| Lighting from occupancy **and** daylight (M5, F6)       | Lights run in an empty shared room because nobody owns the switch — and run in bright daylight, because a timer cannot see sun                         | Two scripted tests: nothing switches on in daylight, nothing switches off with somebody sitting still                      |
+| Current measurement on the supply rail (S11)                  | "This saves energy" stays a claim until somebody measures it                                                                                            | Measured kWh with the lighting rule running, against a baseline of the lights simply left on                               |
+| Wall surface temperature (M4) and a dew-point risk score (S2) | Damp is found when a tenant complains, which is after the damage is done                                                                                | The risk score rises *before* visible condensation in a forced-humidity test                                             |
+| Enclosed corridor, door state (M6), keycard on one room (S7)  | In the first sketch a room door opened straight to the outside. Nobody should be able to stand at a resident's door without entering the building first | The printed layout, plus door and entry events in the database                                                             |
+| Gas and water-leak sensors (`HARDWARE-BOM.md`)              | In a shared space a hazard nobody owns is a hazard nobody reports                                                                                       | A triggered reading arriving on the dashboard. W4 limits what we may call it — the MQ-2 is not a certified smoke detector |
+| Dashboard (M13, F13)                                          | Residents cannot see the space they live in, and an operator has no overview across units                                                               | The running dashboard, live values and history                                                                             |
 
 ---
 
@@ -233,19 +233,19 @@ reach the broker at all is the first thing we test — risk 1 in section 11.
 
 ## 5. User stories
 
-| As a…               | I want…                                               | So that…                                               |
-| -------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| Resident             | the building to hold a comfortable temperature         | I can live comfortably                                  |
-| Resident             | lights to switch off in empty rooms                    | my energy bill stays low                                |
-| Resident             | my room not to grow mould                              | I am not living in a damp box                           |
-| Building manager     | live sensor data on a dashboard                        | I can spot problems early                               |
-| Building manager     | to see energy consumption                              | I can reduce waste                                      |
-| Building manager     | to be warned before condensation forms, not after      | a repair becomes a ventilation setting                  |
-| System administrator | a management PC with controlled access to the servers  | I can maintain the system safely                        |
-| System administrator | the database server unreachable from outside              | an attack on the website cannot reach the building data |
-| Internet user        | to open the HouseMe! website from anywhere             | I can learn about the concept                           |
-| Housing organisation | a modular design                                       | units can be added or relocated                         |
-| Construction worker  | *(to be written)*                                    |                                                         |
+| As a…               | I want…                                              | So that…                                               |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| Resident             | the building to hold a comfortable temperature        | I can live comfortably                                  |
+| Resident             | lights to switch off in empty rooms                   | my energy bill stays low                                |
+| Resident             | my room not to grow mould                             | I am not living in a damp box                           |
+| Building manager     | live sensor data on a dashboard                       | I can spot problems early                               |
+| Building manager     | to see energy consumption                             | I can reduce waste                                      |
+| Building manager     | to be warned before condensation forms, not after     | a repair becomes a ventilation setting                  |
+| System administrator | a management PC with controlled access to the servers | I can maintain the system safely                        |
+| System administrator | the database server unreachable from outside          | an attack on the website cannot reach the building data |
+| Internet user        | to open the HouseMe! website from anywhere            | I can learn about the concept                           |
+| Housing organisation | a modular design                                      | units can be added or relocated                         |
+| Construction worker  | *(to be written)*                                   |                                                         |
 
 ---
 
@@ -255,47 +255,47 @@ MoSCoW. IDs carry across to the design and validation documents.
 
 ### Must
 
-| ID  | Requirement                                                                                                                                     | Owner                  |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| M1  | The model is a scaled, 3D-printed container building, two storeys, enclosed corridor, internal stair                                            | Kaloyan                |
-| M2  | The model has wired LED lighting                                                                                                                | Kaloyan                |
-| M3  | Temperature, relative humidity and air pressure measured per instrumented space                                                                 | Josip                  |
-| M4  | Wall surface temperature measured per instrumented room                                                                                         | Josip                  |
-| M5  | Motion and ambient light measured in the common area, and they drive the lighting                                                               | Kaloyan                |
-| M6  | Door open/closed state on both instrumented rooms                                                                                               | Josip                  |
-| M7  | The ESP32 publishes readings over Wi-Fi every 10 s                                                                                              | Josip                  |
-| M8  | Readings are buffered on the node and replayed after a Wi-Fi drop, one hour deep                                                                | Josip                  |
-| M9  | Timestamps record the moment of measurement, not the moment of publish                                                                          | Josip                  |
-| M10 | One documented message contract, published in week 1, before any hardware works                                                                 | Josip                  |
-| M11 | The ingest service receives and validates readings and stores them in the database                                                              | Joensley               |
-| M12 | A web server hosts the website and dashboard                                                                                                    | Vivien                 |
-| M13 | The dashboard displays live sensor data, and history as charts                                                                                  | Vivien                 |
+| ID  | Requirement                                                                                                                                             | Owner                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| M1  | The model is a scaled, 3D-printed container building, two storeys, enclosed corridor, internal stair                                                    | Kaloyan                |
+| M2  | The model has wired LED lighting                                                                                                                        | Kaloyan                |
+| M3  | Temperature, relative humidity and air pressure measured per instrumented space                                                                         | Josip                  |
+| M4  | Wall surface temperature measured per instrumented room                                                                                                 | Josip                  |
+| M5  | Motion and ambient light measured in the common area, and they drive the lighting                                                                       | Kaloyan                |
+| M6  | Door open/closed state on both instrumented rooms                                                                                                       | Josip                  |
+| M7  | The ESP32 publishes readings over Wi-Fi every 10 s                                                                                                      | Josip                  |
+| M8  | Readings are buffered on the node and replayed after a Wi-Fi drop, one hour deep                                                                        | Josip                  |
+| M9  | Timestamps record the moment of measurement, not the moment of publish                                                                                  | Josip                  |
+| M10 | One documented message contract, published in week 1, before any hardware works                                                                         | Josip                  |
+| M11 | The ingest service receives and validates readings and stores them in the database                                                                      | Joensley               |
+| M12 | A web server hosts the website and dashboard                                                                                                            | Vivien                 |
+| M13 | The dashboard displays live sensor data, and history as charts                                                                                          | Vivien                 |
 | M14 | The system runs on four EDUCloud servers — web, database, DNS, and broker with ingest — plus a management workstation and an outside user for testing | Joensley, Adam, Andrei |
-| M15 | Firewalls allow only the necessary traffic                                                                                                      | Adam                   |
-| M16 | A machine on the school VPN that is not on the admin allowlist reaches the website but not the database server                                   | Adam, Andrei           |
-| M17 | No credential or secret appears in the repository or its history                                                                                | Adam                   |
-| M18 | Every API endpoint that writes, configures or administers rejects an unauthenticated request. Read-only sensor endpoints are public (ADVICE.md) | Adam, Vivien           |
-| M19 | Default credentials changed on every server, the broker and the database                                                                        | Adam, Joensley         |
-| M20 | Our own DNS server resolves the website, the API and the broker by name                                                                         | Joensley               |
-| M21 | A separate admin dashboard for the building manager, reachable only with the operator password                                                   | Vivien, Adam           |
+| M15 | Firewalls allow only the necessary traffic                                                                                                              | Adam                   |
+| M16 | A machine on the school VPN that is not on the admin allowlist reaches the website but not the database server                                          | Adam, Andrei           |
+| M17 | No credential or secret appears in the repository or its history                                                                                        | Adam                   |
+| M18 | Every API endpoint that writes, configures or administers rejects an unauthenticated request. Read-only sensor endpoints are public (ADVICE.md)         | Adam, Vivien           |
+| M19 | Default credentials changed on every server, the broker and the database                                                                                | Adam, Joensley         |
+| M20 | Our own DNS server resolves the website, the API and the broker by name                                                                                 | Joensley               |
+| M21 | A separate admin dashboard for the building manager, reachable only with the operator password                                                          | Vivien, Adam           |
 
 ### Should
 
-| ID  | Requirement                                                                                 | Owner          |
-| --- | ------------------------------------------------------------------------------------------- | -------------- |
-| S1  | The model is modular — units can be combined or relocated                                  | Kaloyan        |
-| S2  | Condensation risk score per room, from dew point against surface temperature                | Josip          |
-| S3  | Occupancy profile of the common area, by hour of week                                       | Kaloyan        |
-| S4  | Invalid or missing sensor data is detected and logged                                       | Joensley       |
-| S5  | Dashboard shows history as charts as well as live values                                    | Vivien         |
+| ID  | Requirement                                                                                   | Owner          |
+| --- | --------------------------------------------------------------------------------------------- | -------------- |
+| S1  | The model is modular — units can be combined or relocated                                    | Kaloyan        |
+| S2  | Condensation risk score per room, from dew point against surface temperature                  | Josip          |
+| S3  | Occupancy profile of the common area, by hour of week                                         | Kaloyan        |
+| S4  | Invalid or missing sensor data is detected and logged                                         | Joensley       |
+| S5  | Dashboard shows history as charts as well as live values                                      | Vivien         |
 | S6  | The servers sit on separate networks — public-facing, internal, management — not all on one | Adam, Joensley |
-| S7  | Keycard entry on one room                                                                   | Josip          |
-| S8  | Camera at the front entrance                                                                | Andrei         |
-| S9  | A written threat model                                                                      | Adam, Andrei   |
-| S10 | TLS on the broker                                                                           | Adam           |
-| S11 | A measured power budget for the whole model, not an estimated one                           | Josip          |
-| S12 | The management PC can administer both servers                                               | Adam           |
-| S13 | ModSecurity with the OWASP Core Rule Set in front of the web server, tuned to blocking mode | Adam           |
+| S7  | Keycard entry on one room                                                                     | Josip          |
+| S8  | Camera at the front entrance                                                                  | Andrei         |
+| S9  | A written threat model                                                                        | Adam, Andrei   |
+| S10 | TLS on the broker                                                                             | Adam           |
+| S11 | A measured power budget for the whole model, not an estimated one                             | Josip          |
+| S12 | The management PC can administer both servers                                                 | Adam           |
+| S13 | ModSecurity with the OWASP Core Rule Set in front of the web server, tuned to blocking mode   | Adam           |
 
 ### Could
 
@@ -311,18 +311,18 @@ MoSCoW. IDs carry across to the design and validation documents.
 
 ### Won't, this version
 
-| ID  | Requirement                                                                                                                                  |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| W1  | Remote control of lights or climate from the dashboard                                                                                       |
-| W2  | Hosting reachable from the open internet. EDUCloud is reachable over the Fontys network and the school VPN |
-| W3  | A mobile app                                                                                                                                 |
-| W4  | Certified smoke detection. The MQ-2 is a gas sensor                                                                                          |
-| W5  | All six rooms instrumented                                                                                                                   |
-| W6  | Real resident data of any kind                                                                                                               |
-| W7  | Anything requiring a paid cloud account                                                                                                      |
-| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei; the reasoning is in ADVICE.md                       |
-| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operator password (ADVICE.md)        |
-| W10 | A rental application form, and any stored personal data                                                                                      |
+| ID  | Requirement                                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| W1  | Remote control of lights or climate from the dashboard                                                                                |
+| W2  | Hosting reachable from the open internet. EDUCloud is reachable over the Fontys network and the school VPN                            |
+| W3  | A mobile app                                                                                                                          |
+| W4  | Certified smoke detection. The MQ-2 is a gas sensor                                                                                   |
+| W5  | All six rooms instrumented                                                                                                            |
+| W6  | Real resident data of any kind                                                                                                        |
+| W7  | Anything requiring a paid cloud account                                                                                               |
+| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei; the reasoning is in ADVICE.md                |
+| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operator password (ADVICE.md) |
+| W10 | A rental application form, and any stored personal data                                                                               |
 
 ### 6.1 On instrumenting two rooms of six
 
@@ -333,23 +333,23 @@ Two instrumented rooms give a comparison — one on the cold side, one on the wa
 
 ## 7. Functionalities
 
-| ID  | Functionality               | Description                                                                          |
-| --- | --------------------------- | ------------------------------------------------------------------------------------ |
-| F1  | Measure climate             | Temperature, humidity and pressure in the model                                      |
-| F2  | Measure surface temperature | Wall temperature, the input the damp model needs                                     |
-| F3  | Measure light               | Daylight level in the common area                                                    |
-| F4  | Detect occupancy            | PIR detects presence in a room or the common area                                    |
-| F5  | Detect door state           | Reed switch reports open or closed                                                   |
-| F6  | Control lighting            | Lights switch and dim on occupancy *and* daylight together                         |
-| F7  | Publish data                | ESP32 transmits readings every 10 s over Wi-Fi                                       |
-| F8  | Buffer and replay           | Readings are held on the node during an outage and replayed with original timestamps |
-| F9  | Validate and store          | Ingest service checks readings and saves them; errors are logged                     |
-| F10 | Compute risk                | Condensation risk per room derived from F1 and F2                                    |
-| F11 | Profile occupancy           | Motion events accumulate into an hour-of-week usage profile                          |
-| F12 | Host website                | Web server serves the site and dashboard                                             |
-| F13 | Display data                | Dashboard shows live and historical values, read-only                                |
-| F14 | Filter traffic              | Only the connections we have written down are allowed between the servers            |
-| F15 | Administer                  | Management PC reaches the servers for maintenance                                    |
+| ID  | Functionality               | Description                                                                           |
+| --- | --------------------------- | ------------------------------------------------------------------------------------- |
+| F1  | Measure climate             | Temperature, humidity and pressure in the model                                       |
+| F2  | Measure surface temperature | Wall temperature, the input the damp model needs                                      |
+| F3  | Measure light               | Daylight level in the common area                                                     |
+| F4  | Detect occupancy            | PIR detects presence in a room or the common area                                     |
+| F5  | Detect door state           | Reed switch reports open or closed                                                    |
+| F6  | Control lighting            | Lights switch and dim on occupancy *and* daylight together                          |
+| F7  | Publish data                | ESP32 transmits readings every 10 s over Wi-Fi                                        |
+| F8  | Buffer and replay           | Readings are held on the node during an outage and replayed with original timestamps  |
+| F9  | Validate and store          | Ingest service checks readings and saves them; errors are logged                      |
+| F10 | Compute risk                | Condensation risk per room derived from F1 and F2                                     |
+| F11 | Profile occupancy           | Motion events accumulate into an hour-of-week usage profile                           |
+| F12 | Host website                | Web server serves the site and dashboard                                              |
+| F13 | Display data                | Dashboard shows live and historical values, read-only                                 |
+| F14 | Filter traffic              | Only the connections we have written down are allowed between the servers             |
+| F15 | Administer                  | Management PC reaches the servers for maintenance                                     |
 | F16 | Represent an outside user   | A machine on the school VPN, not on the admin allowlist, reaches the public site only |
 | F17 | Resolve names               | Our DNS server answers for the website, the API and the broker                        |
 | F18 | Administer the building     | Admin dashboard shows all rooms and node status, behind the operator password         |
@@ -369,46 +369,16 @@ Two instrumented rooms give a comparison — one on the cold side, one on the wa
 | Presentation | REST API, website, dashboard                               | Vivien         |
 | Security     | Across all five, not a layer of its own                    | Adam, Andrei   |
 
-### 8.2 The message contract
-
-Agreed in week 1, before any sensor works, and published where all six of us can see it.
-
-```
-topic:  houseme/blockA/<room>/<reading>
-
-{
-  "room": "A-102",
-  "ts": "2026-11-03T10:15:00Z",
-  "temp_c": 21.4,
-  "rh_pct": 58.2,
-  "pressure_hpa": 1012.3,
-  "surface_c": 17.8
-}
-```
-
-Two rules attached: publish every 10 seconds, and `ts` is always the moment the reading was taken,
-never the moment it was sent. The second only matters when a node replays a buffer after a drop —
-which is exactly when getting it wrong would be invisible.
-
-This is the most useful thing the hardware half can hand the other four people, and it costs an hour:
-
-1. **It unblocks everyone immediately.** Joensley can stand up a broker and database, and Vivien can
-   build the dashboard against a fake publisher, while the building is still on the print bed.
-2. **It gives the security pair a target in week 2 instead of week 6.** A topic namespace, an API and a
-   credential are things you can attack. "We will add auth later" is not.
-3. **It decouples the repositories.** Six first-years editing one codebase produces merge chaos. Six
-   publishing to one documented contract produces a system.
-
-### 8.3 Server and network design
+### 8.2 Server and network design
 
 Four virtual servers in Fontys EDUCloud, for the reasons in section 3:
 
-| Server                   | What runs on it                                      | Reachable from                       |
-| ------------------------ | ---------------------------------------------------- | ------------------------------------ |
-| **Web**            | Public website, admin dashboard, REST API            | The Fontys network and the school VPN |
-| **Database**       | Relational database, 7-day retention                 | The web and broker servers only      |
-| **Broker + ingest** | Mosquitto, and the service that validates and stores | The sensor nodes; the database       |
-| **DNS**            | Our own zone for the website, the API and the broker | Everything in the project            |
+| Server                    | What runs on it                                      | Reachable from                        |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------- |
+| **Web**             | Public website, admin dashboard, REST API            | The Fontys network and the school VPN |
+| **Database**        | Relational database, 7-day retention                 | The web and broker servers only       |
+| **Broker + ingest** | Mosquitto, and the service that validates and stores | The sensor nodes; the database        |
+| **DNS**             | Our own zone for the website, the API and the broker | Everything in the project             |
 
 Plus two machines that are part of the setup but not servers: a **management workstation** — one of our
 laptops on the VPN, the only place SSH is allowed from — and an **outside user**, another laptop on the
@@ -429,32 +399,32 @@ Separate networks make it true; the rule table in `DESIGN.md` 7.2 makes it check
 
 Full part list, quantities and wiring warnings live in `HARDWARE-BOM.md`. Summary:
 
-| Component                              | Purpose                                                    | Status                 |
-| -------------------------------------- | ---------------------------------------------------------- | ---------------------- |
-| ESP32 dev board                        | Microcontroller with Wi-Fi, one per node                   | Have                   |
-| ESP32-CAM                              | Entrance and corridor cameras                              | Borrow                 |
-| BME280                                 | Temperature, humidity, pressure                            | Borrow                 |
-| DS18B20                                | Wall surface temperature                                   | Borrow                 |
-| AM312 PIR                              | Occupancy                                                  | Have                   |
-| BH1750                                 | Light level                                                | Borrow                 |
-| Reed switch                            | Door open/closed                                           | Buy                    |
-| RC522 + tags                           | Keycard entry                                              | Borrow                 |
-| MQ-2                                   | Gas, standing in for smoke                                 | Borrow                 |
-| INA219                                 | Current and voltage, for the power budget                  | Buy                    |
-| LEDs + MOSFETs, or WS2812B             | Lighting                                                   | Buy / borrow           |
-| Battery + solar panel + CN3065 charger | Power, in the service void                                 | Mixed — see 11.2      |
-| 3D printer, PLA                        | The model                                                  | Fontys P1S             |
-| Mosquitto                              | MQTT broker                                                | Joensley               |
-| Relational database                    | Reading storage, one week retention                        | Joensley               |
-| Fontys EDUCloud                        | Four virtual servers, reached over the school VPN          | Joensley               |
-| BIND9                                  | Our own DNS server                                         | Joensley               |
-| EDUCloud network rules + host firewall | Filtering between the servers, default deny                | Adam, Joensley         |
-| ModSecurity + OWASP Core Rule Set      | Web application firewall — reads HTTP bodies, which a packet filter cannot | Adam  |
-| OWASP ZAP, Burp Community, nmap        | Testing our own deployed site                              | Adam, Andrei           |
-| Nginx or similar                       | Web server — Nginx                                         | Vivien                 |
-| HTML/JS dashboard                      | Public display — plain JavaScript with Chart.js            | Vivien                 |
-| Admin dashboard                        | Operator view, behind the operator password                | Vivien, Adam           |
-| PHP                                    | REST API between the database and the dashboard            | Vivien                 |
+| Component                              | Purpose                                                                     | Status            |
+| -------------------------------------- | --------------------------------------------------------------------------- | ----------------- |
+| ESP32 dev board                        | Microcontroller with Wi-Fi, one per node                                    | Have              |
+| ESP32-CAM                              | Entrance and corridor cameras                                               | Borrow            |
+| BME280                                 | Temperature, humidity, pressure                                             | Borrow            |
+| DS18B20                                | Wall surface temperature                                                    | Borrow            |
+| AM312 PIR                              | Occupancy                                                                   | Have              |
+| BH1750                                 | Light level                                                                 | Borrow            |
+| Reed switch                            | Door open/closed                                                            | Buy               |
+| RC522 + tags                           | Keycard entry                                                               | Borrow            |
+| MQ-2                                   | Gas, standing in for smoke                                                  | Borrow            |
+| INA219                                 | Current and voltage, for the power budget                                   | Buy               |
+| LEDs + MOSFETs, or WS2812B             | Lighting                                                                    | Buy / borrow      |
+| Battery + solar panel + CN3065 charger | Power, in the service void                                                  | Mixed — see 11.2 |
+| 3D printer, PLA                        | The model                                                                   | Fontys P1S        |
+| Mosquitto                              | MQTT broker                                                                 | Joensley          |
+| Relational database                    | Reading storage, one week retention                                         | Joensley          |
+| Fontys EDUCloud                        | Four virtual servers, reached over the school VPN                           | Joensley          |
+| BIND9                                  | Our own DNS server                                                          | Joensley          |
+| EDUCloud network rules + host firewall | Filtering between the servers, default deny                                 | Adam, Joensley    |
+| ModSecurity + OWASP Core Rule Set      | Web application firewall — reads HTTP bodies, which a packet filter cannot | Adam              |
+| OWASP ZAP, Burp Community, nmap        | Testing our own deployed site                                               | Adam, Andrei      |
+| Nginx or similar                       | Web server — Nginx                                                         | Vivien            |
+| HTML/JS dashboard                      | Public display — plain JavaScript with Chart.js                            | Vivien            |
+| Admin dashboard                        | Operator view, behind the operator password                                 | Vivien, Adam      |
+| PHP                                    | REST API between the database and the dashboard                             | Vivien            |
 
 ---
 
@@ -486,29 +456,29 @@ Seven further criteria covering secrets, API authentication, zone isolation and 
 
 ## 11. Risk assessment
 
-| Risk                                                   | Impact | Likelihood | Mitigation                                                                                                                                                   |
-| ------------------------------------------------------ | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Risk                                                         | Impact | Likelihood | Mitigation                                                                                                                                                        |
+| ------------------------------------------------------------ | ------ | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ESP32 cannot reach the EDUCloud broker from the campus Wi-Fi | High   | Medium     | Test one node in week 2. Fallback: a small Mosquitto beside the model on a laptop or Pi, bridging up to the EDUCloud broker — chosen deliberately, not in week 6 |
-| Print errors or wrong dimensions                       | High   | Medium     | Print a test coupon first; leave tolerances                                                                                                                  |
-| Print queue contention on shared printers              | High   | High       | Priority order: two instrumented rooms, floor tiles, common area, then the plain shells. The plain shells are expendable                                     |
-| No space for wiring inside the model                   | High   | Low        | Wire channels designed into the CAD; 1:25 gives a 94 mm interior                                                                                             |
-| PLA does not behave thermally like steel               | Medium | Medium     | Week-2 DS18B20 test. If no gradient, measure air dew point only and report why                                                                               |
-| Integration left to week 6                             | High   | Medium     | First real reading must reach the website in week 3. If it does not, say so at the retrospective                                                             |
-| Scope creep through sensors                            | Medium | High       | The Won't list. "Any sensor you can think of" is how this project dies                                                                                       |
-| MQ-2 output damages an ESP32                           | High   | Medium     | 10 kΩ / 20 kΩ divider built before the sensor is ever connected                                                                                            |
-| EDUCloud quota or VPN access smaller than we assume    | Medium | Medium     | Request the project and the four servers in week 2, before anything depends on them. Fewer servers means merging roles onto one, which is not a redesign     |
-| Firewall misconfiguration blocks needed traffic        | Medium | Medium     | Test each rule step by step; keep a rule table                                                                                                               |
-| WAF rule set blocks the dashboard                      | Medium | High       | Run ModSecurity in detection-only mode first, tune against the log, switch to blocking once the dashboard is stable                                          |
-| Camera kept while the privacy work is cut              | Medium | Medium     | State in writing that the prototype films a plastic model and processes no personal data, plus what a real deployment would need. Ask the teachers in week 1 |
-| Node reboots mid-outage and loses the time             | Medium | Medium     | Week 2: DS3231 RTC (~€3) or server-side reconciliation                                                                                                      |
-| Database schema shared with no owner                   | Medium | Medium     | Schema belongs to Joensley, published and changed deliberately                                                                                               |
-| Camera cut late on privacy grounds                     | Medium | Medium     | Ask the teachers in week 1, not week 4                                                                                                                       |
-| Derived metrics presented without stated assumptions   | Medium | Medium     | Living costs and environmental friendliness get a written formula before they get a chart (ADVICE.md)                                                        |
-| Polling every second against a student VM              | Low    | High       | Poll every 5 s, with `ETag` on the readings endpoint, or move to websockets with the framework choice                                                      |
-| Dashboard not finished in time                         | Medium | Low        | Minimal version first, then extend                                                                                                                           |
-| Sensor or hardware failure                             | Medium | Medium     | Spare parts; test each component individually                                                                                                                |
-| Time shortage in group work                            | High   | Medium     | Clear task division, three check-ins a week                                                                                                                  |
-| Individual contribution invisible in a group result    | High   | Medium     | Named lead per deliverable; weekly validation in FeedPulse                                                                                                   |
+| Print errors or wrong dimensions                             | High   | Medium     | Print a test coupon first; leave tolerances                                                                                                                       |
+| Print queue contention on shared printers                    | High   | High       | Priority order: two instrumented rooms, floor tiles, common area, then the plain shells. The plain shells are expendable                                          |
+| No space for wiring inside the model                         | High   | Low        | Wire channels designed into the CAD; 1:25 gives a 94 mm interior                                                                                                  |
+| PLA does not behave thermally like steel                     | Medium | Medium     | Week-2 DS18B20 test. If no gradient, measure air dew point only and report why                                                                                    |
+| Integration left to week 6                                   | High   | Medium     | First real reading must reach the website in week 3. If it does not, say so at the retrospective                                                                  |
+| Scope creep through sensors                                  | Medium | High       | The Won't list. "Any sensor you can think of" is how this project dies                                                                                            |
+| MQ-2 output damages an ESP32                                 | High   | Medium     | 10 kΩ / 20 kΩ divider built before the sensor is ever connected                                                                                                 |
+| EDUCloud quota or VPN access smaller than we assume          | Medium | Medium     | Request the project and the four servers in week 2, before anything depends on them. Fewer servers means merging roles onto one, which is not a redesign          |
+| Firewall misconfiguration blocks needed traffic              | Medium | Medium     | Test each rule step by step; keep a rule table                                                                                                                    |
+| WAF rule set blocks the dashboard                            | Medium | High       | Run ModSecurity in detection-only mode first, tune against the log, switch to blocking once the dashboard is stable                                               |
+| Camera kept while the privacy work is cut                    | Medium | Medium     | State in writing that the prototype films a plastic model and processes no personal data, plus what a real deployment would need. Ask the teachers in week 1      |
+| Node reboots mid-outage and loses the time                   | Medium | Medium     | Week 2: DS3231 RTC (~€3) or server-side reconciliation                                                                                                           |
+| Database schema shared with no owner                         | Medium | Medium     | Schema belongs to Joensley, published and changed deliberately                                                                                                    |
+| Camera cut late on privacy grounds                           | Medium | Medium     | Ask the teachers in week 1, not week 4                                                                                                                            |
+| Derived metrics presented without stated assumptions         | Medium | Medium     | Living costs and environmental friendliness get a written formula before they get a chart (ADVICE.md)                                                             |
+| Polling every second against a student VM                    | Low    | High       | Poll every 5 s, with `ETag` on the readings endpoint, or move to websockets with the framework choice                                                           |
+| Dashboard not finished in time                               | Medium | Low        | Minimal version first, then extend                                                                                                                                |
+| Sensor or hardware failure                                   | Medium | Medium     | Spare parts; test each component individually                                                                                                                     |
+| Time shortage in group work                                  | High   | Medium     | Clear task division, three check-ins a week                                                                                                                       |
+| Individual contribution invisible in a group result          | High   | Medium     | Named lead per deliverable; weekly validation in FeedPulse                                                                                                        |
 
 ---
 
@@ -542,30 +512,30 @@ a Must (M4) and not a nice-to-have.
 
 ### 12.2 Cyber Security — Adam and Andrei
 
-| Question               | Answer                                                                                                                                               |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Threat model method    | Research the common and relevant threats for this type of application, rather than applying a formal method top-down                                 |
-| Controls               | TLS on the broker, authn/authz on the API, secrets out of the repository, zone segmentation — all accepted. Must/Should split filled in below by us |
+| Question               | Answer                                                                                                                                                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Threat model method    | Research the common and relevant threats for this type of application, rather than applying a formal method top-down                                                                                                                                                      |
+| Controls               | TLS on the broker, authn/authz on the API, secrets out of the repository, zone segmentation — all accepted. Must/Should split filled in below by us                                                                                                                      |
 | Firewall platform      | **pfSense**, plus a **WAF recommendation** for the web server. Since EDUCloud replaced GNS3 there is no pfSense box to configure, so the packet-filtering half moves to EDUCloud network rules plus a host firewall — `ADVICE.md` 2. The WAF is unaffected |
-| Testing                | Have a user try different methods against the deployed website. Agreed that testing stops at our own system                                          |
-| Camera                 | **Keep the camera, cut the privacy workstream**                                                                                                |
-| Device-based presence  | **Leave it as a future expansion**                                                                                                             |
-| Quality criteria       | Not supplied — proposed by us below                                                                                                                 |
-| What they need from us | Not supplied — proposed by us below                                                                                                                 |
+| Testing                | Have a user try different methods against the deployed website. Agreed that testing stops at our own system                                                                                                                                                               |
+| Camera                 | **Keep the camera, cut the privacy workstream**                                                                                                                                                                                                                     |
+| Device-based presence  | **Leave it as a future expansion**                                                                                                                                                                                                                                  |
+| Quality criteria       | Not supplied — proposed by us below                                                                                                                                                                                                                                      |
+| What they need from us | Not supplied — proposed by us below                                                                                                                                                                                                                                      |
 
 ### 12.3 Network & Cloud — Joensley
 
-| Question                          | Answer                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| Question                          | Answer                                                                                                           |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Hosting                           | **Fontys EDUCloud**, four virtual servers over the school VPN. Replaces the earlier GNS3 plan — section 3 |
-| Broker                            | **Self-hosted Mosquitto**                                                             |
-| Database                          | **Relational**, one week retention, since this is a test version                      |
-| Publish interval                  | **Every 10 seconds**                                                                  |
-| Behaviour on Wi-Fi drop           | **Buffer on the node and replay**, to avoid losing data                               |
-| Where his layer ends              | Broker, ingest and database are his. **The REST API is Vivien's**, as web development |
-| Network segmentation              | Separate EDUCloud networks per role; the rule table is `DESIGN.md` 7.2                   |
-| Uptime, backup, demo-failure plan | Not decided yet                                                                             |
-| Quality criteria                  | Not supplied yet                                                                            |
+| Broker                            | **Self-hosted Mosquitto**                                                                                  |
+| Database                          | **Relational**, one week retention, since this is a test version                                           |
+| Publish interval                  | **Every 10 seconds**                                                                                       |
+| Behaviour on Wi-Fi drop           | **Buffer on the node and replay**, to avoid losing data                                                    |
+| Where his layer ends              | Broker, ingest and database are his. **The REST API is Vivien's**, as web development                      |
+| Network segmentation              | Separate EDUCloud networks per role; the rule table is `DESIGN.md` 7.2                                         |
+| Uptime, backup, demo-failure plan | Not decided yet                                                                                                  |
+| Quality criteria                  | Not supplied yet                                                                                                 |
 
 ### 12.4 Interactive Media — Vivien
 
@@ -584,10 +554,10 @@ a Must (M4) and not a nice-to-have.
 
 Merging Josip's document with the team document surfaced seven real contradictions. Each needs one answer, not two.
 
-| # | Conflict                    | The two positions                                                                                                                               | Why it matters                                                                                                                           |
-| - | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 | **Push or pull** — **resolved** | Team doc: the data server *pulls* readings from the ESP32. Joensley: self-hosted Mosquitto, which is publish/subscribe — the node *pushes* | **Settled 6 November: the node pushes.** A server in EDUCloud has no route to a node on the campus Wi-Fi, so pull does not merely cost more — it cannot work. Reasoning in `ADVICE.md` 1.6 |
-| 2 | **Fontys VM or GNS3** — **resolved** | Joensley: hosted on a Fontys virtual machine. Team doc: servers emulated in GNS3 | **Settled: Fontys EDUCloud.** GNS3 cannot be reached from outside the laptop running it, which blocks four of the six of us. Section 3 and `ADVICE.md` 1.4 |
+| # | Conflict                                          | The two positions                                                                                                                               | Why it matters                                                                                                                                                                                      |
+| - | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | **Push or pull** — **resolved**      | Team doc: the data server *pulls* readings from the ESP32. Joensley: self-hosted Mosquitto, which is publish/subscribe — the node *pushes* | **Settled 6 November: the node pushes.** A server in EDUCloud has no route to a node on the campus Wi-Fi, so pull does not merely cost more — it cannot work. Reasoning in `ADVICE.md` 1.6 |
+| 2 | **Fontys VM or GNS3** — **resolved** | Joensley: hosted on a Fontys virtual machine. Team doc: servers emulated in GNS3                                                                | **Settled: Fontys EDUCloud.** GNS3 cannot be reached from outside the laptop running it, which blocks four of the six of us. Section 3 and `ADVICE.md` 1.4                                  |
 
 ---
 
@@ -596,16 +566,16 @@ Merging Josip's document with the team document surfaced seven real contradictio
 Things nobody has answered yet. Each has an owner and a date, because an open item without either is
 just a worry.
 
-| # | Open                                                                                                          | Owner            | By     |
-| - | ------------------------------------------------------------------------------------------------------------- | ---------------- | ------ |
-| 1 | **Which two of Student Housing BV's challenges we claim to cover.** The assignment asks for at least two and we have not written down which. This is a gap, not an oversight we are hiding | Whole group      | Week 1 |
-| 2 | **Resolved 6 November: the node pushes.** Kept in the table so the decision has a date against it. Reasoning in `ADVICE.md` 1.6 | — | Done |
-| 3 | Can an ESP32 on the campus Wi-Fi reach the broker in EDUCloud?                                                | Josip, Joensley  | Week 2 |
-| 4 | How many servers EDUCloud actually gives us, and whether the school VPN is enough to administer them          | Joensley         | Week 2 |
-| 5 | Whether the teachers accept a camera at all, given that the privacy workstream is cut                         | Adam, Andrei     | Week 1 |
-| 6 | Whether the dashboard shows climate and damp risk, or only the two graph families Vivien named                | Vivien           | Week 1 |
-| 7 | The construction worker's interest in section 4 and user story in section 5                                   | Whole group      | Week 2 |
-| 8 | Battery capacity and chemistry, from whatever Fontys actually stocks                                          | Kaloyan          | Week 2 |
+| # | Open                                                                                                                                                                                             | Owner           | By     |
+| - | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ------ |
+| 1 | **Which two of Student Housing BV's challenges we claim to cover.** The assignment asks for at least two and we have not written down which. This is a gap, not an oversight we are hiding | Whole group     | Week 1 |
+| 2 | **Resolved 6 November: the node pushes.** Kept in the table so the decision has a date against it. Reasoning in `ADVICE.md` 1.6                                                          | —              | Done   |
+| 3 | Can an ESP32 on the campus Wi-Fi reach the broker in EDUCloud?                                                                                                                                   | Josip, Joensley | Week 2 |
+| 4 | How many servers EDUCloud actually gives us, and whether the school VPN is enough to administer them                                                                                             | Joensley        | Week 2 |
+| 5 | Whether the teachers accept a camera at all, given that the privacy workstream is cut                                                                                                            | Adam, Andrei    | Week 1 |
+| 6 | Whether the dashboard shows climate and damp risk, or only the two graph families Vivien named                                                                                                   | Vivien          | Week 1 |
+| 7 | The construction worker's interest in section 4 and user story in section 5                                                                                                                      | Whole group     | Week 2 |
+| 8 | Battery capacity and chemistry, from whatever Fontys actually stocks                                                                                                                             | Kaloyan         | Week 2 |
 
 Items 3 and 4 can change the design rather than just fill it in. That is why both are week-2 tests and
 not week-five surprises.

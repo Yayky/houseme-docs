@@ -371,23 +371,9 @@ is four times the opportunity to break it.
 
 ## 4. Advice to Interactive Media — Vivien
 
-### Three of these answers need a second pass
+**Login only for admin page**
 
-**1. "No login" and "a resident sees their own house data" cannot both be true.** Without some form of
-access control the site cannot tell a resident from an operator from a passer-by. One of the two has
-to give.
-
-The good news is that at model scale this is cheap to resolve, because there is no real resident and
-no real data to protect — the building is plastic. Four ways out:
-
-| Option                                                                 | Satisfies "no login"?       | Gives per-resident view? | Honest?                                     |
-| ---------------------------------------------------------------------- | --------------------------- | ------------------------ | ------------------------------------------- |
-| Everything public, one dashboard, all rooms                            | Yes                         | No                       | Yes                                         |
-| Unguessable per-room URL with a random key                             | Yes, literally              | Yes                      | Only if labelled as not real access control |
-| One shared password on the operator view                               | Mostly — not user accounts | Yes                      | Yes                                         |
-| Public dashboard with a "view as resident / view as operator" selector | Yes                         | Yes, as a demonstration  | Yes, if labelled a demonstration            |
-
-**Our advice, revised 6 November: option three, now that there is an admin dashboard.** The group's
+**There is an admin dashboard.** The group's
 server list has a separate management dashboard on it, and that changes the answer. A view selector
 pretending to be two roles is no longer the best we can do — we can simply have two places:
 
@@ -402,33 +388,11 @@ boundary instead of a demonstrated one, which is a better answer to Adam's M18 a
 Andrei can actually test — a request to the admin dashboard without the password must come back 401,
 and that is a line in a test report.
 
-The design document still has to say what a real deployment would need: per-resident accounts, so a
-resident sees their own room and not their neighbour's. We are not building that, and saying why is
-worth more than pretending otherwise.
-
-**2. A public dashboard contradicts M18.** Adam's requirement is that every API endpoint rejects an
-unauthenticated request. A dashboard with no login means the API has to serve anonymous reads. Both
-cannot stand as written.
-
-**Resolution: split the API.** Read-only sensor endpoints are public, because they expose readings
-from a plastic model. Anything that writes, configures or administers requires authentication. M18 is
-narrowed to that, which keeps it meaningful instead of quietly dropping it. The "which rooms are empty
-is a burglary aid" argument from section 2 does not apply to a model, but it should still be written down
-as the reason a real deployment would need authentication on reads too.
-
+**Split the API**
 Worth noting that this does not weaken the project's main security demonstration at all. M16 — the
 outside laptop reaches the website and is refused by the database server — is unaffected, and it is
 the clearest security story we have. The admin dashboard adds a second, smaller one.
-
-**3. Polling every second is ten times faster than the data changes.** Nodes publish every 10 s, so ten
-of every eleven responses would be identical. One request per second per open browser tab is also
-86,400 requests a day per tab against a student VM, for no extra information.
-
-**Our advice: poll every 5 s**, which is fast enough to feel live and still catches a new reading
-within half a publish interval. If Vivien wants genuinely live updating, websockets cost one dependency
-and remove the polling question entirely — but that is a framework decision, so it belongs with the
-stack choice rather than being forced now. Either way, an `ETag` or `Last-Modified` header on the
-readings endpoint makes repeat polls cheap.
+**Polling every 5 seconds**
 
 ### "Living costs" and "environmental friendliness" are derived, not measured
 
@@ -441,16 +405,12 @@ implied.
 | Living costs               | Measured current from the INA219 → power → energy over time → multiplied by a tariff                                                          | The model's own draw is not a building's heating bill. Either present it as the model's cost, or scale it and say exactly how |
 | Environmental friendliness | **Measured kWh with occupancy-driven lighting, against a baseline of the lights left on.** A real before-and-after we can run on the model | Baseline period length, and that lighting is only part of a building's footprint                                              |
 
-The second one is the stronger of the two, because it is a measurement rather than a conversion, and it
-evidences problem A in ANALYSIS.md section 2 directly: we can state how much of the day the shared space is empty
-and what leaving the lights on through that costs.
 
-**One question back to Vivien:** she named only those two graph families, and neither covers
-temperature, humidity or the damp risk — which is the most valuable output the hardware produces and
-the whole of problem B. Our assumption is that climate shows as live values and a damp flag on the
-operator view, with the two named graph families as the charts. Confirm or correct.
-
-### Proposed usability criteria — ours, for her to accept or replace
+**Dashboard content** 
+Temperature, humidity, pressure and surface temperature show as live values on each room card, and the damp flag (from Josip’s risk score, S2) sits on the card too.
+The two named graph families (living costs and environmental friendliness) are the main charts. One small history chart for humidity (or the damp risk score) per room, so that M13 and S5 (“history as charts”) are met by sensor data as well as by the derived numbers.
+The admin dashboard shows all rooms at once with damp flags first, and which nodes are offline.
+### Usability criteria
 
 "Accessible, easy to navigate, easy to read" is the right intent; these make it checkable.
 

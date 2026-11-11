@@ -567,11 +567,17 @@ for turning that idea into a working prototype.**
 
 | Item | Link / location |
 | --- | --- |
-| Code repository (firmware, API, dashboard) | [add link] |
+| Documentation repository — this document, design, hardware list, planning | <https://github.com/Yayky/houseme-docs> |
+| Firmware — the ESP32 nodes | <https://github.com/Yayky/houseme-firmware> |
+| Platform — broker, ingest service, database, DNS | <https://github.com/Yayky/houseme-platform> |
+| Website, dashboard and API | <https://github.com/Yayky/houseme-web> |
+| Security — threat model, rules, test reports | <https://github.com/Yayky/houseme-security> |
+| Project board — tasks, owners and deadlines | <https://github.com/users/Yayky/projects/1> |
 | ADVICE.md | [add link] |
-| DESIGN.md | [add link] |
-| HARDWARE-BOM.md | [add link] |
-| Message contract | [add link] |
-| CAD files (STEP, STL) and technical drawing | [add link] |
+| DESIGN.md | <https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md> |
+| HARDWARE-BOM.md | <https://github.com/Yayky/houseme-docs/blob/main/docs/HARDWARE-BOM.md> |
+| PRODUCT-FLOW.md — the flow charts | <https://github.com/Yayky/houseme-docs/blob/main/docs/PRODUCT-FLOW.md> |
+| Message contract | DESIGN.md section 6.1 — <https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md#61-the-data-format> |
+| CAD files and technical drawing | <https://github.com/Yayky/houseme-docs/tree/main/model> |
 
 HouseMe! — Analysis v2.2 | Page 14

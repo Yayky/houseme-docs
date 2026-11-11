@@ -1,613 +1,451 @@
 # HouseMe! — Design
 
-**How the solution in `ANALYSIS.md` and `ADVICE.md` actually works.**
+**How the thing described in `ANALYSIS.md` and `ADVICE.md` actually works.**
 
-|           |                                                                           |
-| --------- | ------------------------------------------------------------------------- |
-| Project   | HouseMe! — affordable smart housing from refurbished shipping containers |
-| Challenge | Challenge 3, group challenge, PR.Student Housing BV case                  |
-| Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                            |
-| Written   | 4 November 2026, revised 6 November 2026                                   |
-| Version   | 1.1 — servers on EDUCloud, own DNS, admin dashboard                      |
-
-> `ANALYSIS.md` states the problem, the requirements (M/S/C/W) and the quality criteria.
-> `ADVICE.md` states what we recommend about the open choices and why.
-> This document states **how it is built**. Requirement IDs refer to `ANALYSIS.md` section 6, functionality IDs to section 7.
+|           |                                                               |
+| --------- | ------------------------------------------------------------- |
+| Project   | HouseMe! — affordable smart housing from shipping containers |
+| Challenge | Challenge 3, group challenge, PR.Student Housing BV case      |
+| Team      | Adam, Andrei, Joensley, Josip, Kaloyan, Vivien                |
 
 ---
 
-## 1. Design decisions at a glance
+## 1. The decisions, in one table
 
-| #   | Decision          | Choice                                                                                     | Why                                                                                                            | Requirement       |
-| --- | ----------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ----------------- |
-| D1  | Scale             | 1:25, 20 ft containers, six rooms, two instrumented                                        | A 242 mm container fits one P1S plate and gives a 94 mm interior that is pleasant to wire                      | M1, W5            |
-| D2  | Control locality  | **Lighting is decided on the node, not in the cloud**                                | Lights must work when the broker is down. Telemetry is remote, control is local                                | M5, F6            |
-| D3  | Transport         | MQTT over Wi-Fi to self-hosted Mosquitto, QoS 1. **Push, confirmed 6 November**       | The node pushes; a server in EDUCloud cannot reach a node on campus Wi-Fi to poll it. QoS 1 survives a brief drop without us writing retry logic | M7, M11           |
-| D4  | Publish cadence   | Every 10 s, all nodes, unsynchronised                                                      | Joensley's number. Unsynchronised so three nodes do not hit the broker in the same millisecond                 | M7                |
-| D5  | Buffering         | 360-record ring buffer in RAM, 16 bytes per record, 5.8 KB                                 | One hour deep, oldest discarded first. Covers any realistic interruption without touching flash                | M8                |
-| D6  | Clock             | NTP at boot, **no RTC module**. A reading with no valid time is flagged, not guessed | Nodes are always on, so reboots are rare. The flag makes the rare case visible instead of silently wrong       | M9                |
-| D7  | Damp model        | Magnus dew point against a measured surface temperature — the wall in a real building, the **floor** in the model | The risk is surface condensation, so air data alone cannot answer it. A 1.6 mm PLA wall has no cold side behind it, so the floor is the only surface here with a real gradient | S2, M4, F10, 6.2 |
-| D8  | Occupancy profile | 168 hour-of-week buckets, EWMA with α = 0.2, computed server-side                         | A node should not hold a week of history. The server already has the data                                      | S3, F11           |
-| D9  | Node power        | All three nodes always on, 5 V rail from the battery in the service void                   | The battery powers the model and charges over USB, so deep sleep buys nothing                                  | S11               |
-| D10 | Database          | Relational, one table per event kind, 7-day retention by scheduled delete                  | Joensley's choice. ~180,000 rows a week is tens of megabytes                                                   | M11               |
-| D11 | API               | Public read, authenticated write                                                           | A public dashboard means public reads; everything that changes state still needs auth                          | M18, W9           |
-| D12 | Dashboard refresh | Poll every 5 s with `ETag`                                                               | Half a publish interval. One request per second was ten times faster than the data changes                     | M13               |
-| D13 | Roles             | Public site open to all; operator view moved to the admin dashboard (D18)                  | Superseded in version 1.1. Two places beat one page pretending to be two                                       | W9                |
-| D14 | Hosting           | **Four virtual servers in Fontys EDUCloud**, two networks, default deny between them | Real servers everyone can reach. GNS3 is only reachable from the laptop running it, which blocks four of us | M14, M15, M16, S6 |
-| D15 | WAF               | ModSecurity + OWASP CRS on the web server, detection mode first                            | A packet filter cannot read an HTTP body, so it cannot stop SQL injection                                      | S13               |
-| D16 | Secrets           | `config.h` excluded from git, credentials injected at flash time                         | A credential in git history is unrecoverable                                                                   | M17               |
-| D17 | Naming            | **Our own DNS server**; nothing addresses anything by IP                               | The broker address is compiled into the firmware. A name change is one DNS record, not three reflashes         | M20, F17          |
-| D18 | Admin access      | **Separate admin dashboard behind one shared operator password**                       | A real access boundary rather than a demonstrated one, and still not per-user accounts, so W9 holds             | M21, M18, W9      |
-| D19 | Doors             | **No moving doors in the model.** One keycard reader at the front door, and a green/red LED pair showing entry state | Hinges, a latch and an actuator at 1:25 is a mechanism project. The LEDs show the state the system holds, without claiming we built a door | M6, S7, W11 |
+| #   | Decision              | What we chose                                                                                                            | Why                                                                                                             | Requirement  |
+| --- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | ------------ |
+| D1  | Scale                 | 1:25, 40 ft containers, six rooms, two with sensors                                                                      | A 242 mm container fits one printer plate and leaves an interior that is pleasant to wire                       | M1, W5       |
+| D2  | Where control happens | **The lights are decided on the device, never in the cloud**                                                       | The lights must work when the broker is down. Data goes out; control stays local                                | M5, F6       |
+| D3  | How data travels      | The device sends to our own message broker over Wi-Fi. **Sending, not being asked**                                | A server in EDUCloud cannot reach a sensor on the campus Wi-Fi to ask it anything                               | M7, M11      |
+| D4  | How often             | Every 10 seconds, all devices, not synchronised with each other                                                          | Joensley's number. Unsynchronised so three devices do not all hit the broker in the same instant                | M7           |
+| D5  | During an outage      | Keep the last hour of readings in memory, dropping the oldest first                                                      | Covers any realistic interruption without needing to write to storage                                           | M8           |
+| D6  | The clock             | Get the time from the internet at startup. **No clock chip.** A reading with no valid time is flagged, not guessed | The devices are always on, so restarts are rare. The flag makes the rare case visible instead of silently wrong | M9           |
+| D7  | The damp model        | Work out the dew point from temperature and humidity, then compare it with the measured surface temperature              | The risk is water forming on a surface, so air data alone cannot answer it                                      | S2, M4, F10  |
+| D8  | The usage profile     | One figure per hour of the week, worked out on the server                                                                | A sensor should not have to hold a week of history. The server already has the data                             | S3, F11      |
+| D9  | Power                 | All three devices always on, running off the battery under the floor                                                     | The battery powers the model and charges over USB, so power saving buys us nothing                              | S11          |
+| D10 | The database          | Relational, one table per kind of event, data older than a week deleted automatically                                    | Joensley's choice. About 180,000 rows a week is tens of megabytes                                               | M11          |
+| D11 | The API               | Reading is public, writing needs a login                                                                                 | A public dashboard means public reads; anything that changes something still needs a login                      | M18, W9      |
+| D12 | Dashboard refresh     | Every 5 seconds                                                                                                          | Half a sending interval. Once a second was ten times faster than the data changes                               | M13          |
+| D13 | Roles                 | Public site open to all; the manager's view lives on the admin dashboard                                                 | Replaced an earlier plan for a pretend role switch on one page                                                  | W9           |
+| D14 | Hosting               | **A virtual server in Fontys EDUCloud**                                                                            | Real server everyone can reach.                                                                                 | M14–M16, S6 |
+| D15 | The web firewall      | ModSecurity with the OWASP rules on the web server, watch-only mode first                                                | A network firewall cannot read inside a web request, so it cannot stop SQL injection                            | S13          |
+| D16 | Passwords             | The config file with the passwords in it is kept out of git, and they are put onto the device when it is flashed         | A password in git history cannot be removed, only changed                                                       | M17          |
+| D17 | Names                 | **Our own DNS server.** Nothing addresses anything by number                                                       | The broker address is built into the firmware. A name change is one record, not three reflashes                 | M20, F17     |
+| D18 | Admin access          | **A separate admin dashboard behind one shared operator password**                                                 | A real boundary rather than a pretend one, and still not personal accounts, so W9 holds                         | M21, M18, W9 |
+| D19 | Doors                 | **No moving doors in the model.** One card reader at the front door and a green/red LED pair                       | Hinges, a latch and a motor at 1:25 is a mechanical project. The LEDs show what the system knows                | M6, S7, W11  |
 
 ---
 
-## 2. System architecture
+## 2. How it all fits together
 
 ```
-  ┌──────────────── the printed model ─────────────────┐
-  │  Node A  common area   BME280 BH1750 PIR×2 MQ-2    │
-  │  Node B  corridor+room2 RC522 LED×2 BME280 DS18B20│   local control
-  │  Node C  room 1        BME280 DS18B20 floor LED    │   never leaves the node
+  ┌──────────────── the printed model ──────────────────┐
+  │  Device A  common area    climate, light, motion    │
+  │  Device B  corridor       card reader, entry LEDs   │   the lights are decided
+  │  Device C  room 1         climate, floor temp, LED  │   here and never leave
   │                                                     │
-  │  service void: battery · INA219 · 5 V rail · wiring│
+  │  under the floor and in the wall:                   |
+  |	 battery, current sensor, wiring                    │
   └────────────────────────┬────────────────────────────┘
-                           │  MQTT, QoS 1, every 10 s, TLS
-                           │  to broker.houseme.local  (resolved by our DNS)
-   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ ─ ─ ─ ─ ─ ─  campus Wi-Fi ends here
-  ╔════════════════════════▼═══════════════ Fontys EDUCloud ══════╗
+                           │  every 10 s, encrypted
+                           │  to broker.houseme.local
+   ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ ─ ─ ─ ─  the campus Wi-Fi ends here
+  ╔════════════════════════▼═══════════════ Fontys EDUCloud ═══════╗
   ║  front network                                                 ║
-  ║  ┌───────────────────────┐   ┌──────────────────────────────┐  ║
-  ║  │ broker + ingest       │   │ DNS server                   │  ║
-  ║  │ Mosquitto             │   │ our own zone: web, api,      │  ║
-  ║  │ validate → derive     │   │ broker, db                   │  ║
-  ║  └───────────┬───────────┘   └──────────────────────────────┘  ║
-  ║              │ writes        ┌──────────────────────────────┐  ║
-  ║              │               │ web server                   │  ║
-  ║              │               │ Nginx · public site          │  ║
-  ║              │               │       · admin dashboard 🔒   │  ║
-  ║              │               │       · REST API             │  ║
-  ║              │               └───────────┬──────────────────┘  ║
-  ║ ─ ─ ─ ─ ─ ─ ─│─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─│─ ─ default deny ─  ║
-  ║  data network│                           │ reads, read-only    ║
-  ║  ┌───────────▼───────────────────────────▼──────────────────┐  ║
-  ║  │ database server    relational · 7-day retention          │  ║
-  ║  └──────────────────────────────────────────────────────────┘  ║
+  ║   broker + ingest          DNS server                          ║
+  ║   checks and stores        our own names                       ║
+  ║         │                                                      ║
+  ║         │                  web server                          ║
+  ║         │                  the public site                     ║
+  ║         │                  the admin dashboard  (password)     ║
+  ║         │                  the API                             ║
+  ║         │                        │                             ║
+  ║ ─ ─ ─ ─ │─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ │ ─ ─ nothing else allowed ─  ║
+  ║  data network                    │                             ║
+  ║   database server   one week of readings                       ║
   ╚════════════════════════════════════════════════════════════════╝
-         ▲                                    ▲
-         │ SSH, management laptop only        │ HTTPS, anyone on the
-         │                                    │ Fontys network or VPN
 ```
 
-The dashed line across the top is the part that is new and the part that can fail: the nodes are on the
-campus Wi-Fi and the broker is in EDUCloud, so that hop crosses a network we do not control. Section 12
-item 3 is the test, and `ADVICE.md` 1.4 has the fallback.
+The dashed line near the top is the new part and the part that can fail: the sensors are on the campus
+Wi-Fi and the broker is in EDUCloud, so that step crosses a network we do not control. Section 12 item 2
+is the test, and `ADVICE.md` 1.4 has the fallback.
 
-### Responsibility split
+### Who owns what
 
-| Component                                  | Owner                 | Repository           |
-| ------------------------------------------ | --------------------- | -------------------- |
-| Printed model, enclosure, wiring           | Kaloyan (lead), Josip | `houseme-model`    |
-| Firmware, buffer, local control            | Josip (lead), Kaloyan | `houseme-firmware` |
-| Broker, ingest, database, DNS, EDUCloud servers | Joensley         | `houseme-platform` |
-| REST API, website, dashboard               | Vivien                | `houseme-web`      |
-| Network rules, WAF, threat model, testing  | Adam, Andrei          | `houseme-security` |
+| Part                                   | Owner                 | Repository           |
+| -------------------------------------- | --------------------- | -------------------- |
+| The printed model and its wiring       | Kaloyan (lead), Josip | `houseme-model`    |
+| Firmware                               | Josip (lead), Kaloyan | `houseme-firmware` |
+| Broker, ingest, database, DNS, servers | Joensley              | `houseme-platform` |
+| API, website, dashboard                | Vivien                | `houseme-web`      |
+| Network rules, web firewall, testing   | Adam, Andrei          | `houseme-security` |
 
-Separate repositories joined by the message contract in section 6.1. Nobody edits anyone else's files.
+Separate repositories, joined by the message format in section 6. Nobody edits anybody else's files.
 
 ---
 
-## 3. Physical design
+## 3. The model
 
-Why there is a ground-floor common area at all, and why the sensors go there rather than in a bedroom,
-is in `ANALYSIS.md` 2.1. Short version: sharing the kitchen and lounge is what keeps a 14 m² private
-room affordable, and a shared room is the one place where nobody has a reason to switch the lights off.
+Why there is a common area at all, and why the sensors go there instead of in a bedroom, is in
+`ANALYSIS.md` 2.1. Short version: sharing the kitchen and lounge is what keeps a 14 m² private room
+affordable, and a shared room is the one place where nobody has a reason to switch the lights off.
 
-### 3.1 Dimensions
+### 3.1 Sizes
 
-|                                     | Real                    | At 1:25             |
-| ----------------------------------- | ----------------------- | ------------------- |
-| 20 ft container                     | 6058 × 2438 × 2591 mm | 242 × 98 × 104 mm |
-| Room interior, 1.6 mm walls         | —                      | 239 × 94 × 100 mm |
-| Building footprint, 3 bays per side | 7314 × 14,516 mm       | 293 × 581 mm       |
-| Total height incl. plinth           | 7250 mm                 | 290 mm              |
-| Service void (plinth)               | 1200 mm                 | 48 mm               |
+|                                    | Real size               | At 1:25             |
+| ---------------------------------- | ----------------------- | ------------------- |
+| A 40 ft container                  | 6058 × 2438 × 2591 mm | 242 × 98 × 104 mm |
+| Room inside, after 1.6 mm walls    | —                      | 239 × 94 × 100 mm |
+| Building footprint, 3 rooms a side | 7314 × 14,516 mm       | 293 × 581 mm       |
+| Total height including the plinth  | 7250 mm                 | 290 mm              |
+| The service space under the floor  | 1200 mm                 | 48 mm               |
 
-The P1S plate is 256 mm, so each container prints whole and **each floor prints as six tiles** that key together. 
-Print order: the two instrumented rooms, floor tiles, common area, then the four plain shells.
-The plain shells are cosmetic — if two are missing in week 6 the demo still works.
+The printer plate is 256 mm, so each container prints whole and each floor prints as six tiles that key
+together.
 
-### 3.2 Print rules
+**Print order:** the two rooms with sensors, then the floor tiles, then the common area, then the four
+plain rooms. The plain ones are decoration — if two are missing in week 6 the demo still works.
 
-| Item           | Setting                                        | Reason                                                              |
-| -------------- | ---------------------------------------------- | ------------------------------------------------------------------- |
-| Wall thickness | 1.6 mm instrumented rooms, 1.2 mm plain shells | Rigidity where parts are handled; filament saved where they are not |
-| Infill         | 0 %                                            | Walls carry everything at this scale                                |
-| Orientation    | Floor on the bed, opening up                   | No supports anywhere                                                |
-| Corrugation    | 5.6 mm pitch, 1.4 mm depth                     | Real rib pitch scaled. Makes it read as a container                 |
-| Roof           | Separate press-fit part, 0.25 mm clearance     | Never glue. Wiring has to stay reachable                            |
-| Cable channel  | 6 × 4 mm minimum                              | Passes a 4-wire 26 AWG bundle                                       |
-| Sensor pockets | Datasheet size + 0.5 mm                        | Press fit, no glue on the DS18B20                                   |
+### 3.2 Printing rules
 
-### 3.3 Sensor placement
+- Walls 1.6 mm on the rooms with sensors, 1.2 mm on the plain ones to save filament and time
+- Sensor pockets printed to the sensor's size plus half a millimetre, so parts press-fit and need no glue
+- Cable channels designed in from the start, wide enough for a four-wire bundle
+- Nothing glued. The building has to come apart so a room can be swapped out (a quality criterion, not
+  a preference)
 
-| Where                    | Sensor        | Mounting note                                                                               |
-| ------------------------ | ------------- | ------------------------------------------------------------------------------------------- |
-| Room 1 and 2, inside     | BME280        | Ceiling corner, away from the LED, which self-heats                                         |
-| Room 1 and 2, floor      | DS18B20       | **Kapton tape flat against the underside of the floor tile.** Floor, not wall — see ANALYSIS.md 6.2. Hot glue insulates and ruins the reading |
-| Front door, outside face | RC522         | Flat behind the entrance wall, reads through 1.6 mm PLA |
-| Front door, inside face  | LED pair      | Green and red, 3 mm, in the entrance wall beside the door opening |
-| Common area, ceiling     | AM312 PIR ×2 | Opposite corners, overlapping cones                                                         |
-| Common area, ceiling     | BH1750        | Facing the window wall, not the LED                                                         |
-| Common area, ceiling     | MQ-2          | Needs airflow; do not bury it in the slab                                                   |
-| Kitchen, floor           | Leak probe    | Two stainless screws, 8 mm apart                                                            |
-| Service void             | INA219        | In series on the 5 V rail, battery side of the distribution block                           |
-| Entrance, outside corner | ESP32-CAM     | Own board, own Wi-Fi connection                                                             |
+### 3.3 Where the sensors go
+
+| Where                    | What               | Note                                                                              |
+| ------------------------ | ------------------ | --------------------------------------------------------------------------------- |
+| Rooms 1 and 2, inside    | Climate sensor     | Ceiling corner, away from the LED, which heats itself                             |
+| Rooms 1 and 2, floor     | Temperature sensor | Taped flat under the floor tile. **Floor, not wall** — `ANALYSIS.md` 6.2 |
+| Front door, outside      | Card reader        | Flat behind the entrance wall; it reads through 1.6 mm of plastic                 |
+| Front door, inside       | Green and red LEDs | In the entrance wall beside the door opening                                      |
+| Common area, ceiling     | Two motion sensors | Opposite corners, with overlapping coverage                                       |
+| Common area, ceiling     | Light sensor       | Facing the window wall, not the lamp                                              |
+| Under the floor          | Current sensor     | In line with the supply, on the battery side                                      |
+| Entrance, outside corner | Camera             | Its own board and its own Wi-Fi connection                                        |
 
 ---
 
-## 4. Electrical design
+## 4. Power and wiring
 
-### 4.1 Power
+A single battery in the service space under the ground floor powers everything. Solar panels on the
+container roofs trickle-charge it, and it can also charge over USB during the demo. The model needs
+roughly 3 to 4 watts at peak.
 
-```
- solar panel 6 V 2 W ─► CN3065 charger ─► Li-ion cell ─► 2 A polyfuse ─┐
-                                                                        │
-                        USB 5 V (demo charging) ─────────────────────────┤
-                                                                        ▼
-                                          INA219 ─► 5 V distribution block
-                                                     │       │       │
-                                                  Node A  Node B  Node C   (+ cameras)
-                                                     └── onboard 3.3 V LDO each
-```
+A current sensor sits in line with the supply so we can **measure** what the model actually uses
+instead of estimating it. That is S11, and it is what turns "this saves energy" into a number.
 
-Budget: three ESP32 nodes at ~0.5 W, two cameras at ~1.2 W peak, lighting at ~0.7 W dimmed.
-**3–4 W peak.** The INA219 makes that a measured figure rather than this estimate (S11).
+Three ESP32 devices, each with its own job:
 
-**Do not use TP4056 on the solar input.** It is a constant-current USB charger; when the panel sags it
-keeps demanding full current, the voltage collapses, and it brown-out loops. CN3065 or CN3791 limit
-input current to what the panel can give.
+| Device | Covers                  | What is attached                                    |
+| ------ | ----------------------- | --------------------------------------------------- |
+| A      | The common area         | Climate, light, two motion sensors, lighting        |
+| B      | The corridor and room 2 | Card reader, entry LEDs, climate, floor temperature |
+| C      | Room 1                  | Climate, floor temperature, lighting                |
 
-### 4.2 Pin assignment
+Two things that will cause trouble if ignored, so they are written here as well as in the parts list:
 
-Constraints honoured throughout: GPIO 6–11 are flash and unusable; GPIO 34–39 are input-only; the MQ-2
-analog line must sit on ADC1 (32–39) because ADC2 does not work while Wi-Fi is on.
+- **The card reader runs on 3.3 V only.** Five volts destroys it.
+- **Only two climate sensors can share one connection bus**, which is why there is one per device.
 
-**Node A — common area**
-
-| Signal         | GPIO    | Note                                              |
-| -------------- | ------- | ------------------------------------------------- |
-| I²C SDA / SCL | 21 / 22 | BME280 0x76, BH1750 0x23, INA219 0x40             |
-| PIR 1 / PIR 2  | 27 / 26 | AM312, 3.3 V logic                                |
-| DS18B20        | 4       | 4.7 kΩ pull-up to 3.3 V, one per bus             |
-| MQ-2 analog    | 34      | ADC1, **through a 10 kΩ / 20 kΩ divider** |
-| Leak probe     | 35      | ADC1, 1 MΩ pull-up                               |
-| LED group PWM  | 25      | Through a MOSFET                                  |
-| Buzzer         | 33      | Active, 3.3 V                                     |
-
-**Node B — corridor and room 2**
-
-| Signal                             | GPIO                  | Note                                  |
-| ---------------------------------- | --------------------- | ------------------------------------- |
-| RC522 SCK / MISO / MOSI / SS / RST | 18 / 19 / 23 / 5 / 17 | **3.3 V only.** 5 V destroys it |
-| I²C SDA / SCL                     | 21 / 22               | BME280 at 0x77                        |
-| DS18B20                            | 4                     | 4.7 kΩ pull-up                       |
-| Entry LED green / red              | 16 / 13               | 3 mm, 220 Ω series resistor each     |
-| PIR, corridor                      | 27                    |                                       |
-| LED group PWM                      | 25                    |                                       |
-
-**Node C — room 1**
-
-| Signal         | GPIO    | Note             |
-| -------------- | ------- | ---------------- |
-| I²C SDA / SCL | 21 / 22 | BME280 at 0x76   |
-| DS18B20        | 4       | 4.7 kΩ pull-up, on the floor tile |
-| LED PWM        | 25      |                  |
-
-**Only two BME280s can share one I²C bus** — the address pin selects 0x76 or 0x77 and there is no third
-option. One per node keeps us inside that limit with room to spare.
+The exact pin numbers are in `DESIGN.md` section 4.2.
 
 ---
 
-## 5. Firmware design
+## 5. How the firmware works
 
-### 5.1 States
+### 5.1 The states it moves through
 
-```
-BOOT ──► WIFI ──► NTP ──► RUN ◄──────────────┐
-           ▲       │        │                 │
-           │       │        │ publish fails   │
-           │       ▼        ▼                 │
-           └── (retry)   BUFFER ──► DRAIN ────┘
-                                (on reconnect)
+Starting up → connect to Wi-Fi → get the time → connect to the broker → running. If the Wi-Fi or the
+broker drops, it moves to **storing**, keeps measuring, and keeps running the lights. When the
+connection comes back it sends the backlog and returns to running.
 
-LOCAL_CONTROL runs in every state, including BOOT failure.
-```
-
-**The lighting loop never waits on the network.** If Wi-Fi never comes up, the room still lights when
-somebody walks in. That is D2, and it is the design decision most likely to save the live demo.
+The important part: **the lights never depend on the network.** They are decided on the device, so a
+resident in the common area cannot tell whether the broker is up (D2).
 
 ### 5.2 Timing
 
-| Task                    | Period                                        | Note                             |
-| ----------------------- | --------------------------------------------- | -------------------------------- |
-| Read PIR, card reader   | 50 ms                                         | Edge-detected, debounced 30 ms   |
-| Read BME280, DS18B20    | 2 s                                           | Averaged over the publish window |
-| Lighting decision       | 200 ms                                        |                                  |
-| Publish                 | 10 s ± a per-node random offset of 0–900 ms | So three nodes do not collide    |
-| Wi-Fi reconnect attempt | 5 s, backing off to 60 s                      |                                  |
-| NTP resync              | 1 h                                           |                                  |
+| What                       | How often                      |
+| -------------------------- | ------------------------------ |
+| Read the climate sensors   | Every 2 seconds, then averaged |
+| Read motion and the reader | Every 50 ms, with debouncing   |
+| Decide the lights          | Every 200 ms                   |
+| Send a reading             | Every 10 seconds               |
 
-### 5.3 Lighting rule (F6)
+### 5.3 The lighting rule
 
-```
-on  if  motion_now  AND  lux < 150
-off if  no motion for HOLD seconds  OR  lux > 250
-PWM duty = clamp(100% − lux/3, 30%, 100%)
-```
+Lights come on when there is motion **and** it is dark enough to need them. They go off after a delay
+with no motion. The delay and the light threshold have a gap built in, so the lights do not flicker
+on and off when a reading sits right on the boundary.
 
-Two separate thresholds on purpose. A single threshold at 150 lux makes the lamp oscillate at dusk,
-because switching the lamp on raises the measured lux past its own trigger. `HOLD` is 120 s in the
-design and **20 s in demo mode**, so a visitor sees the room go dark without waiting two minutes.
+Two things it must get right, and both are tested: it must not switch on in daylight, and it must not
+switch off while somebody is sitting still.
 
-### 5.4 Buffer (D5, M8)
+### 5.4 Storing readings during an outage
 
-Ring buffer, 360 slots, oldest overwritten first.
+The device keeps the last hour of readings in memory. When it is full, the oldest is dropped. When the
+connection returns, the readings are sent with **their original times**, not the time they were sent.
 
-| Field            | Type   | Bytes | Note                                                 |
-| ---------------- | ------ | ----- | ---------------------------------------------------- |
-| `ts`           | uint32 | 4     | Unix seconds, time of measurement                    |
-| `temp_c`       | int16  | 2     | ×100                                                |
-| `rh_pct`       | uint16 | 2     | ×100                                                |
-| `pressure_hpa` | uint16 | 2     | ×10. 870–1085 hPa fits                             |
-| `surface_c`    | int16  | 2     | ×100                                                |
-| `flags`        | uint8  | 1     | bit 0 time valid, bit 1 sensor fault, bit 2 replayed |
-| padding          | —     | 3     | Aligns to 16                                         |
+If any were dropped, the first message after reconnecting says how many. A device that silently loses
+data is worse than one that admits it.
 
-360 × 16 = **5.76 KB**, against roughly 320 KB of usable RAM. Six hours would still fit at 43 KB; one
-hour is the deliberate choice because anything longer is covering for a problem we should fix instead.
+### 5.5 When a sensor misbehaves
 
-On reconnect the node drains oldest-first at up to 20 messages per second, with `replayed` set. The
-first message after reconnect carries `dropped_count`, so a silent overflow is impossible (quality
-criterion "buffer does not overflow silently").
-
-### 5.5 Sensor faults
-
-No fake values, ever. A reading outside its plausible band is dropped and flagged, not substituted.
-
-| Sensor      | Accept range                                         | On failure                |
-| ----------- | ---------------------------------------------------- | ------------------------- |
-| BME280 temp | −10 to 60 °C                                       | Omit field, set fault bit |
-| BME280 RH   | 0 to 100 %                                           | Omit field, set fault bit |
-| DS18B20     | −20 to 60 °C, and 85.0 °C means "never converted" | Omit, set fault bit       |
-| MQ-2        | 0 to 4095 raw                                        | Omit                      |
-| INA219      | 0 to 3 A                                             | Omit                      |
+Every reading is checked against a sensible range. If it falls outside, the field is left out and a
+fault flag is set. **It is never replaced with a plausible-looking number.** A gap in a chart is
+honest; an invented value is not.
 
 ---
 
-## 6. Data design
+## 6. The data
 
-### 6.1 Message contract
+### 6.1 The data format
 
 ```
-houseme/blockA/<room>/climate     every 10 s
-houseme/blockA/<room>/door        on change
-houseme/blockA/common/motion      on change
-houseme/blockA/common/power       every 10 s
-houseme/blockA/<node>/status      retained, LWT
-```
+topic:  houseme/blockA/<room>/<reading>
 
-```json
 {
   "room": "A-102",
-  "node": "nodeC",
-  "ts": "2026-11-04T10:15:00Z",
-  "ts_valid": true,
+  "ts": "2026-11-03T10:15:00Z",
   "temp_c": 21.4,
   "rh_pct": 58.2,
   "pressure_hpa": 1012.3,
-  "surface_c": 17.8,
-  "replayed": false,
-  "dropped_count": 0
+  "surface_c": 17.8
 }
 ```
 
-Rules: QoS 1, not retained, `ts` is **always the moment of measurement**. The `status` topic is retained
-with a Last Will and Testament of `{"online": false}`, so the broker announces a dead node without the
-dashboard polling for it.
+`ts` is always when the reading was **taken**. `surface_c` is the floor in our model and would be the wall in a real building (`ANALYSIS` 6.2).
 
-### 6.2 Database schema
+### 6.2 What is stored
 
-```sql
-room(id TEXT PK, name TEXT, floor INT, side TEXT, instrumented BOOL)
-node(id TEXT PK, room_id TEXT FK, fw_version TEXT, last_seen TIMESTAMPTZ)
+One table per kind of event — climate readings, motion events, entry events, power samples, and a
+table for anything that failed its checks. Each row keeps both the time the reading was taken and the
+time it arrived, so a resent backlog can be told apart from live data.
 
-reading(id BIGSERIAL PK, room_id TEXT FK, ts TIMESTAMPTZ NOT NULL,
-        temp_c NUMERIC(5,2), rh_pct NUMERIC(5,2),
-        pressure_hpa NUMERIC(6,1), surface_c NUMERIC(5,2),
-        received_at TIMESTAMPTZ, replayed BOOL, ts_valid BOOL)
+Anything older than a week is deleted automatically. This is a test version and a week is plenty.
 
-door_event(id BIGSERIAL PK, room_id TEXT FK, ts TIMESTAMPTZ, state TEXT)
-motion_event(id BIGSERIAL PK, zone TEXT, ts TIMESTAMPTZ, duration_s INT)
-power_sample(id BIGSERIAL PK, ts TIMESTAMPTZ, volts NUMERIC(4,2),
-             amps NUMERIC(5,3), watts NUMERIC(5,2))
-risk(room_id TEXT FK, ts TIMESTAMPTZ, dew_point_c NUMERIC(5,2),
-     margin_c NUMERIC(5,2), level TEXT, PRIMARY KEY (room_id, ts))
-occupancy_profile(zone TEXT, hour_of_week SMALLINT, fraction NUMERIC(4,3),
-                  PRIMARY KEY (zone, hour_of_week))
-ingest_error(id BIGSERIAL PK, ts TIMESTAMPTZ, topic TEXT, payload TEXT, reason TEXT)
-```
+### 6.3 Working out the damp risk
 
-Index `reading(room_id, ts DESC)`. Retention: a daily job deletes rows older than seven days from
-`reading`, `door_event`, `motion_event` and `power_sample`. `occupancy_profile` is not deleted — it is
-the aggregate, and losing it would throw away the only thing that improves with time.
+Warm air holds more moisture than cold air. If warm, damp air touches a cold enough surface, the
+moisture turns into water on it. The temperature at which that starts is called the **dew point**.
 
-**The schema belongs to Joensley.** Vivien's API reads it; changes are published, not improvised.
+So the calculation is:
 
-### 6.3 Condensation risk (D7, S2, F10)
+1. From the air temperature and the humidity, work out the dew point.
+2. Compare it with the measured surface temperature.
+3. The gap between the two is the risk. A big gap is fine. A small gap means water is about to form.
 
-Dew point by the Magnus formula, with a = 17.62 and b = 243.12 °C:
+We turn that gap into three levels — fine, watch, and act — so the dashboard can show something a
+person can read instead of a number they have to interpret.
 
-```
-γ  = ln(RH / 100) + (a · T) / (b + T)
-Td = (b · γ) / (a − γ)
+The exact formula is in `DESIGN.md` 6.3. The point is that **two measurements are needed, not one**: a
+climate sensor alone tells you about the air, not about the surface, so it cannot answer the question.
 
-margin = surface_c − Td
-```
+### 6.4 The usage profile
 
+Every hour of the week gets its own slot — 168 of them. Each time motion is detected, the figure for
+that slot goes up a little, and older weeks count for less than recent ones. After a week or two of
+data, that gives a picture of when the common area is actually used.
 
-| Margin         | Level          | Meaning                                      |
-| -------------- | -------------- | -------------------------------------------- |
-| > 3.0 °C      | `ok`         | Comfortable distance from condensation       |
-| 1.0 to 3.0 °C | `watch`      | Trending the wrong way                       |
-| 0 to 1.0 °C   | `risk`       | Condensation imminent on the coldest surface |
-| ≤ 0 °C       | `condensing` | Water is forming now                         |
+This is what lets us say "the shared space is empty X% of the day", which is the whole of problem A.
 
-Computed in the ingest service, once per reading, stored in `risk`. Not computed on the node: the
-thresholds will be tuned after the week-2 test and we would rather re-run a server query than re-flash
-three boards.
+### 6.5 The two calculated dashboard numbers
 
-**This is the quantity that makes the project Intelligent Technologies rather than automation.** It
-cannot be read off any single sensor, and it is why the DS18B20 is a Must and not a nice-to-have.
+Neither **living costs** nor **environmental friendliness** is a sensor reading, so both need a written
+formula and stated assumptions.
 
-### 6.4 Occupancy profile (D8, S3, F11)
-
-168 buckets, one per hour of the week. Each bucket holds an occupied fraction, updated with an
-exponentially weighted moving average so the profile follows a changing pattern instead of averaging
-it away:
-
-```
-fraction_new = α · occupied_fraction_this_hour + (1 − α) · fraction_old,   α = 0.2
-```
-
-At α = 0.2 a bucket is roughly 90 % replaced after ten weeks of the same hour. Over a six-week project
-we will see the profile forming rather than converging, and that is honest to report.
-
-### 6.5 Derived dashboard metrics
-
-Both of Vivien's graph families are derived, not measured, so each needs its formula on the page.
-
-| Metric                     | Formula                                                                                     | Stated assumption                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Living costs               | `Σ(watts × Δt) / 3600 / 1000 × tariff` from `power_sample`                          | This is the **model's** consumption, not a building's bill. Shown as the model's cost, with the scaling factor named if it is scaled |
-| Environmental friendliness | kWh measured with occupancy-driven lighting, against a baseline run with the lights left on | Baseline length, and that lighting is one part of a building's footprint                                                                   |
-
-The baseline is a real measurement: run the model for an hour with the control disabled, log it, then an
-hour with control enabled. The difference is the claim, and it evidences problem A directly.
+- **Living costs:** measured current → power → energy over time → multiplied by a price per kWh. The
+  assumption that has to be stated: the model's own power use is not a building's heating bill.
+- **Environmental friendliness:** measured energy with the motion-controlled lights, compared against a
+  baseline of the lights simply left on. This is the stronger of the two, because it is a real
+  before-and-after we can run on the model.
 
 ---
 
-## 7. Network design
+## 7. The servers and the network
 
-### 7.1 Servers, networks and names
+### 7.1 What runs where
 
-Everything runs in one EDUCloud project, split into two networks. Addresses inside the project are ours
-to choose; the externally reachable addresses are assigned by EDUCloud and go into our DNS zone, which
-is why nothing anywhere in the repositories contains a literal IP address.
+Everything is in one EDUCloud project, split into two networks:
 
-| Network       | Subnet        | Servers                                                   | Reachable from                                 |
-| ------------- | ------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| Front         | 10.20.10.0/24 | Web `.10`, broker + ingest `.20`, DNS `.30`         | Fontys network and school VPN; nodes to the broker |
-| Data          | 10.20.20.0/24 | Database `.10`                                          | The web and broker servers only                |
+| Network | Servers                          | Reachable from                                                      |
+| ------- | -------------------------------- | ------------------------------------------------------------------- |
+| Front   | Web server, broker + ingest, DNS | The Fontys network and the school VPN; the sensors reach the broker |
+| Data    | Database server                  | The web and broker servers only                                     |
 
-**Management is a rule, not a third network.** Our laptops are not in EDUCloud, so there is nothing to
-put a management subnet around. SSH to all four servers is allowed from one address — the management
-laptop on the VPN — and refused from everywhere else. That is S12, and it is honest about what we have
-rather than drawing a zone we do not own.
+**Managing the server is a rule, not a third network.** Our laptops are not in EDUCloud, so there is
+nothing to put a management network around. Remote administration is allowed from one laptop and
+refused from everywhere else. That is S12, and it is honest about what we actually have.
 
-**The DNS zone.** One zone of our own, `houseme.local` or whatever EDUCloud permits, with four records:
+### 7.2 Our own names
 
-| Name                   | Points at              | Who uses it                     |
-| ---------------------- | ---------------------- | ------------------------------- |
-| `www.houseme.local`  | web server             | Visitors, the dashboard         |
-| `api.houseme.local`  | web server             | The dashboard's fetch calls     |
-| `broker.houseme.local` | broker server          | The three ESP32 nodes           |
-| `db.houseme.local`   | database server        | The ingest service and the API  |
+One DNS zone of our own, with four records:
 
-`broker.houseme.local` is the one that earns the server. It is compiled into the firmware, so without a
-name an address change means reflashing three nodes by hand.
+| Name                  | Points at       | Who uses it                    |
+| --------------------- | --------------- | ------------------------------ |
+| `www.houseme...`    | Web server      | Visitors and the dashboard     |
+| `api.houseme...`    | Web server      | The dashboard's data requests  |
+| `broker.houseme...` | Broker server   | The three ESP32 devices        |
+| `db.houseme...`     | Database server | The ingest service and the API |
 
-**If EDUCloud gives us fewer externally reachable addresses than servers**, the merge order is: DNS onto
-the broker server first, then the broker onto the web server. The database never moves. M16 is the claim
-that the database is unreachable from outside, and that survives every merge in that list.
+The broker's name is the one that earns the server, because it is built into the firmware.
 
-### 7.2 What may talk to what
+**If EDUCloud gives us fewer public addresses than servers**, we merge in this order: DNS onto the
+broker server first, then the broker onto the web server. The database never moves, because M16 is the
+claim that the database is unreachable from outside.
 
-Default policy **deny**, both in the EDUCloud network rules and in `nftables` on each server. Only these
-pass:
+### 7.3 What is allowed to talk to what
 
-| #  | From                         | To                     | Port             | Why                                                               |
-| -- | ---------------------------- | ---------------------- | ---------------- | ----------------------------------------------------------------- |
-| R1 | Fontys network / school VPN  | web                    | tcp 443, 80      | The public site and the API. 80 redirects to 443                  |
-| R2 | Fontys network / school VPN  | web `/admin`         | tcp 443          | Admin dashboard. The password is checked by the web server, not here |
-| R3 | Campus Wi-Fi (the nodes)     | broker                 | tcp 8883         | Nodes publish over TLS                                            |
-| R4 | Fontys network / school VPN  | DNS                    | udp 53, tcp 53   | Name resolution, including for the nodes                          |
-| R5 | web                          | database               | tcp 5432         | The API reads, as a **read-only** database user               |
-| R6 | broker (ingest)              | database               | tcp 5432         | Ingest writes, as a separate user with insert rights              |
-| R7 | management laptop            | all four servers       | tcp 22           | Administration, S12                                               |
-| R8 | **anything else**      | database               | any              | **Explicit deny, logged. This is M16**                      |
-| R9 | broker                       | web                    | any              | **Explicit deny.** A compromised node cannot reach the site |
+Everything is denied by default. Only these are allowed:
 
-R8 and R9 are deny rules written down on purpose. Default deny would block them anyway, but a logged
-explicit deny is demonstrable, and M16 is a requirement we have to *show*, not assert.
+| From                       | To               | Why                                                           |
+| -------------------------- | ---------------- | ------------------------------------------------------------- |
+| The Fontys network / VPN   | The web server   | The public site, the API, and the admin dashboard             |
+| The campus Wi-Fi (sensors) | The broker       | The devices send their readings, encrypted                    |
+| The Fontys network / VPN   | The DNS server   | Looking up our names                                          |
+| The web server             | The database     | The API reads, using a **read-only** database login     |
+| The broker server          | The database     | The ingest service writes, using its own login                |
+| The management laptop      | All four servers | Administration                                                |
+| **Anything else**    | The database     | **Refused, and logged. This is M16**                    |
+| The broker server          | The web server   | **Refused.** A compromised sensor cannot reach the site |
 
-Two database users rather than one is the cheapest control in the whole design. A hole in the API can
-read rows; it cannot write them.
+Those last two are written down on purpose. Default-deny would block them anyway, but a logged refusal
+is something we can **show**, and M16 is a requirement we have to demonstrate rather than assert.
 
-### 7.3 The demonstration
+Two database logins instead of one is the cheapest control in the whole design: a hole in the API can
+read data but cannot write it.
 
-The clearest security story the project has, and it takes a minute. From the outside-user laptop — on
-the VPN, not on the management allowlist:
+### 7.4 The demonstration
 
-1. Open `www.houseme.local`. The site loads, the dashboard updates.
-2. Try to reach the database server on 5432. Refused.
-3. Try to SSH into any server. Refused.
-4. Open `/admin`. 401 until the operator password is given.
-5. Show the denied connections in the log.
+Our clearest security story, and it takes a minute. From the outside laptop — on the VPN, but not the
+management machine:
 
-Under GNS3 this was a demonstration inside an emulator. Here it is a real laptop, failing to reach a
-real server.
+1. Open the website. It loads, the dashboard updates.
+2. Try to reach the database server. Refused.
+3. Try to log into any server. Refused.
+4. Open the admin dashboard. Refused until the operator password is given.
+5. Show the refused connections in the log.
+
+Under GNS3 this would have been a demonstration inside a simulator. Here it is a real laptop failing to
+reach a real server.
 
 ---
 
-## 8. Security design
+## 8. Security
 
-| Control                         | Where it lives                                                                         | Requirement       |
-| ------------------------------- | -------------------------------------------------------------------------------------- | ----------------- |
-| Network segmentation, default deny | EDUCloud network rules plus `nftables` on each server                            | M14, M15, M16, S6 |
-| WAF, OWASP Core Rule Set        | ModSecurity on the web server                                                          | S13               |
-| API authentication              | Write, configure and admin endpoints only; reads are public                            | M18, W9           |
-| Admin dashboard                 | One shared operator password, HTTP basic over HTTPS. Not per-user accounts             | M21, W9           |
-| Least-privilege database users  | API reads with a read-only user; only the ingest service may insert                    | M18               |
-| SSH from one place              | Management laptop only, rule R7                                                        | S12               |
-| Secrets out of git              | `config.h` in `.gitignore`, credentials injected at flash time; `gitleaks` in CI | M17               |
-| No default credentials          | All four servers, the broker and the database changed; checklist signed off             | M19               |
-| TLS on the broker               | Mosquitto on 8883, node holds the CA certificate                                       | S10               |
-| Camera stream auth              | Required even though the footage is of a plastic model                                 | S8                |
+| Control                            | Where it lives                                                      | Requirement  |
+| ---------------------------------- | ------------------------------------------------------------------- | ------------ |
+| Separate networks, deny by default | EDUCloud network rules plus a firewall on each server               | M14–M16, S6 |
+| Web application firewall           | ModSecurity with the OWASP rules, on the web server                 | S13          |
+| Logins on the API                  | Only for writing and administering. Reading is public               | M18, W9      |
+| The admin dashboard                | One shared operator password, over HTTPS. Not personal accounts     | M21, W9      |
+| Least-privilege database logins    | The API reads; only the ingest service writes                       | M18          |
+| Administration from one place      | The management laptop only                                          | S12          |
+| Passwords out of git               | The config file is ignored by git; a scanner checks the history     | M17          |
+| No default passwords               | Every server, the broker and the database changed; signed checklist | M19          |
+| Encryption on the broker           | The devices hold the certificate                                    | S10          |
+| A login on the camera stream       | Required even though the footage is of a plastic model              | S8           |
 
-**Privacy position.** The camera films a 1:25 model. No identifiable person appears, so no personal data
-is processed and there is no DPIA to do. The design document states what a real deployment *would*
-need — lawful basis, retention period, who may view footage, signage — without doing it. The technical
-control stays regardless: an unauthenticated stream is a vulnerability whether or not anyone is in it.
+**Our privacy position.** The camera films a 1:25 model. Nobody identifiable appears, so no personal
+data is processed and there is no privacy assessment to do. This document states what a real deployment
+**would** need — a lawful basis, a retention period, who may view footage, signage at the entrance —
+without doing any of it. The technical control stays regardless: an open stream is a weakness whether
+or not anyone is in the picture.
 
-**ModSecurity runs in detection-only mode first.** The Core Rule Set will reject legitimate dashboard
-requests until it is tuned. Watch the log, tune, then switch to blocking. Starting in blocking mode
+**The web firewall starts in watch-only mode.** The OWASP rules will block legitimate dashboard
+requests until they are tuned. Watch the log, tune, then switch to blocking. Starting in blocking mode
 during integration week makes a working site look broken.
 
 ---
 
-## 9. Website design
+## 9. The website
 
-### 9.1 Pages
+### 9.1 The pages
 
-| Page           | Contents                                                        | Audience                        |
-| -------------- | --------------------------------------------------------------- | ------------------------------- |
-| Home           | What HouseMe! is, the container concept, the model              | Everyone                        |
-| Dashboard      | Live values per room, the two graph families, room status tiles | Everyone                        |
-| Room detail    | One room: climate now, damp level, door state, 24 h chart       | Everyone                        |
-| Admin dashboard | All rooms at once, damp flags first, node online status, ingest errors | Building manager, behind the operator password |
-| About the data | Where the numbers come from, and the two derived formulas       | Everyone                        |
+| Page                      | What is on it                                                   | For whom                                |
+| ------------------------- | --------------------------------------------------------------- | --------------------------------------- |
+| Home                      | What HouseMe! is, the container concept, the model              | Everyone                                |
+| Dashboard                 | Live values per room, the two graph families, room status tiles | Everyone                                |
+| Room detail               | One room: climate now, damp level, a 24-hour chart              | Everyone                                |
+| **Admin dashboard** | All rooms at once, damp warnings first, sensor status, errors   | The building manager, with the password |
+| About the data            | Where the numbers come from, and the two calculated formulas    | Everyone                                |
 
-### 9.2 Two places, not one page with a switch (D18, W9)
+### 9.2 Two places, not one page with a switch
 
-**The public site** is open to anyone who can reach the server: the building, the rooms, their current
-climate, and the two graph families. No login, exactly as asked.
+The **public site** is open to anyone who can reach the server. No login.
 
-**The admin dashboard** lives at `/admin` behind **one shared operator password**, HTTP basic
-authentication over HTTPS. It shows every room at once, damp flags sorted first, which nodes are
-offline, and the ingest error count.
+The **admin dashboard** sits behind one shared operator password. It shows every room, damp warnings
+first, which sensors are offline, and the error count.
 
-One shared password is not a user account. Nobody registers, nothing is stored about any person, and
-there is no account table to leak — so W9 stands as written. What it buys over the view selector in
-version 1.0 is a real boundary: a request without the password comes back 401, which Adam and Andrei can
-test and put in a report, where a view selector could only be described.
+One shared password is not a user account: nobody registers, nothing is stored about any person, and
+there is no account list to leak. So W9 still holds. What it buys over a pretend role switch is a real
+boundary — a request without the password is refused, which is something that can be tested and
+reported.
 
-The site states in plain words that a real deployment needs per-resident accounts, so a resident sees
-their own room and not their neighbour's. We are not building that, and saying so is worth more than
-pretending the selector was the same thing.
+The site says in plain words that a real building would need proper accounts, so a resident sees their
+own room and not their neighbour's. We are not building that, and saying so is better than pretending
+the switch was the same thing.
 
-### 9.3 API
+### 9.3 The API
 
-| Method | Path                                   | Auth               | Purpose                             |
-| ------ | -------------------------------------- | ------------------ | ----------------------------------- |
-| GET    | `/api/rooms`                         | public             | Room list and instrumented flag     |
-| GET    | `/api/rooms/{id}/latest`             | public             | Most recent reading and risk level  |
-| GET    | `/api/rooms/{id}/readings?from=&to=` | public             | History for a chart                 |
-| GET    | `/api/risk`                          | public             | Current risk level for every room   |
-| GET    | `/api/energy?from=&to=`              | public             | Power samples and derived kWh       |
-| GET    | `/api/occupancy/common`              | public             | The 168-bucket profile              |
-| GET    | `/api/nodes`                         | public             | Online status from the retained LWT |
-| GET    | `/api/nodes/errors`                  | **required** | Ingest errors, for the admin dashboard |
-| POST   | `/api/admin/*`                       | **required** | Anything that changes state         |
+Reading is public: the room list, the latest reading per room, history for charts, the current damp
+level, power use, the usage profile, and which sensors are online.
 
-Reads carry `ETag` and `Cache-Control: max-age=5`. The dashboard polls every 5 s, which is half a
-publish interval — fast enough to feel live, and a tenth of the traffic of polling every second.
+Writing, configuring and administering all need a login, and so does the admin dashboard's error list.
+
+The dashboard refreshes every 5 seconds — half a sending interval, so it feels live without asking ten
+times for data that has not changed.
 
 ### 9.4 Usability targets
 
-Body text at WCAG 2.1 AA contrast (4.5:1), Lighthouse accessibility ≥ 90, every control keyboard
-reachable, any page within two clicks of home, no horizontal scrolling at 320 px.
+Body text at the WCAG AA contrast level, a Lighthouse accessibility score of 90 or better, every
+control reachable by keyboard, any page within two clicks of home, and no sideways scrolling on a
+phone.
 
 ---
 
-## 10. Failure behaviour
+## 10. What happens when things go wrong
 
-| Failure                  | Detected by                             | What happens                                                                                    |
-| ------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Wi-Fi drops              | Publish returns an error                | Buffer, keep lighting local, reconnect with backoff. Nothing visible in the room                |
-| Broker down              | Connect fails                           | Same as above. Dashboard greys the room after 30 s of no data                                   |
-| Node dies                | Retained LWT flips to `online: false` | Dashboard marks the room offline. It does not keep showing the last value as if it were current |
-| Buffer fills             | Slot counter wraps                      | Oldest dropped, `dropped_count` reported on the next successful publish                       |
-| NTP never synced         | No valid time at boot                   | Publish with `ts_valid: false`; the ingest service stamps `received_at` and marks the row   |
-| Sensor out of range      | Band check in section 5.5               | Field omitted, fault bit set. **Never substituted with a plausible number**               |
-| Database unreachable     | Ingest write fails                      | Ingest retries, then writes to `ingest_error`. The broker keeps queueing                      |
-| WAF blocks the dashboard | Page breaks in testing                  | Detection-only mode during integration; blocking only once tuned                                |
-| Battery flat             | Everything stops                        | Accepted single point of failure. USB charging is available during the demo                     |
-
----
-
-## 11. Traceability
-
-| Requirement       | Design section | Evidence it will produce                                  |
-| ----------------- | -------------- | --------------------------------------------------------- |
-| M1 model          | 3.1, 3.2       | The printed building, photographed                        |
-| M2 lighting       | 4.2, 5.3       | Wiring diagram, demo of the hysteresis rule               |
-| M3 climate        | 3.3, 5.5       | Readings in the database                                  |
-| M4 surface temp   | 3.3, 6.3       | DS18B20 trace beside the air trace                        |
-| M5 motion + light | 5.3            | Two scripted tests, recorded                              |
-| M6 door state     | 4.2            | Door event rows                                           |
-| M7 10 s publish   | 5.2            | Broker log with timestamps                                |
-| M8 buffer         | 5.4            | Router cut, then replayed rows with original timestamps   |
-| M9 timestamps     | 5.4, 6.1       | `ts` versus `received_at` in the same row             |
-| M10 contract      | 6.1            | Published in week 1, before any hardware works            |
-| M11 ingest        | 6.2            | Row counts and `ingest_error` entries                   |
-| M12, M13 website  | 9.1, 9.3       | The running dashboard                                     |
-| M14–M16 hosting  | 7.1, 7.2, 7.3  | EDUCloud server list, rule table, the denied-connection log |
-| M20 DNS           | 7.1            | `dig` output, and no literal IP in any repository       |
-| M21 admin         | 9.1, 9.2       | 401 without the password, from the outside-user laptop    |
-| M17 secrets       | 8              | `gitleaks` output over full history                     |
-| M18 API auth      | 9.3            | Endpoint table with response codes                        |
-| M19 credentials   | 8              | Signed checklist                                          |
-| S2 damp model     | 6.3            | Forced-humidity test, photographed against the risk trace |
-| S3 occupancy      | 6.4            | The hour-of-week profile                                  |
-| S11 power budget  | 4.1            | INA219 log over an hour                                   |
-| S13 WAF           | 8              | CRS in blocking mode with the dashboard working           |
+| What fails                            | How we notice                   | What happens                                                                                  |
+| ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------- |
+| The Wi-Fi drops                       | Sending fails                   | Store the readings, keep the lights working, reconnect. Nothing visible in the room           |
+| The broker is down                    | Connecting fails                | Same as above. The dashboard greys the room out after 30 seconds                              |
+| A device dies                         | Its "last will" message fires   | The dashboard marks the room offline rather than showing the last value as if it were current |
+| The stored readings fill up           | The counter wraps               | The oldest is dropped, and the count is reported in the next message                          |
+| The clock never set                   | No valid time at startup        | The reading is sent flagged, and the server records when it arrived                           |
+| A sensor reads nonsense               | The range check in 5.5          | The field is left out and a fault flag set. **Never replaced with a made-up number**    |
+| The database is unreachable           | The ingest service cannot write | It retries, then logs the error. The broker keeps holding the messages                        |
+| The web firewall blocks the dashboard | Pages break during testing      | Watch-only mode during integration; blocking only once it is tuned                            |
+| The battery goes flat                 | Everything stops                | Accepted single point of failure. USB charging is available during the demo                   |
 
 ---
 
-## 12. What this design does not settle
+## 11. Which requirement is proved by what
 
-| # | Open                                                                                                                       | Resolves by                                                                    |
-| - | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| 1 | **Resolved 6 November: push.** A server in EDUCloud has no route to a node on the campus Wi-Fi, so pull has no path at all. Sections 5 and 6.1 stand as written | Done. Reasoning in `ADVICE.md` 1.6 |
-| 2 | **Resolved in version 1.1: Fontys EDUCloud.** What is still open is how many servers and external addresses the quota allows | Joensley, week 2. Merge order is in 7.1 |
-| 3 | Can an ESP32 on the campus Wi-Fi reach the broker inside EDUCloud? The single biggest unknown in the project    | One node, one publish, the real room, week 2. Fallback in `ADVICE.md` 1.4 |
-| 3b | Will the campus Wi-Fi let the nodes use our DNS server, or do they need the broker's address with the name in a comment | Same test, same week |
-| 4 | Does a 1.6 mm PLA wall show a usable gradient against room air? If not, 6.3 falls back to air dew point alone              | DS18B20 test, week 2                                                           |
-| 5 | RC522 read range through 1.6 mm PLA                                                                                        | Printed test coupon, week 2                                                    |
-| 6 | Battery capacity and chemistry                                                                                             | Fontys component catalogue                                                     |
-| 7 | Web framework, and therefore polling versus websockets                                                                     | Vivien, week 2                                                                 |
-| 8 | Whether the dashboard shows climate and damp at all, or only the two named graph families                                  | Vivien, week 1                                                                 |
-
-Items 3 and 4 can change this design rather than just fill it in, which is why both are week-2 tests
-and not week-five surprises.
+| Requirement              | Design section | What will prove it                                            |
+| ------------------------ | -------------- | ------------------------------------------------------------- |
+| M1 the model             | 3.1, 3.2       | The printed building, photographed                            |
+| M2 lighting              | 4, 5.3         | Wiring diagram and a demo of the lighting rule                |
+| M3 climate               | 3.3, 5.5       | Readings in the database                                      |
+| M4 surface temperature   | 3.3, 6.3       | The floor reading beside the air reading                      |
+| M5 motion and light      | 5.3            | Two scripted tests, recorded                                  |
+| M6 entry LEDs            | 3.3, D19       | The LEDs changing on a card scan, filmed                      |
+| M7 10-second sending     | 5.2            | Broker log with timestamps                                    |
+| M8 storing and resending | 5.4            | Cut the router, then show the resent rows with original times |
+| M9 timestamps            | 5.4, 6.1       | The two time columns in the same row                          |
+| M10 message format       | 6.1            | Published in week 1, before any hardware works                |
+| M11 ingest               | 6.2            | Row counts and the error table                                |
+| M12, M13 website         | 9.1, 9.3       | The running dashboard                                         |
+| M14–M16 hosting         | 7.1–7.4       | The server list, the rule table, the refused-connection log   |
+| M17 passwords            | 8              | Scanner output over the full history                          |
+| M18 API logins           | 9.3            | The endpoint list with the response codes                     |
+| M19 default passwords    | 8              | A signed checklist                                            |
+| M20 DNS                  | 7.2            | A lookup, plus no IP addresses anywhere in the repositories   |
+| M21 admin dashboard      | 9.2            | Refused without the password, from the outside laptop         |
+| S2 damp model            | 6.3            | The humid-room test, photographed against the risk chart      |
+| S3 usage profile         | 6.4            | The hour-of-week profile                                      |
+| S11 power budget         | 4              | Current log over an hour                                      |
+| S13 web firewall         | 8              | The rules in blocking mode with the dashboard still working   |

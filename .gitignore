@@ -31,3 +31,8 @@ model/print/plates_1-50/
 docs/ANALYSIS_V2.md
 docs/ADVICE_V2.md
 docs/DESIGN_V2.md
+
+# KiCad per-user state and backups; the schematic itself is tracked.
+*.kicad_prl
+*-backups/
+fp-info-cache

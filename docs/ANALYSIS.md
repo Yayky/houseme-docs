@@ -299,7 +299,7 @@ HouseMe! — Analysis v2.2 | Page 6
 | M13 | Firewalls allow only the necessary traffic                                                                                                                                                              | Adam                  |
 | M14 | A machine on the school VPN that is not on the admin allowlist reaches the website but not thedatabase server                                                                                           | Adam, Andrei          |
 | M15 | No credential or secret appears in the repository or its history                                                                                                                                        | Adam                  |
-| M16 | Every API endpoint that writes, configures or administers rejects an unauthenticated request.Read-only sensor endpoints are public                                                                     | Adam, Vivien          |
+| M16 | Every API endpoint that writes, configures or administers rejects an unauthenticated request.Read-only sensor endpoints are public                                                                      | Adam, Vivien          |
 | M17 | Default credentials changed on every server, the broker and the database                                                                                                                                | Adam, Joensley        |
 
 HouseMe! — Analysis v2.2 | Page 7
@@ -355,11 +355,11 @@ HouseMe! — Analysis v2.2 | Page 7
 
 HouseMe! — Analysis v2.2 | Page 8
 
-| ID  | Requirement                                                                                                                |
-| --- | -------------------------------------------------------------------------------------------------------------------------- |
-| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei                                    |
-| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operatorpassword  |
-| W10 | A rental application form, and any stored personal data                                                                    |
+| ID  | Requirement                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------ |
+| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei                                  |
+| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operatorpassword |
+| W10 | A rental application form, and any stored personal data                                                                  |
 
 ### 6.1 On instrumenting two rooms of six
 

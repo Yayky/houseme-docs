@@ -1,6 +1,6 @@
 # HouseMe! — Design
 
-**How the thing described in `ANALYSIS.md` and `ADVICE.md` actually works.**
+**How the thing described in `ANALYSIS` actually works.**
 
 |           |                                                               |
 | --------- | ------------------------------------------------------------- |

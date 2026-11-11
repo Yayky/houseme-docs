@@ -64,10 +64,8 @@ reachable from the open internet, all six rooms instrumented, certified smoke de
 app, resident accounts or any stored personal data, a rental application form, or real ventilation
 hardware.
 
-**Advice and recommendations are documented separately in the Advice document (ADVICE). This
-Analysis document defines the problem, describes what we intend to build, and explains how we will
-evaluate whether it works. The Advice document records our recommendations for the open decisions
-and explains the reasoning behind them.**
+**This Analysis document defines the problem, describes what we intend to build, and explains how we will
+evaluate whether it works.**
 
 ## 0. About this document
 
@@ -301,7 +299,7 @@ HouseMe! — Analysis v2.2 | Page 6
 | M13 | Firewalls allow only the necessary traffic                                                                                                                                                              | Adam                  |
 | M14 | A machine on the school VPN that is not on the admin allowlist reaches the website but not thedatabase server                                                                                           | Adam, Andrei          |
 | M15 | No credential or secret appears in the repository or its history                                                                                                                                        | Adam                  |
-| M16 | Every API endpoint that writes, configures or administers rejects an unauthenticated request.Read-only sensor endpoints are public (ADVICE)                                                             | Adam, Vivien          |
+| M16 | Every API endpoint that writes, configures or administers rejects an unauthenticated request.Read-only sensor endpoints are public                                                                     | Adam, Vivien          |
 | M17 | Default credentials changed on every server, the broker and the database                                                                                                                                | Adam, Joensley        |
 
 HouseMe! — Analysis v2.2 | Page 7
@@ -357,11 +355,11 @@ HouseMe! — Analysis v2.2 | Page 7
 
 HouseMe! — Analysis v2.2 | Page 8
 
-| ID  | Requirement                                                                                                                       |
-| --- | --------------------------------------------------------------------------------------------------------------------------------- |
-| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei; the reasoning is inADVICE                |
-| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operatorpassword (ADVICE) |
-| W10 | A rental application form, and any stored personal data                                                                           |
+| ID  | Requirement                                                                                                                |
+| --- | -------------------------------------------------------------------------------------------------------------------------- |
+| W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei                                    |
+| W9  | Per-user accounts of any kind. The public site needs no login; the admin dashboard is behind one shared operatorpassword  |
+| W10 | A rental application form, and any stored personal data                                                                    |
 
 ### 6.1 On instrumenting two rooms of six
 
@@ -468,7 +466,7 @@ HouseMe! — Analysis v2.2 | Page 11
 | 12. Camera kept whilethe privacy work is cut,or cut late | Medium /Medium    | Adam,Andrei   | No answer from theteachers by the end ofweek 1     | State in writing that the prototype films a plasticmodel and processes no personal data, plus what areal deployment would need. Ask the teachers inweek 1, not week 4 |
 | 13. Node reboots mid-outage and loses thetime            | Medium /Medium    | Josip         | Replayed readings carrywrong timestamps            | Week 3: DS3231 RTC (~€3) or server-sidereconciliation                                                                                                                |
 | 14. Database schemashared with no owner                  | Medium /Medium    | Joensley      | Two people change atable without tellingeach other | Schema belongs to Joensley, published andchanged deliberately                                                                                                         |
-| 15. Derived metricspresented withoutstated assumptions   | Medium /Medium    | Vivien        | A chart with no writtenformula                     | Living costs and environmental friendliness get awritten formula before they get a chart (ADVICE)                                                                     |
+| 15. Derived metricspresented withoutstated assumptions   | Medium /Medium    | Vivien        | A chart with no writtenformula                     | Living costs and environmental friendliness get awritten formula before they get a chart                                                                              |
 | 16. Dashboard notfinished in time                        | Medium /Low       | Vivien        | No working live view bythe end of week 4           | Minimal version first, then extend                                                                                                                                    |
 | 17. Sensor orhardware failure                            | Medium /Medium    | Kaloyan,Josip | A component fails itsindividual test               | Spare parts; test each component individually                                                                                                                         |
 | 18. Time shortage ingroup work                           | High /Medium      | Wholegroup    | A blocker raised late ora missed check-in          | Clear task division, three check-ins a week                                                                                                                           |
@@ -565,18 +563,18 @@ for turning that idea into a working prototype.**
 
 ## 13. Repository and related documents
 
-| Item                                                                       | Link / location                                                                                                                                                                                |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Documentation repository — this document, design, hardware list, planning | [https://github.com/Yayky/houseme-docs](https://github.com/Yayky/houseme-docs)                                                                                                                  |
-| Firmware — the ESP32 nodes                                                | [https://github.com/Yayky/houseme-firmware](https://github.com/Yayky/houseme-firmware)                                                                                                          |
-| Platform — broker, ingest service, database, DNS                          | [https://github.com/Yayky/houseme-platform](https://github.com/Yayky/houseme-platform)                                                                                                          |
-| Website, dashboard and API                                                 | [https://github.com/Yayky/houseme-web](https://github.com/Yayky/houseme-web)                                                                                                                    |
-| Security — threat model, rules, test reports                              | [https://github.com/Yayky/houseme-security](https://github.com/Yayky/houseme-security)                                                                                                          |
-| Project board — tasks, owners and deadlines                               | [https://github.com/users/Yayky/projects/1](https://github.com/users/Yayky/projects/1)                                                                                                          |
-| DESIGN.md                                                                  | [https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md](https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md)                                                                |
-| HARDWARE-BOM.md                                                            | [https://github.com/Yayky/houseme-docs/blob/main/docs/HARDWARE-BOM.md](https://github.com/Yayky/houseme-docs/blob/main/docs/HARDWARE-BOM.md)                                                    |
-| PRODUCT-FLOW.md — the flow charts                                         | [https://github.com/Yayky/houseme-docs/blob/main/docs/PRODUCT-FLOW.md](https://github.com/Yayky/houseme-docs/blob/main/docs/PRODUCT-FLOW.md)                                                    |
-| Message contract                                                           | DESIGN.md section 6.1 — [https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md#61-the-data-format](https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md#61-the-data-format) |
-| CAD files and technical drawing                                            | [https://github.com/Yayky/houseme-docs/tree/main/model](https://github.com/Yayky/houseme-docs/tree/main/model)                                                                                  |
+| Item                                                                       | Link / location                                                                                                                                                                              |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Documentation repository — this document, design, hardware list, planning | [https://github.com/Yayky/houseme-docs](https://github.com/Yayky/houseme-docs)                                                                                                                |
+| Firmware — the ESP32 nodes                                                | [https://github.com/Yayky/houseme-firmware](https://github.com/Yayky/houseme-firmware)                                                                                                        |
+| Platform — broker, ingest service, database, DNS                          | [https://github.com/Yayky/houseme-platform](https://github.com/Yayky/houseme-platform)                                                                                                        |
+| Website, dashboard and API                                                 | [https://github.com/Yayky/houseme-web](https://github.com/Yayky/houseme-web)                                                                                                                  |
+| Security — threat model, rules, test reports                              | [https://github.com/Yayky/houseme-security](https://github.com/Yayky/houseme-security)                                                                                                        |
+| Project board — tasks, owners and deadlines                               | [https://github.com/users/Yayky/projects/1](https://github.com/users/Yayky/projects/1)                                                                                                        |
+| DESIGN                                                                     | [https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md](https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md)                                                              |
+| HARDWARE-BOM                                                               | [https://github.com/Yayky/houseme-docs/blob/main/docs/HARDWARE-BOM.md](https://github.com/Yayky/houseme-docs/blob/main/docs/HARDWARE-BOM.md)                                                  |
+| PRODUCT-FLOW — the flow charts                                           | [https://github.com/Yayky/houseme-docs/blob/main/docs/PRODUCT-FLOW.md](https://github.com/Yayky/houseme-docs/blob/main/docs/PRODUCT-FLOW.md)                                                  |
+| Message contract                                                           | DESIGN section 6.1 — [https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md#61-the-data-format](https://github.com/Yayky/houseme-docs/blob/main/docs/DESIGN.md#61-the-data-format) |
+| CAD files and technical drawing                                            | [https://github.com/Yayky/houseme-docs/tree/main/model](https://github.com/Yayky/houseme-docs/tree/main/model)                                                                                |
 
 HouseMe! — Analysis v2.2 | Page 14

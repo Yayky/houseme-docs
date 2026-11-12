@@ -99,8 +99,6 @@ system requires a database, an API, and documented design decisions. However, we
 as separate focus areas for this group.The assignment asks for an MVP covering at least two of
 Student Housing BV's
 
-HouseMe! — Analysis v2.2 | Page 3
-
 challenges, not at least two topics. Those are different things, and the first is still open — item
 1 in section 14.
 
@@ -161,8 +159,6 @@ That is why the common area, and not a bedroom, is where this project puts its s
 
 Low cost must not mean low comfort, and that is where the **ICT problem** starts. A steel box is
 poorly insulated, overheats, and holds moisture. Two specific problems follow:
-
-HouseMe! — Analysis v2.2 | Page 4
 
 **A. Shared space that nobody owns.** Lights run in a room that is empty most of the day, and the
 operator pays for it. The reason is in 2.1: the incentive to switch off and the ability to see the
@@ -261,8 +257,6 @@ the broker at all is the first thing we test — risk 1 in section 11.
 | Fontys teachers                       | Reasoning visible, individual contributionvisible                             | This document plus a personal decisionlog for each member      |
 | Project team                          | A working prototype, learning, gooddocumentation                              | Weekly validation rather than one push atthe deadline          |
 
-HouseMe! — Analysis v2.2 | Page 6
-
 ## 5. User stories
 
 | As a…               | I want…                                             | So that…                                              |
@@ -353,8 +347,6 @@ HouseMe! — Analysis v2.2 | Page 7
 | W6 | Real resident data of any kind                                                                             |
 | W7 | Anything requiring a paid cloud account                                                                    |
 
-HouseMe! — Analysis v2.2 | Page 8
-
 | ID  | Requirement                                                                                                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------ |
 | W8  | Presence tied to the resident's own device. Withdrawn to future work by Adam and Andrei                                  |
@@ -388,8 +380,6 @@ compromise. Four more identical rooms would add wiring hours and nothing to the 
 | F16 | Represent an outside user  | A machine on the school VPN, not on the admin allowlist, reaches the publicsite only |
 | F17 | Resolve names              | Our DNS server answers for the website, the API and the broker                       |
 | F18 | Administer the building    | Admin dashboard shows all rooms and node status, behind the operatorpassword         |
-
-HouseMe! — Analysis v2.2 | Page 9
 
 ## 8. System architecture
 
@@ -428,8 +418,6 @@ Requirements say what we build. These say how we know it works.
 | Nodes reach the broker           | An ESP32 on the campus Wi-Fi publishes to theEDUCloud broker                                         | Week-2 test, documented either way                             |
 | Names resolve                    | Website, API and broker all reachable by name,with no IP address written in any config               | dig output plus a grep of the repositoriesfor literal IPs      |
 
-HouseMe! — Analysis v2.2 | Page 10
-
 | Criterion                      | Target                                                                       | How measured                                   |
 | ------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------- |
 | Admin dashboard is notpublic   | The operator view returns 401 without thepassword, from a machine on the VPN | Tried live from the outside-user laptop        |
@@ -445,32 +433,29 @@ Each risk has an owner and an early-warning sign. Whoever sees a warning sign te
 same day. The owner updates the status at every check-in. Impact and probability are shown as impact
 / probability.
 
-| Risk                                                          | Impact /****prob. | Owner                       | Early-warning sign                                                | Mitigation                                                                                                                                                     |
-| ------------------------------------------------------------- | ----------------- | --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. ESP32 cannot reachthe EDUCloud brokerfrom the campus Wi-Fi | High /Medium      | Josip,Joensley              | No message from anode in the week-3 test                          | Test one node in week 3. Fallback: a smallMosquitto beside the model on a laptop or Pi,bridging up to the EDUCloud broker — chosendeliberately, not in week 6 |
-| 2. Network & Clouddepends on oneperson                        | High /Medium      | Joensley(backup tobe named) | Another member's taskwaits more than 2 daysfor a server or broker | Fake publisher and mock API from week 1; asecond person gets admin access                                                                                      |
-| 3. Print errors, wrongdimensions or printqueue contention     | High /High        | Kaloyan                     | Test coupon fails, or noprinter slot for 2 days                   | Print a test coupon first and leave tolerances.Priority order: two instrumented rooms, floor tiles,common area, then the plain shells, which areexpendable     |
-| 4. No space for wiringinside the model                        | High /Low         | Kaloyan                     | A cable does not fit thechannel in a test fit                     | Wire channels designed into the CAD; the interior is86 mm wide, with an 8 mm wire cavity in the backwall                                                       |
-| 5. PLA does notbehave thermally likesteel                     | Medium /Medium    | Josip                       | No temperature gradientin the week-3 DS18B20test                  | If no gradient, measure air dew point only and reportwhy                                                                                                       |
-| 6. Integration left toweek 6                                  | High /Medium      | Josip,Vivien                | No real reading on thewebsite by the end ofweek 4                 | First real reading must reach the website in week 3.If it does not, say so at the retrospective and re-plan                                                    |
-| 7. Scope creepthrough sensors                                 | Medium /High      | Wholegroup                  | A new sensor or featureadded without a Won't-list check           | The Won't list. "Any sensor you can think of" is howthis project dies                                                                                          |
-| 8. MQ-2 outputdamages an ESP32                                | High /Medium      | Josip                       | Sensor connectedbefore the divider is built                       | 10 kΩ / 20 kΩ divider built before the sensor is everconnected                                                                                               |
-| 9. EDUCloud quota orVPN access smallerthan we assume          | Medium /Medium    | Joensley                    | Fewer than four serversgranted                                    | Request the project and the server in week 3, beforeanything depends on it.                                                                                    |
-| 10. Firewallmisconfigurationblocks needed traffic             | Medium /Medium    | Adam                        | A service becomesunreachable after a rulechange                   | Test each rule step by step; keep a rule table                                                                                                                 |
-| 11. WAF rule setblocks the dashboard                          | Medium /High      | Adam                        | 403 errors in thedashboard logs                                   | Run ModSecurity in detection-only mode first, tuneagainst the log, switch to blocking once thedashboard is stable                                              |
+| Risk                                                          | Impact / prob. | Owner                       | Early-warning sign                                                | Mitigation                                                                                                                                                     |
+| ------------------------------------------------------------- | --------------- | --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. ESP32 cannot reachthe EDUCloud brokerfrom the campus Wi-Fi | High /Medium    | Josip,Joensley              | No message from anode in the week-3 test                          | Test one node in week 3. Fallback: a smallMosquitto beside the model on a laptop or Pi,bridging up to the EDUCloud broker — chosendeliberately, not in week 6 |
+| 2. Network & Cloud depends on one person                      | High /Medium    | Joensley(backup tobe named) | Another member's taskwaits more than 2 daysfor a server or broker | Fake publisher and mock API from week 1; asecond person gets admin access                                                                                      |
+| 3. Print errors, wrong dimensions or printqueue contention    | High /High      | Kaloyan                     | Test coupon fails, or noprinter slot for 2 days                   | Print a test coupon first and leave tolerances.Priority order: two instrumented rooms, floor tiles,common area, then the plain shells, which areexpendable     |
+| 4. No space for wiring inside the model                       | High /Low       | Kaloyan                     | A cable does not fit thechannel in a test fit                     | Wire channels designed into the CAD; the interior is86 mm wide, with an 8 mm wire cavity in the backwall                                                       |
+| 5. PLA does not behave thermally like steel                   | Medium /Medium  | Josip                       | No temperature gradientin the week-3 DS18B20test                  | If no gradient, measure air dew point only and reportwhy                                                                                                       |
+| 6. Integration left to week 6                                 | High /Medium    | Josip,Vivien                | No real reading on thewebsite by the end ofweek 4                 | First real reading must reach the website in week 3.If it does not, say so at the retrospective and re-plan                                                    |
+| 7. Scope creep through sensors                                | Medium /High    | Wholegroup                  | A new sensor or featureadded without a Won't-list check           | The Won't list. "Any sensor you can think of" is howthis project dies                                                                                          |
+| 8. MQ-2 output damages an ESP32                               | High /Medium    | Josip                       | Sensor connectedbefore the divider is built                       | 10 kΩ / 20 kΩ divider built before the sensor is everconnected                                                                                               |
+| 9. EDUCloud quota or VPN access smaller than we assume        | Medium /Medium  | Joensley                    | Fewer than four serversgranted                                    | Request the project and the server in week 3, beforeanything depends on it.                                                                                    |
+| 10. Firewall misconfiguration blocks needed traffic           | Medium /Medium  | Adam                        | A service becomesunreachable after a rulechange                   | Test each rule step by step; keep a rule table                                                                                                                 |
+| 11. WAF rule setblocks the dashboard                          | Medium /High    | Adam                        | 403 errors in thedashboard logs                                   | Run ModSecurity in detection-only mode first, tuneagainst the log, switch to blocking once thedashboard is stable                                              |
 
-HouseMe! — Analysis v2.2 | Page 11
-
-| Risk                                                     | Impact /****prob. | Owner         | Early-warning sign                                 | Mitigation                                                                                                                                                            |
-| -------------------------------------------------------- | ----------------- | ------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 12. Camera kept whilethe privacy work is cut,or cut late | Medium /Medium    | Adam,Andrei   | No answer from theteachers by the end ofweek 1     | State in writing that the prototype films a plasticmodel and processes no personal data, plus what areal deployment would need. Ask the teachers inweek 1, not week 4 |
-| 13. Node reboots mid-outage and loses thetime            | Medium /Medium    | Josip         | Replayed readings carrywrong timestamps            | Week 3: DS3231 RTC (~€3) or server-sidereconciliation                                                                                                                |
-| 14. Database schemashared with no owner                  | Medium /Medium    | Joensley      | Two people change atable without tellingeach other | Schema belongs to Joensley, published andchanged deliberately                                                                                                         |
-| 15. Derived metricspresented withoutstated assumptions   | Medium /Medium    | Vivien        | A chart with no writtenformula                     | Living costs and environmental friendliness get awritten formula before they get a chart                                                                              |
-| 16. Dashboard notfinished in time                        | Medium /Low       | Vivien        | No working live view bythe end of week 4           | Minimal version first, then extend                                                                                                                                    |
-| 17. Sensor orhardware failure                            | Medium /Medium    | Kaloyan,Josip | A component fails itsindividual test               | Spare parts; test each component individually                                                                                                                         |
-| 18. Time shortage ingroup work                           | High /Medium      | Wholegroup    | A blocker raised late ora missed check-in          | Clear task division, three check-ins a week                                                                                                                           |
-| 19. Individualcontribution invisible ina group result    | High /Medium      | Wholegroup    | A section or commithistory with no namedauthor     | Named lead per deliverable; weekly validation inFeedPulse                                                                                                             |
+| Risk                                                     | Impact / prob. | Owner         | Early-warning sign                                 | Mitigation                                                                               |
+| -------------------------------------------------------- | --------------- | ------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 12. Node reboots mid-outage and loses thetime            | Medium /Medium  | Josip         | Replayed readings carrywrong timestamps            | Week 3: DS3231 RTC (~€3) or server-sidereconciliation                                   |
+| 13. Database schema shared with no owner                 | Medium /Medium  | Joensley      | Two people change atable without tellingeach other | Schema belongs to Joensley, published andchanged deliberately                            |
+| 14. Derived metrics presented without stated assumptions | Medium /Medium  | Vivien        | A chart with no writtenformula                     | Living costs and environmental friendliness get awritten formula before they get a chart |
+| 15. Dashboard not finished in time                       | Medium /Low     | Vivien        | No working live view bythe end of week 4           | Minimal version first, then extend                                                       |
+| 16. Sensor or hardware failure                           | Medium /Medium  | Kaloyan,Josip | A component fails itsindividual test               | Spare parts; test each component individually                                            |
+| 17. Time shortage in group work                          | High /Medium    | Wholegroup    | A blocker raised late ora missed check-in          | Clear task division, three check-ins a week                                              |
+| 18. Individual contribution invisible in a group result  | High /Medium    | Wholegroup    | A section or commithistory with no namedauthor     | Named lead per deliverable; weekly validation inFeedPulse                                |
 
 ## 11. Scope and answers per discipline
 
@@ -499,8 +484,6 @@ is automation; we are building that and it is not the assessed part. The assesse
 stream of readings into a quantity nobody could read off any single sensor — a condensation risk
 from dew point against surface temperature, a usage profile from accumulated motion. That is why
 DS18B20 is a Must (M4) and not a nice-to-have.
-
-HouseMe! — Analysis v2.2 | Page 12
 
 ### 11.2 Cyber Security — Adam and Andrei
 
@@ -537,8 +520,6 @@ HouseMe! — Analysis v2.2 | Page 12
 | Login               | No individual user accounts; the admin dashboard is protected by a shared operatorpassword                                                                                                                                                                             |
 | Application form    | None, and no user records                                                                                                                                                                                                                                              |
 | Stack and framework | Decided: PHP REST API, Nginx web server, plain JavaScript with Chart.js                                                                                                                                                                                                |
-
-HouseMe! — Analysis v2.2 | Page 13
 
 | Question             | Answer                                                                                                |
 | -------------------- | ----------------------------------------------------------------------------------------------------- |

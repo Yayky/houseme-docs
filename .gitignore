@@ -32,3 +32,6 @@ model/print/plates_1-50/
 *.kicad_prl
 *-backups/
 fp-info-cache
+
+# printing models
+model/print/

@@ -26,7 +26,7 @@ kicad-cli sch export netlist --format kicadsexpr -o housing_wiring.net housing_w
 python3 check_netlist.py                                                    # must report 0 failures
 kicad-cli sch export pdf -o housing_wiring.pdf housing_wiring.kicad_sch
 kicad-cli sch export svg -o . housing_wiring.kicad_sch
-python3 gen_bench.py && rsvg-convert -w 2700 -b white bench_wiring.svg -o bench_wiring.png
+python3 gen_bench.py && rsvg-convert -w 4000 -b white bench_wiring.svg -o bench_wiring.png   # refuses overlapping wires
 ```
 
 On this laptop KiCad is the Flatpak. Run it with a clean environment, otherwise it looks for its

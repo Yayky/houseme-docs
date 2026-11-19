@@ -431,7 +431,8 @@ Requirements say what we build. These say how we know it works.
 
 Each risk has an owner and an early-warning sign. Whoever sees a warning sign tells the group the
 same day. The owner updates the status at every check-in. Impact and probability are shown as impact
-/ probability.
+/ probability. The same risks, scored and placed on an impact × probability grid, are in
+`RISK-MATRIX.md`.
 
 | Risk                                                          | Impact / prob. | Owner                       | Early-warning sign                                                | Mitigation                                                                                                                                                     |
 | ------------------------------------------------------------- | --------------- | --------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |

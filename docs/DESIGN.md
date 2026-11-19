@@ -17,12 +17,12 @@
 | D1  | Scale                 | 1:25, 40 ft containers, six rooms, two with sensors                                                                      | A 242 mm container fits one printer plate and leaves an interior that is pleasant to wire                       | M1, W5       |
 | D2  | Where control happens | **The lights are decided on the device, never in the cloud**                                                       | The lights must work when the broker is down. Data goes out; control stays local                                | M5, F6       |
 | D3  | How data travels      | The device sends to our own message broker over Wi-Fi. **Sending, not being asked**                                | A server in EDUCloud cannot reach a sensor on the campus Wi-Fi to ask it anything                               | M7, M11      |
-| D4  | How often             | Every 10 seconds, all devices, not synchronised with each other                                                          | Joensley's number. Unsynchronised so three devices do not all hit the broker in the same instant                | M7           |
+| D4  | How often             | Every 10 seconds, all devices, not synchronised with each other                                                          | Joensley's number. Unsynchronised so four devices do not all hit the broker in the same instant                | M7           |
 | D5  | During an outage      | Keep the last hour of readings in memory, dropping the oldest first                                                      | Covers any realistic interruption without needing to write to storage                                           | M8           |
 | D6  | The clock             | Get the time from the internet at startup. **No clock chip.** A reading with no valid time is flagged, not guessed | The devices are always on, so restarts are rare. The flag makes the rare case visible instead of silently wrong | M9           |
 | D7  | The damp model        | Work out the dew point from temperature and humidity, then compare it with the measured surface temperature              | The risk is water forming on a surface, so air data alone cannot answer it                                      | S2, M4, F10  |
 | D8  | The usage profile     | One figure per hour of the week, worked out on the server                                                                | A sensor should not have to hold a week of history. The server already has the data                             | S3, F11      |
-| D9  | Power                 | All three devices always on, running off the battery under the floor                                                     | The battery powers the model and charges over USB, so power saving buys us nothing                              | S11          |
+| D9  | Power                 | All devices always on, running off one borrowed 5 V powerbank under the floor; the solar panel charges it and is measured | A powerbank is a battery and its charger in one part we can borrow (26 at R10), so power saving buys us nothing | S11          |
 | D10 | The database          | Relational, one table per kind of event, data older than a week deleted automatically                                    | Joensley's choice. About 180,000 rows a week is tens of megabytes                                               | M11          |
 | D11 | The API               | Reading is public, writing needs a login                                                                                 | A public dashboard means public reads; anything that changes something still needs a login                      | M18, W9      |
 | D12 | Dashboard refresh     | Every 5 seconds                                                                                                          | Half a sending interval. Once a second was ten times faster than the data changes                               | M13          |
@@ -33,6 +33,8 @@
 | D17 | Names                 | **Our own DNS server.** Nothing addresses anything by number                                                       | The broker address is built into the firmware. A name change is one record, not three reflashes                 | M20, F17     |
 | D18 | Admin access          | **A separate admin dashboard behind one shared operator password**                                                 | A real boundary rather than a pretend one, and still not personal accounts, so W9 holds                         | M21, M18, W9 |
 | D19 | Doors                 | **No moving doors in the model.** One card reader at the front door and a green/red LED pair                       | Hinges, a latch and a motor at 1:25 is a mechanical project. The LEDs show what the system knows                | M6, S7, W11  |
+| D20 | Controllers           | **Four ESP32 DevKits, one per space:** room 1, room 2, the common area and the entrance. The ESP32-CAM is a fifth board | Each room meters its own electricity, a dead board takes out one space instead of half the building, and a room unplugs as one unit (S1). It is also how a real building is wired: one controller per apartment | M6, S1, S11  |
+| D21 | Parts                 | **Only parts we can borrow from the Fontys Aura catalogue.** If it cannot be borrowed, it is not in the model | No budget. Anything the real building needs that we cannot borrow goes in 3.4 instead of the model | W7           |
 
 ---
 
@@ -40,12 +42,14 @@
 
 ```
   ┌──────────────── the printed model ──────────────────┐
-  │  Device A  common area    climate, light, motion    │
-  │  Device B  corridor       card reader, entry LEDs   │   the lights are decided
-  │  Device C  room 1         climate, floor temp, LED  │   here and never leave
+  │  Room 1      climate, floor, leak, light, meter     │
+  │  Room 2      climate, floor, leak, light, meter     │   the lights are decided
+  │  Common      climate, light, motion, CO2, leak      │   here and never leave
+  │  Entrance    card reader, LEDs, buzzer, outdoor     │
+  │  Camera      ESP32-CAM aimed at the card reader     │
   │                                                     │
   │  under the floor and in the wall:                   |
-  |	 battery, current sensor, wiring                    │
+  │  powerbank, current sensors, wiring                 │
   └────────────────────────┬────────────────────────────┘
                            │  every 10 s, encrypted
                            │  to broker.houseme.local
@@ -116,42 +120,97 @@ plain rooms. The plain ones are decoration — if two are missing in week 6 the 
 
 ### 3.3 Where the sensors go
 
-| Where                    | What               | Note                                                                              |
-| ------------------------ | ------------------ | --------------------------------------------------------------------------------- |
-| Rooms 1 and 2, inside    | Climate sensor     | Ceiling corner, away from the LED, which heats itself                             |
-| Rooms 1 and 2, floor     | Temperature sensor | Taped flat under the floor tile. **Floor, not wall** — `ANALYSIS.md` 6.2 |
-| Front door, outside      | Card reader        | Flat behind the entrance wall; it reads through 1.6 mm of plastic                 |
-| Front door, inside       | Green and red LEDs | In the entrance wall beside the door opening                                      |
-| Common area, ceiling     | Two motion sensors | Opposite corners, with overlapping coverage                                       |
-| Common area, ceiling     | Light sensor       | Facing the window wall, not the lamp                                              |
-| Under the floor          | Current sensor     | In line with the supply, on the battery side                                      |
-| Entrance, outside corner | Camera             | Its own board and its own Wi-Fi connection                                        |
+| Where                         | What                                  | Note                                                                              |
+| ----------------------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| Rooms 1 and 2, inside         | Climate sensor (BME280)               | Ceiling corner, away from the light, which heats itself                           |
+| Rooms 1 and 2, floor          | Temperature sensor (DS18B20)          | Taped flat under the floor tile. **Floor, not wall** — `ANALYSIS.md` 6.2 |
+| Rooms 1 and 2, bathroom floor | Leak probe (water level sensor)       | Flat on the floor by the shower. Powered only while it is read, so it corrodes slowly |
+| Rooms 1 and 2, ceiling        | Light (KY-016 LED module)             | Switched by the room's own board                                                  |
+| Rooms 1 and 2, under the floor | Electricity meter (INA226)           | On the room's own 5 V feed, so everything in the room passes through it           |
+| Common area, ceiling          | Two motion sensors (HC-SR501)         | Opposite corners, with overlapping coverage                                       |
+| Common area, ceiling          | Light sensor (TSL2561)                | Facing the window wall, not the lamp                                              |
+| Common area                   | Climate sensor, CO₂ sensor (MH-Z19)   | Away from the window and the lamp                                                 |
+| Common area, floor            | Temperature sensor, leak probe        | The leak probe sits in the kitchen corner                                         |
+| Common area, ceiling          | Light (KY-016)                        | On with motion when it is dark, off after the hold time                           |
+| Front door, outside           | Card reader (RC522)                   | Flat behind the entrance wall; it reads through 1.6 mm of plastic                 |
+| Front door, inside            | Red/green LED (KY-016), buzzer        | In the entrance wall beside the door opening                                      |
+| Entrance, outside wall        | Outdoor climate sensor (BME280)       | So damp and ventilation advice can compare inside with outside                    |
+| Entrance, outside corner      | Camera (ESP32-CAM)                    | Its own board and its own Wi-Fi connection, aimed at the card reader              |
+| Under the floor               | Powerbank, whole-model meter (INA226) | The meter sits between the powerbank and the 5 V rail                             |
+| Roof                          | Solar panel, with its own INA226      | Measures what the panel actually delivers into the powerbank                      |
+
+### 3.4 The model and the real building
+
+The model shows the system with parts we can borrow. The real building would use the same design with
+building-grade parts. Where they differ:
+
+| In the model                         | In the real building                                         | Why the model differs                                  |
+| ------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------ |
+| INA226 on each room's 5 V feed       | A DIN-rail kWh meter per apartment, read over Modbus         | Same reading on the dashboard; mains metering is not a student bench job |
+| KY-016 LED module per space          | Ceiling lights on a relay or dimmer per room                 | Mains switching is out of scope                        |
+| One card reader at the front door    | A reader on every room door, with an electric strike         | No moving doors in the model (D19)                     |
+| No window or door contacts           | A contact on every window: heating with a window open is the biggest single waste in student housing | The model's windows do not open           |
+| Water level sensor as a leak probe   | A proper leak cable under the kitchen and every shower       | It does the same job at model scale                    |
+| Powerbank, 18.5 Wh                   | Grid connection plus roof solar through an inverter          | The model has to be portable                           |
+
+Smoke and CO detection stay out of both (W4): they are certified safety systems, not something we
+build.
 
 ---
 
 ## 4. Power and wiring
 
-A single battery in the service space under the ground floor powers everything. Solar panels on the
-container roofs trickle-charge it, and it can also charge over USB during the demo. The model needs
-roughly 3 to 4 watts at peak.
+### 4.1 Power
 
-A current sensor sits in line with the supply so we can **measure** what the model actually uses
-instead of estimating it. That is S11, and it is what turns "this saves energy" into a number.
+One borrowed powerbank (Intenso XS5000, 5000 mAh, 18.5 Wh) in the service space under the ground floor
+powers everything over a single 5 V rail. The solar panel on the roof charges it. The model needs
+roughly 3 to 4 W at peak, so a full powerbank lasts about four hours; borrow two and swap them.
 
-Three ESP32 devices, each with its own job:
+Three current sensors (INA226) turn "this saves energy" into numbers (S11):
 
-| Device | Covers                  | What is attached                                    |
-| ------ | ----------------------- | --------------------------------------------------- |
-| A      | The common area         | Climate, light, two motion sensors, lighting        |
-| B      | The corridor and room 2 | Card reader, entry LEDs, climate, floor temperature |
-| C      | Room 1                  | Climate, floor temperature, lighting                |
+- **Whole model:** between the powerbank and the 5 V rail, read by the common-area board.
+- **Each room:** on that room's own 5 V feed, read by the room's board. This is the room's electricity
+  meter, the number both the resident and the owner want.
+- **Solar:** between the panel and the powerbank's charge input, read by the entrance board. Indoors
+  the 0.5 W panel gives only a few mA. That is still a measurement, and we report it as one.
 
-Two things that will cause trouble if ignored, so they are written here as well as in the parts list:
+### 4.2 The four boards
+
+Four ESP32 DevKits and one ESP32-CAM (D20):
+
+| Board       | Covers            | What is attached                                                                               |
+| ----------- | ----------------- | ---------------------------------------------------------------------------------------------- |
+| Room 1      | Room 1            | BME280, DS18B20 floor, leak probe, KY-016 light, INA226 room meter                             |
+| Room 2      | Room 2            | Same as room 1                                                                                 |
+| Common area | The common area   | BME280, DS18B20 floor, TSL2561 light, 2 × HC-SR501 motion, MH-Z19 CO₂, leak probe, KY-016 light, INA226 whole-model meter |
+| Entrance    | Front door        | RC522 card reader, KY-016 red/green LED, KY-012 buzzer, outdoor BME280, INA226 solar meter     |
+| Camera      | Outside the door  | ESP32-CAM aimed at the card reader. Only 5 V and GND are wired                                 |
+
+Every board uses the same GPIO for the same job, so code tested on the bench runs on any board:
+
+| Job                         | GPIO                      | Boards                |
+| --------------------------- | ------------------------- | --------------------- |
+| I²C SDA / SCL               | 21 / 22                   | all four              |
+| 1-Wire (DS18B20), 4.7 kΩ pull-up | 4                    | rooms, common area    |
+| Leak probe power / reading  | 32 / 34 (ADC1)            | rooms, common area    |
+| Light R / G / B             | 25 / 26 / 27              | all four (entrance: R and G only) |
+| Motion 1 / motion 2         | 35 / 13                   | common area           |
+| CO₂ UART RX2 / TX2          | 16 / 17                   | common area           |
+| Card reader SS, SCK, MOSI, MISO, RST | 5, 18, 23, 19, 14 | entrance           |
+| Buzzer                      | 33                        | entrance              |
+
+I²C addresses: BME280 0x76, TSL2561 0x29, INA226 0x40. No board has two of the same part, so nothing
+clashes.
+
+Things that will cause trouble if ignored:
 
 - **The card reader runs on 3.3 V only.** Five volts destroys it.
-- **Only two climate sensors can share one connection bus**, which is why there is one per device.
+- **The motion sensors and the CO₂ sensor need 5 V**, but their signal pins are 3.3 V, safe for the ESP32.
+- **GPIO 34–39 are input-only.** Nothing that switches goes on them.
+- **One common ground** for every board, the panel and the camera.
 
-The exact pin numbers are in `DESIGN.md` section 4.2.
+The wiring diagrams are in `electronics/`: `housing_wiring.pdf` is the final model (KiCad), and
+`bench_wiring.png` is the bench setup with one of every part.
 
 ---
 
@@ -288,7 +347,7 @@ One DNS zone of our own, with four records:
 | --------------------- | --------------- | ------------------------------ |
 | `www.houseme...`    | Web server      | Visitors and the dashboard     |
 | `api.houseme...`    | Web server      | The dashboard's data requests  |
-| `broker.houseme...` | Broker server   | The three ESP32 devices        |
+| `broker.houseme...` | Broker server   | The four ESP32 boards          |
 | `db.houseme...`     | Database server | The ingest service and the API |
 
 The broker's name is the one that earns the server, because it is built into the firmware.
@@ -419,7 +478,7 @@ phone.
 | A sensor reads nonsense               | The range check in 5.5          | The field is left out and a fault flag set. **Never replaced with a made-up number**    |
 | The database is unreachable           | The ingest service cannot write | It retries, then logs the error. The broker keeps holding the messages                        |
 | The web firewall blocks the dashboard | Pages break during testing      | Watch-only mode during integration; blocking only once it is tuned                            |
-| The battery goes flat                 | Everything stops                | Accepted single point of failure. USB charging is available during the demo                   |
+| The powerbank goes flat               | Everything stops                | Accepted single point of failure. A second borrowed powerbank is swapped in; the whole-model INA226 shows the drain |
 
 ---
 
@@ -428,7 +487,7 @@ phone.
 | Requirement              | Design section | What will prove it                                            |
 | ------------------------ | -------------- | ------------------------------------------------------------- |
 | M1 the model             | 3.1, 3.2       | The printed building, photographed                            |
-| M2 lighting              | 4, 5.3         | Wiring diagram and a demo of the lighting rule                |
+| M2 lighting              | 3.3, 4.2, 5.3  | Wiring diagram and a demo of the lighting rule                |
 | M3 climate               | 3.3, 5.5       | Readings in the database                                      |
 | M4 surface temperature   | 3.3, 6.3       | The floor reading beside the air reading                      |
 | M5 motion and light      | 5.3            | Two scripted tests, recorded                                  |
@@ -447,5 +506,5 @@ phone.
 | M21 admin dashboard      | 9.2            | Refused without the password, from the outside laptop         |
 | S2 damp model            | 6.3            | The humid-room test, photographed against the risk chart      |
 | S3 usage profile         | 6.4            | The hour-of-week profile                                      |
-| S11 power budget         | 4              | Current log over an hour                                      |
+| S11 power budget         | 4.1            | Whole-model, per-room and solar current logged over an hour   |
 | S13 web firewall         | 8              | The rules in blocking mode with the dashboard still working   |

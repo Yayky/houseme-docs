@@ -86,7 +86,7 @@ flowchart TD
     Drop --> Wait([Wait for the next tick])
 ```
 
-Jitter exists so three nodes on a 10 s timer do not all hit the broker in the same millisecond.
+Jitter exists so four nodes on a 10 s timer do not all hit the broker in the same millisecond.
 
 ### 2.3 Lighting decision, every 200 ms
 
@@ -329,7 +329,7 @@ flowchart TD
     Move --> P1[Print the two instrumented rooms]
     P1 --> P2[Print the floor tiles]
     P2 --> P3[Print the common area]
-    P3 --> Wire[Wire the nodes in the service void<br/>continuity checked with a multimeter]
+    P3 --> Wire[Wire the four ESP32 boards in the service void<br/>bench-tested first, continuity checked with a multimeter]
     Wire --> Therm[DS18B20 against a chilled wall<br/>does PLA show a gradient?]
     Therm --> Grad{At least 2 C below room air?}
     Grad -->|No| Fallback[Damp model falls back to air dew point<br/>document the reason]

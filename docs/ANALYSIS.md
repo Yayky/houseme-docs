@@ -9,8 +9,8 @@ Affordable smart housing from refurbished shipping containers
 | **Coaches**   | Amalia, Jeroen, Tulin, Ceryl, Vladimir                                                                                                                                                                                                                                                                                                                             |
 | **Course**    | Fontys ICT, semester 1, block 3                                                                                                                                                                                                                                                                                                                                    |
 | **Start**     | 2 November 2026                                                                                                                                                                                                                                                                                                                                                    |
-| **Version**   | 2.2 — contradictions in section 13 resolved; polling fixed at 5 s; stack decided; gasand water-leak requirement added (C8, F19); numbering and cross-references fixed;risk log with owners; "what we will and will not build" box; repository section.Version 2.1 moved the server stack from GNS3 to Fontys EDUCloud and added theDNS server and admin dashboard |
-| **Date**      | 10 November 2026                                                                                                                                                                                                                                                                                                                                                   |
+| **Version**   | 2.3 — hardware moved to four ESP32 boards (room 1, room 2, common area, entrance) plus the ESP32-CAM; only parts borrowable from Fontys; leak probes, CO₂ and an outdoor climate sensor added (C1, C8); per-room electricity metering (C9); INA226 replaces INA219. Version 2.2 resolved the contradictions in section 13, fixed polling at 5 s, decided the stack and added the risk log |
+| **Date**      | 19 November 2026                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Contents
 
@@ -52,9 +52,10 @@ Affordable smart housing from refurbished shipping containers
 
 **We will build:** a 1:25, two-storey 3D-printed model of a container building (common area below,
 rooms off an enclosed corridor above), with two of the six rooms and the common area instrumented.
-Sensors measure temperature, humidity, pressure, wall surface temperature, light, motion, door state
-and current. Lighting reacts to occupancy and daylight. ESP32 nodes publish a reading every 10 s
-over Wi-Fi and keep working through a Wi-Fi drop. Four servers in Fontys EDUCloud (web, database,
+Sensors measure temperature, humidity, pressure, wall surface temperature, light, motion, CO₂, water
+leaks, the outdoor climate and electricity per room. Lighting reacts to occupancy and daylight. Four
+ESP32 boards, one for each instrumented room, one for the common area and one at the entrance, publish
+a reading every 10 s over Wi-Fi and keep working through a Wi-Fi drop. Four servers in Fontys EDUCloud (web, database,
 DNS, broker with ingest) sit on separate networks, with only the connections we have written down
 allowed. A public dashboard and an admin dashboard show live and historical data, including a
 condensation risk score and an occupancy profile.
@@ -203,13 +204,15 @@ collected, hosted and displayed securely, using a scaled prototype and a designe
 
 - Scaled 3D-printed model, 1:25, two storeys: common area below, container rooms off an enclosed
   corridor above
-- Sensors: temperature, humidity, air pressure, wall surface temperature, light, occupancy, current
+- Sensors: temperature, humidity, air pressure, wall surface temperature, light, occupancy, CO₂,
+  water leaks, outdoor climate, current per room and from the solar panel
 - Controlled lighting, driven by occupancy and daylight
 
 HouseMe! — Analysis v2.2 | Page 5
 
-- ESP32 nodes, wiring, and a service void under the model for the electronics
-- Battery power, charged by solar panels on the container roofs
+- Four ESP32 boards (room 1, room 2, common area, entrance) and an ESP32-CAM, wiring, and a service
+  void under the model for the electronics. Every part is borrowed from the Fontys catalogue
+- Powerbank power, charged by a solar panel on the roof, with what the panel delivers measured
 - A separate admin dashboard for the building manager, behind the operator password
 - Our own DNS server, so every part of the system is reached by name rather than by IP address
 - The servers split across separate networks, with only the connections we have written down allowed
@@ -327,13 +330,15 @@ HouseMe! — Analysis v2.2 | Page 7
 
 | ID | Requirement                                                                         | Owner        |
 | -- | ----------------------------------------------------------------------------------- | ------------ |
-| C1 | Air quality measured in the common area                                             | Josip        |
+| C1 | Air quality (CO₂) measured in the common area                                       | Josip        |
 | C2 | Energy consumption shown on the dashboard                                           | Vivien       |
 | C3 | HTTPS on the website                                                                | Vivien, Adam |
 | C4 | Firewall logging shown live during the demo                                         | Adam         |
 | C5 | Alerts when a value leaves a set range                                              | Vivien       |
 | C6 | Radar presence sensing, carried over from Challenge 1, to catch a motionless person | Josip        |
 | C7 | Solar charging demonstrated rather than simulated                                   | Josip        |
+| C8 | Water leaks detected in each room's bathroom and the common-area kitchen            | Josip        |
+| C9 | Electricity use measured per room, for the resident and the owner                   | Josip        |
 
 ### Won't, this version
 
@@ -421,7 +426,7 @@ Requirements say what we build. These say how we know it works.
 | Criterion                      | Target                                                                       | How measured                                   |
 | ------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------- |
 | Admin dashboard is notpublic   | The operator view returns 401 without thepassword, from a machine on the VPN | Tried live from the outside-user laptop        |
-| Power budget is measured       | Whole-model draw known to ±10 %                                             | INA219 on the supply rail, logged over anhour  |
+| Power budget is measured       | Whole-model draw known to ±10 %                                             | INA226 on the supply rail, logged over an hour  |
 | Network rules do what weclaim  | An outside laptop reaches the website and isrefused by the database server   | Demonstrated live, both directions             |
 | Contract is usable             | Vivien and Joensley build against it with noquestions to us                  | They do it in week 2, before the hardwareworks |
 | Model is presentable           | Assembles and disassembles without glue; aroom can be unplugged              | Reprint one room in week 5 and swap it         |
@@ -478,7 +483,7 @@ record. The other still works on it.
 | Data format, published                                        | Josip   | Kaloyan | Week 2, before any hardware works                    |
 | Condensation risk score                                       | Josip   | Kaloyan | Validated against a forced-humidity test             |
 | Occupancy profile                                             | Kaloyan | Josip   | An hour-of-week profile from real motion data        |
-| Measured power budget                                         | Josip   | Kaloyan | INA219 on the rail, known to ±10 %                  |
+| Measured power budget                                         | Josip   | Kaloyan | INA226 on the rail, known to ±10 %                  |
 
 **Why this is Intelligent Technologies and not just automation.** A motion sensor switching a light
 is automation; we are building that and it is not the assessed part. The assessed part is turning a

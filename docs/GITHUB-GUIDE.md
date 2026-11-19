@@ -13,7 +13,7 @@ If you have never used git beyond cloning something, that is fine — section 4 
 | Repository | Who works in it | What goes in it |
 | --- | --- | --- |
 | [`houseme-docs`](https://github.com/Yayky/houseme-docs) | everyone | Analysis, advice, design, product flow, sprint plan, the Blender model |
-| [`houseme-firmware`](https://github.com/Yayky/houseme-firmware) | Josip, Kaloyan | ESP32 code for the three nodes |
+| [`houseme-firmware`](https://github.com/Yayky/houseme-firmware) | Josip, Kaloyan | ESP32 code for the four nodes and the camera |
 | [`houseme-platform`](https://github.com/Yayky/houseme-platform) | Joensley | Broker, ingest service, database, DNS, the EDUCloud servers |
 | [`houseme-web`](https://github.com/Yayky/houseme-web) | Vivien | Website, dashboard, REST API |
 | [`houseme-security`](https://github.com/Yayky/houseme-security) | Adam, Andrei | Threat model, firewall rules, WAF, test reports |

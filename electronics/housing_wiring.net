@@ -1,0 +1,4263 @@
+(export
+	(version "E")
+	(design
+		(source "/home/yayky/projects/FontysProjects/Chall_3/electronics/housing_wiring.kicad_sch")
+		(date "2026-11-19T12:34:22")
+		(tool "Eeschema 10.0.8")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "HouseMe! - final wiring of the 1:25 model")
+				(company "Challenge 3 - PR.Student Housing BV - Fontys ICT")
+				(rev "B")
+				(date "2026-11-19")
+				(source "housing_wiring.kicad_sch")
+				(comment
+					(number "1")
+					(value "Four ESP32 nodes + ESP32-CAM; pins match DESIGN.md 4.2 and bench_wiring.svg")
+				)
+				(comment
+					(number "2")
+					(value "Board symbols show only the pins used on that node; pin number = GPIO number")
+				)
+				(comment
+					(number "3")
+					(value "Generated from electronics/gen_sch.py - edit the script, not the sheet")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "A1")
+			(value "ESP32 DevKit")
+			(description "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			)
+			(libsource
+				(lib "housing")
+				(part "ESP32-DevKitC_Room")
+				(description "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3611bfa2-331f-5d3f-99cb-7e3c52ea9a77")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "5V")
+						)
+						(pin
+							(num "GND")
+						)
+						(pin
+							(num "3V3")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "32")
+						)
+						(pin
+							(num "34")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "27")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "A2")
+			(value "ESP32 DevKit")
+			(description "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			)
+			(libsource
+				(lib "housing")
+				(part "ESP32-DevKitC_Room")
+				(description "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "2546109d-3411-5fe1-aade-79ac5003e6b1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "5V")
+						)
+						(pin
+							(num "GND")
+						)
+						(pin
+							(num "3V3")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "32")
+						)
+						(pin
+							(num "34")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "27")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "A3")
+			(value "ESP32 DevKit")
+			(description "ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+			)
+			(libsource
+				(lib "housing")
+				(part "ESP32-DevKitC_Common")
+				(description "ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d719b9d0-0a1d-5501-ae1b-9578b5b877c9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "35")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "32")
+						)
+						(pin
+							(num "34")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "27")
+						)
+						(pin
+							(num "5V")
+						)
+						(pin
+							(num "GND")
+						)
+						(pin
+							(num "3V3")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "A4")
+			(value "ESP32 DevKit")
+			(description "ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+			)
+			(libsource
+				(lib "housing")
+				(part "ESP32-DevKitC_Entrance")
+				(description "ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8906de08-0017-5e24-9bb3-7181f4a51fa3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "5V")
+						)
+						(pin
+							(num "GND")
+						)
+						(pin
+							(num "3V3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "23")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "33")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "A5")
+			(value "ESP32-CAM")
+			(description "ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.")
+			)
+			(libsource
+				(lib "housing")
+				(part "ESP32-CAM")
+				(description "ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0702c606-290d-5049-835f-a5fb660b1180")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "BT1")
+			(value "Powerbank 5000 mAh")
+			(description "Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.")
+			)
+			(libsource
+				(lib "housing")
+				(part "Powerbank")
+				(description "Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "32a1971e-5a31-5f01-961d-060e854e8619")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "BZ401")
+			(value "KY-012 buzzer")
+			(description "Active buzzer module. S high = beep.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Active buzzer module. S high = beep.")
+			)
+			(libsource
+				(lib "housing")
+				(part "KY-012")
+				(description "Active buzzer module. S high = beep.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "94894b63-901f-519d-97c9-aac5a6b5e57b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D101")
+			(value "KY-016 room light")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(libsource
+				(lib "housing")
+				(part "KY-016")
+				(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a789f506-8bd4-59b9-81ca-180cb43f5306")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D201")
+			(value "KY-016 room light")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(libsource
+				(lib "housing")
+				(part "KY-016")
+				(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "77aeb2d4-9ffb-523c-b4aa-755ffbfd5d29")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D301")
+			(value "KY-016 common light")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(libsource
+				(lib "housing")
+				(part "KY-016_M")
+				(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "e82c55c4-903e-5bd7-ae79-cbf6d2effcb7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D401")
+			(value "KY-016 entry red/green")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(libsource
+				(lib "housing")
+				(part "KY-016")
+				(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "35800d67-30c9-5252-aa4a-0f51a4712374")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "USB-C breakout")
+			(description "USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.")
+			)
+			(libsource
+				(lib "housing")
+				(part "USB-C_Breakout")
+				(description "USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0ee143a4-beeb-587b-a51f-11864b849e5e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "PV1")
+			(value "Solar 0.5 W 5.5 V")
+			(description "Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.")
+			)
+			(libsource
+				(lib "housing")
+				(part "Solar_0.5W")
+				(description "Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6b375d44-fabf-509b-a2ab-690b8f6d0cbb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "4.7k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "housing")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "816f27d1-e3f1-5937-a806-84adecd89345")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R2")
+			(value "4.7k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "housing")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "aec6d186-b439-5d40-9abc-85492ccfbee0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R3")
+			(value "4.7k")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "housing")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "4d230482-78e0-55a2-90f6-87e3252d613f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U101")
+			(value "BME280 0x76")
+			(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(libsource
+				(lib "housing")
+				(part "BME280")
+				(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b6e0bd97-d2c9-56ef-9cef-0d20dc1be31b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U102")
+			(value "INA226 room 1")
+			(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(libsource
+				(lib "housing")
+				(part "INA226_20A")
+				(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b767f627-53ef-51ef-b9ce-e55f99ce9334")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U103")
+			(value "DS18B20 floor")
+			(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(libsource
+				(lib "housing")
+				(part "DS18B20")
+				(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "28300099-be0c-5215-91cc-398b8032083d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U104")
+			(value "leak probe, bathroom")
+			(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(libsource
+				(lib "housing")
+				(part "WaterLevel")
+				(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ea016043-4b03-5435-840a-022f7308f31a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U201")
+			(value "BME280 0x76")
+			(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(libsource
+				(lib "housing")
+				(part "BME280")
+				(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a40e16b9-7b1a-5ac9-a83c-64ee51199f28")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U202")
+			(value "INA226 room 2")
+			(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(libsource
+				(lib "housing")
+				(part "INA226_20A")
+				(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ac2d586f-9d53-589a-aa97-d85527b4de00")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U203")
+			(value "DS18B20 floor")
+			(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(libsource
+				(lib "housing")
+				(part "DS18B20")
+				(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5c94b7a3-58bc-5c49-8190-7f1bbc9f269f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U204")
+			(value "leak probe, bathroom")
+			(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(libsource
+				(lib "housing")
+				(part "WaterLevel")
+				(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "06efebc8-d885-5c40-8a1f-807eb636f217")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U301")
+			(value "BME280 0x76")
+			(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(libsource
+				(lib "housing")
+				(part "BME280")
+				(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c84af5ac-556d-5c3b-adee-3e522bcad864")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U302")
+			(value "TSL2561 Grove 0x29")
+			(description "Grove Digital Light Sensor (TSL2561), I2C 0x29.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Grove Digital Light Sensor (TSL2561), I2C 0x29.")
+			)
+			(libsource
+				(lib "housing")
+				(part "TSL2561_Grove")
+				(description "Grove Digital Light Sensor (TSL2561), I2C 0x29.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "49e35c1f-2652-5e14-835f-9b2fa059505f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U303")
+			(value "INA226 whole model")
+			(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(libsource
+				(lib "housing")
+				(part "INA226_20A")
+				(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0c8a9052-57ab-5f3e-b0e3-17cffaa7f8d0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U304")
+			(value "DS18B20 floor")
+			(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(libsource
+				(lib "housing")
+				(part "DS18B20")
+				(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "6b41f674-f20c-5f80-a489-a01972facb41")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U305")
+			(value "HC-SR501 PIR 1")
+			(description "PIR motion sensor. 5 V supply, 3.3 V output.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "PIR motion sensor. 5 V supply, 3.3 V output.")
+			)
+			(libsource
+				(lib "housing")
+				(part "HC-SR501_M")
+				(description "PIR motion sensor. 5 V supply, 3.3 V output.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b8f3fc93-cf9f-5757-8c6b-527690135cf1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U306")
+			(value "HC-SR501 PIR 2")
+			(description "PIR motion sensor. 5 V supply, 3.3 V output.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "PIR motion sensor. 5 V supply, 3.3 V output.")
+			)
+			(libsource
+				(lib "housing")
+				(part "HC-SR501_M")
+				(description "PIR motion sensor. 5 V supply, 3.3 V output.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0f74f8bc-e3f6-57d7-b3f3-fc1924989215")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U307")
+			(value "MH-Z19 CO2")
+			(description "NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.")
+			)
+			(libsource
+				(lib "housing")
+				(part "MH-Z19_M")
+				(description "NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "3b212889-5ba2-5061-b025-2e376ed2ca16")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U308")
+			(value "leak probe, kitchen")
+			(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(libsource
+				(lib "housing")
+				(part "WaterLevel_M")
+				(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "faeb784a-ab5b-57a2-b148-cbbe354c066b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U401")
+			(value "RC522 card reader")
+			(description "MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.")
+			)
+			(libsource
+				(lib "housing")
+				(part "RC522")
+				(description "MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "01e2b8ee-655d-5ff9-aae9-affe7f00ae8d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U402")
+			(value "BME280 0x76")
+			(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(libsource
+				(lib "housing")
+				(part "BME280")
+				(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8692b958-b0be-5883-aff4-f98b97edb24b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U403")
+			(value "INA226 solar")
+			(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			(fields
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(libsource
+				(lib "housing")
+				(part "INA226_20A")
+				(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(property
+				(name "Sheetname")
+				(value "housing_wiring")
+			)
+			(property
+				(name "Sheetfile")
+				(value "housing_wiring.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "40f167f0-4b5d-5124-afac-dd0019777c93")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "housing")
+			(part "BME280")
+			(description "Temperature / humidity / pressure breakout, I2C 0x76.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "BME280")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Temperature / humidity / pressure breakout, I2C 0x76.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VIN")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "SCL")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5")
+					(name "CSB")
+					(type "input")
+				)
+				(pin
+					(num "6")
+					(name "SDO")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "DS18B20")
+			(description "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "DS18B20")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "1-Wire floor-surface temperature sensor (waterproof probe or KY-001).")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "DQ")
+					(type "bidirectional")
+				)
+				(pin
+					(num "3")
+					(name "VDD")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "ESP32-CAM")
+			(description "ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.")
+			(fields
+				(field
+					(name "Reference") "A")
+				(field
+					(name "Value") "ESP32-CAM")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "5V")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "3V3")
+					(type "power_out")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "ESP32-DevKitC_Common")
+			(description "ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Reference") "A")
+				(field
+					(name "Value") "ESP32-DevKitC_Common")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+			)
+			(pins
+				(pin
+					(num "3V3")
+					(name "3V3")
+					(type "power_out")
+				)
+				(pin
+					(num "4")
+					(name "GPIO4_1W")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5V")
+					(name "5V")
+					(type "power_in")
+				)
+				(pin
+					(num "13")
+					(name "GPIO13")
+					(type "input")
+				)
+				(pin
+					(num "16")
+					(name "GPIO16_RX2")
+					(type "input")
+				)
+				(pin
+					(num "17")
+					(name "GPIO17_TX2")
+					(type "output")
+				)
+				(pin
+					(num "21")
+					(name "GPIO21_SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "22")
+					(name "GPIO22_SCL")
+					(type "bidirectional")
+				)
+				(pin
+					(num "25")
+					(name "GPIO25")
+					(type "output")
+				)
+				(pin
+					(num "26")
+					(name "GPIO26")
+					(type "output")
+				)
+				(pin
+					(num "27")
+					(name "GPIO27")
+					(type "output")
+				)
+				(pin
+					(num "32")
+					(name "GPIO32")
+					(type "output")
+				)
+				(pin
+					(num "34")
+					(name "GPIO34_ADC")
+					(type "input")
+				)
+				(pin
+					(num "35")
+					(name "GPIO35")
+					(type "input")
+				)
+				(pin
+					(num "GND")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "ESP32-DevKitC_Entrance")
+			(description "ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Reference") "A")
+				(field
+					(name "Value") "ESP32-DevKitC_Entrance")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+			)
+			(pins
+				(pin
+					(num "3V3")
+					(name "3V3")
+					(type "power_out")
+				)
+				(pin
+					(num "5")
+					(name "GPIO5_SS")
+					(type "output")
+				)
+				(pin
+					(num "5V")
+					(name "5V")
+					(type "power_in")
+				)
+				(pin
+					(num "14")
+					(name "GPIO14")
+					(type "output")
+				)
+				(pin
+					(num "18")
+					(name "GPIO18_SCK")
+					(type "output")
+				)
+				(pin
+					(num "19")
+					(name "GPIO19_MISO")
+					(type "input")
+				)
+				(pin
+					(num "21")
+					(name "GPIO21_SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "22")
+					(name "GPIO22_SCL")
+					(type "bidirectional")
+				)
+				(pin
+					(num "23")
+					(name "GPIO23_MOSI")
+					(type "output")
+				)
+				(pin
+					(num "25")
+					(name "GPIO25")
+					(type "output")
+				)
+				(pin
+					(num "26")
+					(name "GPIO26")
+					(type "output")
+				)
+				(pin
+					(num "33")
+					(name "GPIO33")
+					(type "output")
+				)
+				(pin
+					(num "GND")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "ESP32-DevKitC_Room")
+			(description "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			(fields
+				(field
+					(name "Reference") "A")
+				(field
+					(name "Value") "ESP32-DevKitC_Room")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+			)
+			(pins
+				(pin
+					(num "3V3")
+					(name "3V3")
+					(type "power_out")
+				)
+				(pin
+					(num "4")
+					(name "GPIO4_1W")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5V")
+					(name "5V")
+					(type "power_in")
+				)
+				(pin
+					(num "21")
+					(name "GPIO21_SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "22")
+					(name "GPIO22_SCL")
+					(type "bidirectional")
+				)
+				(pin
+					(num "25")
+					(name "GPIO25")
+					(type "output")
+				)
+				(pin
+					(num "26")
+					(name "GPIO26")
+					(type "output")
+				)
+				(pin
+					(num "27")
+					(name "GPIO27")
+					(type "output")
+				)
+				(pin
+					(num "32")
+					(name "GPIO32")
+					(type "output")
+				)
+				(pin
+					(num "34")
+					(name "GPIO34_ADC")
+					(type "input")
+				)
+				(pin
+					(num "GND")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "HC-SR501_M")
+			(description "PIR motion sensor. 5 V supply, 3.3 V output.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "HC-SR501_M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "PIR motion sensor. 5 V supply, 3.3 V output.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "OUT")
+					(type "output")
+				)
+				(pin
+					(num "3")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "INA226_20A")
+			(description "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "INA226_20A")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "SCL")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5")
+					(name "SUPPLY+")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "LOAD+")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "KY-012")
+			(description "Active buzzer module. S high = beep.")
+			(fields
+				(field
+					(name "Reference") "BZ")
+				(field
+					(name "Value") "KY-012")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Active buzzer module. S high = beep.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "S")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "+")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "-")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "KY-016")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "KY-016")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "-")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "R")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "B")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "KY-016_M")
+			(description "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "KY-016_M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "-")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "R")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "G")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "B")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "MH-Z19_M")
+			(description "NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "MH-Z19_M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Vin")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "TX")
+					(type "output")
+				)
+				(pin
+					(num "4")
+					(name "RX")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "Powerbank")
+			(description "Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.")
+			(fields
+				(field
+					(name "Reference") "BT")
+				(field
+					(name "Value") "Powerbank")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "IN+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "IN-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "OUT+")
+					(type "power_out")
+				)
+				(pin
+					(num "4")
+					(name "OUT-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "R")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "RC522")
+			(description "MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "RC522")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "3.3V")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "SDA/SS")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "SCK")
+					(type "input")
+				)
+				(pin
+					(num "4")
+					(name "MOSI")
+					(type "input")
+				)
+				(pin
+					(num "5")
+					(name "MISO")
+					(type "output")
+				)
+				(pin
+					(num "6")
+					(name "IRQ")
+					(type "output")
+				)
+				(pin
+					(num "7")
+					(name "RST")
+					(type "input")
+				)
+				(pin
+					(num "8")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "Solar_0.5W")
+			(description "Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.")
+			(fields
+				(field
+					(name "Reference") "PV")
+				(field
+					(name "Value") "Solar_0.5W")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "power_out")
+				)
+				(pin
+					(num "2")
+					(name "-")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "TSL2561_Grove")
+			(description "Grove Digital Light Sensor (TSL2561), I2C 0x29.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "TSL2561_Grove")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Grove Digital Light Sensor (TSL2561), I2C 0x29.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "VCC")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "4")
+					(name "SCL")
+					(type "input")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "USB-C_Breakout")
+			(description "USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.")
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "USB-C_Breakout")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VBUS")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "CC1")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "CC2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "WaterLevel")
+			(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "WaterLevel")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "output")
+				)
+				(pin
+					(num "3")
+					(name "-")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "housing")
+			(part "WaterLevel_M")
+			(description "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "WaterLevel_M")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Water level sensor used as a leak probe. Powered from a GPIO only while reading.")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "S")
+					(type "output")
+				)
+				(pin
+					(num "3")
+					(name "-")
+					(type "power_in")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "housing")
+			(uri "${KIPRJMOD}/housing.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "+3V3_C")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "3V3")
+				(pinfunction "3V3_3V3")
+				(pintype "power_out")
+			)
+			(node
+				(ref "R3")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U301")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U301")
+				(pin "5")
+				(pinfunction "CSB_5")
+				(pintype "input")
+			)
+			(node
+				(ref "U302")
+				(pin "2")
+				(pinfunction "VCC_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U303")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U304")
+				(pin "3")
+				(pinfunction "VDD_3")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "2")
+			(name "+3V3_E")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "3V3")
+				(pinfunction "3V3_3V3")
+				(pintype "power_out")
+			)
+			(node
+				(ref "BZ401")
+				(pin "2")
+				(pinfunction "+_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U401")
+				(pin "1")
+				(pinfunction "3.3V_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U402")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U402")
+				(pin "5")
+				(pinfunction "CSB_5")
+				(pintype "input")
+			)
+			(node
+				(ref "U403")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "3")
+			(name "+3V3_R1")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "3V3")
+				(pinfunction "3V3_3V3")
+				(pintype "power_out")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U101")
+				(pin "5")
+				(pinfunction "CSB_5")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U103")
+				(pin "3")
+				(pinfunction "VDD_3")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "4")
+			(name "+3V3_R2")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "3V3")
+				(pinfunction "3V3_3V3")
+				(pintype "power_out")
+			)
+			(node
+				(ref "R2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U201")
+				(pin "1")
+				(pinfunction "VIN_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "5")
+				(pinfunction "CSB_5")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U203")
+				(pin "3")
+				(pinfunction "VDD_3")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "5")
+			(name "+5V")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "5V")
+				(pinfunction "5V_5V")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A4")
+				(pin "5V")
+				(pinfunction "5V_5V")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A5")
+				(pin "1")
+				(pinfunction "5V_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U102")
+				(pin "5")
+				(pinfunction "SUPPLY+_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U202")
+				(pin "5")
+				(pinfunction "SUPPLY+_5")
+				(pintype "passive")
+			)
+			(node
+				(ref "U303")
+				(pin "6")
+				(pinfunction "LOAD+_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U305")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U306")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U307")
+				(pin "1")
+				(pinfunction "Vin_1")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "6")
+			(name "+5V_R1")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "5V")
+				(pinfunction "5V_5V")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U102")
+				(pin "6")
+				(pinfunction "LOAD+_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "7")
+			(name "+5V_R2")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "5V")
+				(pinfunction "5V_5V")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U202")
+				(pin "6")
+				(pinfunction "LOAD+_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "8")
+			(name "/PV+")
+			(class "Default")
+			(node
+				(ref "PV1")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "power_out")
+			)
+			(node
+				(ref "U403")
+				(pin "5")
+				(pinfunction "SUPPLY+_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/VBANK")
+			(class "Default")
+			(node
+				(ref "BT1")
+				(pin "3")
+				(pinfunction "OUT+_3")
+				(pintype "power_out")
+			)
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "VBUS_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U303")
+				(pin "5")
+				(pinfunction "SUPPLY+_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/VCHG")
+			(class "Default")
+			(node
+				(ref "BT1")
+				(pin "1")
+				(pinfunction "IN+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U403")
+				(pin "6")
+				(pinfunction "LOAD+_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "GND")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "GND")
+				(pinfunction "GND_GND")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A2")
+				(pin "GND")
+				(pinfunction "GND_GND")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A3")
+				(pin "GND")
+				(pinfunction "GND_GND")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A4")
+				(pin "GND")
+				(pinfunction "GND_GND")
+				(pintype "power_in")
+			)
+			(node
+				(ref "A5")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "BT1")
+				(pin "2")
+				(pinfunction "IN-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "BT1")
+				(pin "4")
+				(pinfunction "OUT-_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "BZ401")
+				(pin "3")
+				(pinfunction "-_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "D101")
+				(pin "1")
+				(pinfunction "-_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "D201")
+				(pin "1")
+				(pinfunction "-_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "D301")
+				(pin "1")
+				(pinfunction "-_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "D401")
+				(pin "1")
+				(pinfunction "-_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "PV1")
+				(pin "2")
+				(pinfunction "-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U101")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U101")
+				(pin "6")
+				(pinfunction "SDO_6")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U103")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U104")
+				(pin "3")
+				(pinfunction "-_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U201")
+				(pin "6")
+				(pinfunction "SDO_6")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U203")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U204")
+				(pin "3")
+				(pinfunction "-_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U301")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U301")
+				(pin "6")
+				(pinfunction "SDO_6")
+				(pintype "input")
+			)
+			(node
+				(ref "U302")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U303")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U304")
+				(pin "1")
+				(pinfunction "GND_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U305")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U306")
+				(pin "3")
+				(pinfunction "GND_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U307")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U308")
+				(pin "3")
+				(pinfunction "-_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U401")
+				(pin "8")
+				(pinfunction "GND_8")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U402")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U402")
+				(pin "6")
+				(pinfunction "SDO_6")
+				(pintype "input")
+			)
+			(node
+				(ref "U403")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "12")
+			(name "Net-(A1-GPIO4_1W)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "4")
+				(pinfunction "GPIO4_1W_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "R1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U103")
+				(pin "2")
+				(pinfunction "DQ_2")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "13")
+			(name "Net-(A1-GPIO21_SDA)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "21")
+				(pinfunction "GPIO21_SDA_21")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U101")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U102")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "14")
+			(name "Net-(A1-GPIO22_SCL)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "22")
+				(pinfunction "GPIO22_SCL_22")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U101")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U102")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "15")
+			(name "Net-(A1-GPIO25)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "25")
+				(pinfunction "GPIO25_25")
+				(pintype "output")
+			)
+			(node
+				(ref "D101")
+				(pin "2")
+				(pinfunction "R_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "16")
+			(name "Net-(A1-GPIO26)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "26")
+				(pinfunction "GPIO26_26")
+				(pintype "output")
+			)
+			(node
+				(ref "D101")
+				(pin "3")
+				(pinfunction "G_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "17")
+			(name "Net-(A1-GPIO27)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "27")
+				(pinfunction "GPIO27_27")
+				(pintype "output")
+			)
+			(node
+				(ref "D101")
+				(pin "4")
+				(pinfunction "B_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "18")
+			(name "Net-(A1-GPIO32)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "32")
+				(pinfunction "GPIO32_32")
+				(pintype "output")
+			)
+			(node
+				(ref "U104")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "Net-(A1-GPIO34_ADC)")
+			(class "Default")
+			(node
+				(ref "A1")
+				(pin "34")
+				(pinfunction "GPIO34_ADC_34")
+				(pintype "input")
+			)
+			(node
+				(ref "U104")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "20")
+			(name "Net-(A2-GPIO4_1W)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "4")
+				(pinfunction "GPIO4_1W_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "R2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U203")
+				(pin "2")
+				(pinfunction "DQ_2")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "21")
+			(name "Net-(A2-GPIO21_SDA)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "21")
+				(pinfunction "GPIO21_SDA_21")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U201")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U202")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "22")
+			(name "Net-(A2-GPIO22_SCL)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "22")
+				(pinfunction "GPIO22_SCL_22")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U201")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U202")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "23")
+			(name "Net-(A2-GPIO25)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "25")
+				(pinfunction "GPIO25_25")
+				(pintype "output")
+			)
+			(node
+				(ref "D201")
+				(pin "2")
+				(pinfunction "R_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "24")
+			(name "Net-(A2-GPIO26)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "26")
+				(pinfunction "GPIO26_26")
+				(pintype "output")
+			)
+			(node
+				(ref "D201")
+				(pin "3")
+				(pinfunction "G_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "25")
+			(name "Net-(A2-GPIO27)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "27")
+				(pinfunction "GPIO27_27")
+				(pintype "output")
+			)
+			(node
+				(ref "D201")
+				(pin "4")
+				(pinfunction "B_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "26")
+			(name "Net-(A2-GPIO32)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "32")
+				(pinfunction "GPIO32_32")
+				(pintype "output")
+			)
+			(node
+				(ref "U204")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "Net-(A2-GPIO34_ADC)")
+			(class "Default")
+			(node
+				(ref "A2")
+				(pin "34")
+				(pinfunction "GPIO34_ADC_34")
+				(pintype "input")
+			)
+			(node
+				(ref "U204")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "28")
+			(name "Net-(A3-GPIO4_1W)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "4")
+				(pinfunction "GPIO4_1W_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "R3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U304")
+				(pin "2")
+				(pinfunction "DQ_2")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "29")
+			(name "Net-(A3-GPIO13)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "13")
+				(pinfunction "GPIO13_13")
+				(pintype "input")
+			)
+			(node
+				(ref "U306")
+				(pin "2")
+				(pinfunction "OUT_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "30")
+			(name "Net-(A3-GPIO16_RX2)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "16")
+				(pinfunction "GPIO16_RX2_16")
+				(pintype "input")
+			)
+			(node
+				(ref "U307")
+				(pin "3")
+				(pinfunction "TX_3")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "31")
+			(name "Net-(A3-GPIO17_TX2)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "17")
+				(pinfunction "GPIO17_TX2_17")
+				(pintype "output")
+			)
+			(node
+				(ref "U307")
+				(pin "4")
+				(pinfunction "RX_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "32")
+			(name "Net-(A3-GPIO21_SDA)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "21")
+				(pinfunction "GPIO21_SDA_21")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U301")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U302")
+				(pin "3")
+				(pinfunction "SDA_3")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U303")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "33")
+			(name "Net-(A3-GPIO22_SCL)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "22")
+				(pinfunction "GPIO22_SCL_22")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U301")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U302")
+				(pin "4")
+				(pinfunction "SCL_4")
+				(pintype "input")
+			)
+			(node
+				(ref "U303")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "34")
+			(name "Net-(A3-GPIO25)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "25")
+				(pinfunction "GPIO25_25")
+				(pintype "output")
+			)
+			(node
+				(ref "D301")
+				(pin "2")
+				(pinfunction "R_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "35")
+			(name "Net-(A3-GPIO26)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "26")
+				(pinfunction "GPIO26_26")
+				(pintype "output")
+			)
+			(node
+				(ref "D301")
+				(pin "3")
+				(pinfunction "G_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "36")
+			(name "Net-(A3-GPIO27)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "27")
+				(pinfunction "GPIO27_27")
+				(pintype "output")
+			)
+			(node
+				(ref "D301")
+				(pin "4")
+				(pinfunction "B_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "37")
+			(name "Net-(A3-GPIO32)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "32")
+				(pinfunction "GPIO32_32")
+				(pintype "output")
+			)
+			(node
+				(ref "U308")
+				(pin "1")
+				(pinfunction "+_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "38")
+			(name "Net-(A3-GPIO34_ADC)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "34")
+				(pinfunction "GPIO34_ADC_34")
+				(pintype "input")
+			)
+			(node
+				(ref "U308")
+				(pin "2")
+				(pinfunction "S_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "39")
+			(name "Net-(A3-GPIO35)")
+			(class "Default")
+			(node
+				(ref "A3")
+				(pin "35")
+				(pinfunction "GPIO35_35")
+				(pintype "input")
+			)
+			(node
+				(ref "U305")
+				(pin "2")
+				(pinfunction "OUT_2")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "40")
+			(name "Net-(A4-GPIO5_SS)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "5")
+				(pinfunction "GPIO5_SS_5")
+				(pintype "output")
+			)
+			(node
+				(ref "U401")
+				(pin "2")
+				(pinfunction "SDA/SS_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "41")
+			(name "Net-(A4-GPIO14)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "14")
+				(pinfunction "GPIO14_14")
+				(pintype "output")
+			)
+			(node
+				(ref "U401")
+				(pin "7")
+				(pinfunction "RST_7")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "42")
+			(name "Net-(A4-GPIO18_SCK)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "18")
+				(pinfunction "GPIO18_SCK_18")
+				(pintype "output")
+			)
+			(node
+				(ref "U401")
+				(pin "3")
+				(pinfunction "SCK_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "43")
+			(name "Net-(A4-GPIO19_MISO)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "19")
+				(pinfunction "GPIO19_MISO_19")
+				(pintype "input")
+			)
+			(node
+				(ref "U401")
+				(pin "5")
+				(pinfunction "MISO_5")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "44")
+			(name "Net-(A4-GPIO21_SDA)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "21")
+				(pinfunction "GPIO21_SDA_21")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U402")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U403")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "45")
+			(name "Net-(A4-GPIO22_SCL)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "22")
+				(pinfunction "GPIO22_SCL_22")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U402")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U403")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "46")
+			(name "Net-(A4-GPIO23_MOSI)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "23")
+				(pinfunction "GPIO23_MOSI_23")
+				(pintype "output")
+			)
+			(node
+				(ref "U401")
+				(pin "4")
+				(pinfunction "MOSI_4")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "47")
+			(name "Net-(A4-GPIO25)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "25")
+				(pinfunction "GPIO25_25")
+				(pintype "output")
+			)
+			(node
+				(ref "D401")
+				(pin "2")
+				(pinfunction "R_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "48")
+			(name "Net-(A4-GPIO26)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "26")
+				(pinfunction "GPIO26_26")
+				(pintype "output")
+			)
+			(node
+				(ref "D401")
+				(pin "3")
+				(pinfunction "G_3")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "49")
+			(name "Net-(A4-GPIO33)")
+			(class "Default")
+			(node
+				(ref "A4")
+				(pin "33")
+				(pinfunction "GPIO33_33")
+				(pintype "output")
+			)
+			(node
+				(ref "BZ401")
+				(pin "1")
+				(pinfunction "S_1")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "50")
+			(name "unconnected-(A5-3V3-Pad3)")
+			(class "Default")
+			(node
+				(ref "A5")
+				(pin "3")
+				(pinfunction "3V3_3")
+				(pintype "power_out+no_connect")
+			)
+		)
+		(net
+			(code "51")
+			(name "unconnected-(D401-B-Pad4)")
+			(class "Default")
+			(node
+				(ref "D401")
+				(pin "4")
+				(pinfunction "B_4")
+				(pintype "input+no_connect")
+			)
+		)
+		(net
+			(code "52")
+			(name "unconnected-(J1-CC1-Pad3)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "3")
+				(pinfunction "CC1_3")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "53")
+			(name "unconnected-(J1-CC2-Pad4)")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "4")
+				(pinfunction "CC2_4")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "54")
+			(name "unconnected-(U401-IRQ-Pad6)")
+			(class "Default")
+			(node
+				(ref "U401")
+				(pin "6")
+				(pinfunction "IRQ_6")
+				(pintype "output+no_connect")
+			)
+		)
+	)
+)

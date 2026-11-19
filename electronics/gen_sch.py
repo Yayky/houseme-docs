@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the HouseMe! model wiring schematic as real KiCad 8/9/10 files."""
+"""Generate the HouseMe! final model wiring schematic as real KiCad 8/9/10 files.
+
+Four ESP32 DevKits (room 1, room 2, common area, entrance) plus one ESP32-CAM,
+one powerbank, one solar panel. Every part is borrowable from Fontys Aura.
+"""
 import uuid, os, json
 
 OUT  = os.path.dirname(os.path.abspath(__file__))
@@ -108,126 +112,98 @@ SYMS = {}
 def S(*a, **k):
     s = Sym(*a, **k); SYMS[s.name] = s; return s
 
+
 # ---- boards -------------------------------------------------------------
-S("ESP32-DevKitC_NodeA", 27.94, 45.72, "A", desc="ESP32 DevKitC, Node A (common area). Only the pins used on this node are drawn.",
-  pins=[("5V","19",'T',-7.62,"power_in"), ("3V3","1",'T',7.62,"power_out"),
-        ("GND","38",'B',0,"power_in"),
-        ("GPIO21","33",'R', 19.05,"bidirectional"), ("GPIO22","36",'R', 16.51,"bidirectional"),
-        ("GPIO27","11",'R', 11.43,"input"),        ("GPIO26","10",'R', 8.89,"input"),
-        ("GPIO4","26",'R', 3.81,"bidirectional"),
-        ("GPIO25","9",'R', -1.27,"output"),        ("GPIO33","8",'R', -3.81,"output"),
-        ("GPIO34","6",'R', -8.89,"input"),         ("GPIO35","7",'R', -11.43,"input")])
+# Pin "numbers" are the GPIO numbers, not header positions: the borrowed
+# "ESP32 WiFi en Bluetooth Board - CP2102" comes as 30- and 38-pin variants and
+# the header position differs between them. The GPIO number does not.
+def esp_pins(sig, left=()):
+    """sig / left: lists of (gpio, label, etype), drawn top to bottom on that side."""
+    pins = [("5V", "5V", 'T', -7.62, "power_in"), ("3V3", "3V3", 'T', 7.62, "power_out"),
+            ("GND", "GND", 'B', 0, "power_in")]
+    for side, lst in (('R', sig), ('L', left)):
+        top = (len(lst) - 1) * 5.08 / 2
+        for i, (gpio, lab, et) in enumerate(lst):
+            pins.append((f"GPIO{gpio}{(' ' + lab) if lab else ''}", str(gpio), side, g(top - i * 5.08), et))
+    return pins
 
-S("ESP32-DevKitC_NodeB", 27.94, 53.34, "A", desc="ESP32 DevKitC, Node B (corridor + room 2). Only the pins used on this node are drawn.",
-  pins=[("5V","19",'T',-7.62,"power_in"), ("3V3","1",'T',7.62,"power_out"),
-        ("GND","38",'B',0,"power_in"),
-        ("GPIO18","30",'R', 22.86,"output"), ("GPIO19","31",'R', 20.32,"input"),
-        ("GPIO23","37",'R', 17.78,"output"), ("GPIO5","29",'R', 15.24,"output"),
-        ("GPIO17","28",'R', 12.7,"output"),
-        ("GPIO21","33",'R', 7.62,"bidirectional"), ("GPIO22","36",'R', 5.08,"bidirectional"),
-        ("GPIO4","26",'R', 0,"bidirectional"),
-        ("GPIO27","11",'R', -5.08,"input"),
-        ("GPIO16","27",'R', -10.16,"output"), ("GPIO13","16",'R', -12.7,"output"),
-        ("GPIO25","9",'R', -17.78,"output")])
+ROOM_SIG = [(21, "SDA", "bidirectional"), (22, "SCL", "bidirectional"), (4, "1W", "bidirectional"),
+            (32, "", "output"), (34, "ADC", "input"),
+            (25, "", "output"), (26, "", "output"), (27, "", "output")]
+COMMON_SIG = [(21, "SDA", "bidirectional"), (22, "SCL", "bidirectional"), (4, "1W", "bidirectional")]
+COMMON_LEFT = [(35, "", "input"), (13, "", "input"), (16, "RX2", "input"), (17, "TX2", "output"),
+               (32, "", "output"), (34, "ADC", "input"),
+               (25, "", "output"), (26, "", "output"), (27, "", "output")]
+ENTRY_SIG = [(5, "SS", "output"), (18, "SCK", "output"), (23, "MOSI", "output"),
+             (19, "MISO", "input"), (14, "", "output"),
+             (21, "SDA", "bidirectional"), (22, "SCL", "bidirectional"),
+             (33, "", "output"), (25, "", "output"), (26, "", "output")]
 
-S("FireBeetle-ESP32-E", 27.94, 33.02, "A", desc="DFRobot FireBeetle ESP32-E, Node C (room 1). ~13 uA deep sleep, onboard LiPo charger.",
-  pins=[("3V3","1",'T',7.62,"power_out"),
-        ("BAT+","B1",'L',7.62,"power_in"), ("BAT-","B2",'L',2.54,"power_in"),
-        ("GND","2",'B',0,"power_in"),
-        ("IO21/SDA","21",'R', 10.16,"bidirectional"), ("IO22/SCL","22",'R', 7.62,"bidirectional"),
-        ("IO4/D9","4",'R', 2.54,"bidirectional"), ("IO25/D2","25",'R', -2.54,"output")])
+def esp_h(sig):
+    return g(len(sig) * 5.08 + 10.16)
 
-S("ESP32-CAM", 25.4, 27.94, "A", desc="AI-Thinker ESP32-CAM. 300 mA peaks: own 470 uF, never off another board's 3V3.",
-  pins=[("5V","1",'T',-6.35,"power_in"), ("GND","2",'B',0,"power_in"),
-        ("U0T","3",'L', 7.62,"output"), ("U0R","4",'L', 5.08,"input"),
-        ("IO0","5",'L', 2.54,"input"), ("3V3","6",'R', 7.62,"power_out")])
+S("ESP32-DevKitC_Room", 27.94, esp_h(ROOM_SIG), "A", pins=esp_pins(ROOM_SIG),
+  desc="ESP32 DevKit (WROOM-32), room node. Only the pins used here are drawn.")
+S("ESP32-DevKitC_Common", 27.94, esp_h(COMMON_LEFT), "A", pins=esp_pins(COMMON_SIG, COMMON_LEFT),
+  desc="ESP32 DevKit (WROOM-32), common-area node. Only the pins used here are drawn.")
+S("ESP32-DevKitC_Entrance", 27.94, esp_h(ENTRY_SIG), "A", pins=esp_pins(ENTRY_SIG),
+  desc="ESP32 DevKit (WROOM-32), entrance node. Only the pins used here are drawn.")
+S("ESP32-CAM", 25.4, 17.78, "A", desc="ESP32-CAM, entrance camera. Own board, own Wi-Fi; only power is wired.",
+  pins=[("5V", "1", 'T', -6.35, "power_in"), ("GND", "2", 'B', 0, "power_in"),
+        ("3V3", "3", 'R', 2.54, "power_out")])
 
 # ---- sensors ------------------------------------------------------------
-S("BME280", 20.32, 17.78, "U", desc="Temperature / humidity / pressure breakout, I2C.",
-  pins=[("VIN","1",'T',-5.08,"power_in"), ("GND","2",'B',0,"power_in"),
-        ("SCL","3",'L', 3.81,"input"), ("SDA","4",'L', 1.27,"bidirectional"),
-        ("CSB","5",'R', 3.81,"input"), ("SDO","6",'R', 1.27,"input")])
-S("BH1750", 20.32, 15.24, "U", desc="Ambient light sensor, I2C 0x23.",
-  pins=[("VCC","1",'T',-5.08,"power_in"), ("GND","2",'B',0,"power_in"),
-        ("SCL","3",'L', 2.54,"input"), ("SDA","4",'L', 0,"bidirectional"),
-        ("ADDR","5",'R', 2.54,"input")])
-S("INA219", 22.86, 20.32, "U", desc="Current / voltage monitor, I2C 0x40.",
-  pins=[("VCC","1",'T',-6.35,"power_in"), ("GND","2",'B',0,"power_in"),
-        ("SCL","3",'L', 5.08,"input"), ("SDA","4",'L', 2.54,"bidirectional"),
-        ("VIN+","5",'R', 5.08,"passive"), ("VIN-","6",'R', 2.54,"passive")])
-S("DS18B20", 15.24, 12.7, "U", desc="1-Wire floor-surface temperature sensor, TO-92.",
-  pins=[("VDD","3",'T',-3.81,"power_in"), ("GND","1",'B',0,"power_in"),
-        ("DQ","2",'L', 0,"bidirectional")])
-S("AM312", 20.32, 12.7, "U", desc="PIR motion sensor, 3.3 V logic.",
-  pins=[("VCC","1",'T',-5.08,"power_in"), ("GND","3",'B',0,"power_in"),
-        ("OUT","2",'L', 0,"output")])
+S("BME280", 20.32, 17.78, "U", desc="Temperature / humidity / pressure breakout, I2C 0x76.",
+  pins=[("VIN", "1", 'T', -5.08, "power_in"), ("GND", "2", 'B', 0, "power_in"),
+        ("SCL", "3", 'L', 3.81, "input"), ("SDA", "4", 'L', 1.27, "bidirectional"),
+        ("CSB", "5", 'R', 3.81, "input"), ("SDO", "6", 'R', 1.27, "input")])
+S("TSL2561_Grove", 22.86, 15.24, "U", desc="Grove Digital Light Sensor (TSL2561), I2C 0x29.",
+  pins=[("VCC", "2", 'T', -5.08, "power_in"), ("GND", "1", 'B', 0, "power_in"),
+        ("SCL", "4", 'L', 2.54, "input"), ("SDA", "3", 'L', 0, "bidirectional")])
+S("INA226_20A", 25.4, 20.32, "U", desc="INA226 current/voltage module, I2C 0x40. High-side: supply in, load out.",
+  pins=[("VCC", "1", 'T', -6.35, "power_in"), ("GND", "2", 'B', 0, "power_in"),
+        ("SCL", "3", 'L', 3.81, "input"), ("SDA", "4", 'L', 1.27, "bidirectional"),
+        ("SUPPLY+", "5", 'R', 3.81, "passive"), ("LOAD+", "6", 'R', -1.27, "passive")])
+S("DS18B20", 15.24, 12.7, "U", desc="1-Wire floor-surface temperature sensor (waterproof probe or KY-001).",
+  pins=[("VDD", "3", 'T', -3.81, "power_in"), ("GND", "1", 'B', 0, "power_in"),
+        ("DQ", "2", 'L', 0, "bidirectional")])
+S("HC-SR501", 20.32, 12.7, "U", desc="PIR motion sensor. 5 V supply, 3.3 V output.",
+  pins=[("VCC", "1", 'T', -5.08, "power_in"), ("GND", "3", 'B', 0, "power_in"),
+        ("OUT", "2", 'L', 0, "output")])
+S("MH-Z19", 22.86, 15.24, "U", desc="NDIR CO2 sensor, UART 9600. 5 V supply, 3.3 V logic.",
+  pins=[("Vin", "1", 'T', -6.35, "power_in"), ("GND", "2", 'B', 0, "power_in"),
+        ("TX", "3", 'L', 2.54, "output"), ("RX", "4", 'L', 0, "input")])
+S("WaterLevel", 20.32, 12.7, "U", desc="Water level sensor used as a leak probe. Powered from a GPIO only while reading.",
+  pins=[("+", "1", 'L', 2.54, "passive"), ("S", "2", 'L', -2.54, "output"),
+        ("-", "3", 'B', 0, "power_in")])
 S("RC522", 25.4, 33.02, "U", desc="MFRC522 RFID reader. 3.3 V ONLY - 5 V destroys it.",
-  pins=[("3.3V","1",'T',-6.35,"power_in"), ("GND","8",'B',0,"power_in"),
-        ("SDA/SS","2",'L', 12.7,"input"), ("SCK","3",'L', 10.16,"input"),
-        ("MOSI","4",'L', 7.62,"input"), ("MISO","5",'L', 5.08,"output"),
-        ("IRQ","6",'L', 0,"output"), ("RST","7",'L', -5.08,"input")])
+  pins=[("3.3V", "1", 'T', -6.35, "power_in"), ("GND", "8", 'B', 0, "power_in"),
+        ("SDA/SS", "2", 'L', 12.7, "input"), ("SCK", "3", 'L', 10.16, "input"),
+        ("MOSI", "4", 'L', 7.62, "input"), ("MISO", "5", 'L', 5.08, "output"),
+        ("RST", "7", 'L', 2.54, "input"), ("IRQ", "6", 'R', 0, "output")])
 
-# ---- passives / discretes ----------------------------------------------
+# ---- outputs ------------------------------------------------------------
+S("KY-016", 17.78, 15.24, "D", desc="RGB 5 mm LED module, common cathode, 150 Ohm per colour on board.",
+  pins=[("R", "2", 'L', 2.54, "input"), ("G", "3", 'L', 0, "input"),
+        ("B", "4", 'L', -2.54, "input"), ("-", "1", 'B', 0, "power_in")])
+S("KY-012", 15.24, 12.7, "BZ", desc="Active buzzer module. S high = beep.",
+  pins=[("S", "1", 'L', 0, "input"), ("+", "2", 'T', -2.54, "power_in"),
+        ("-", "3", 'B', 0, "power_in")])
 S("R", 2.54, 7.62, "R", hide_nums=True, desc="Resistor",
-  pins=[("~","1",'T',0,"passive"), ("~","2",'B',0,"passive")])
-S("C", 3.81, 2.54, "C", hide_nums=True, no_box=True, desc="Ceramic capacitor",
-  graphics=[line([(-2.54,0.762),(2.54,0.762)]), line([(-2.54,-0.762),(2.54,-0.762)])],
-  pins=[("~","1",'T',0,"passive"), ("~","2",'B',0,"passive")])
-S("CP", 5.08, 5.08, "C", hide_nums=True, no_box=True, desc="Polarised electrolytic capacitor",
-  graphics=[line([(-2.54,1.27),(2.54,1.27)]),
-            line([(-2.54,-1.27),(-1.27,-1.778),(1.27,-1.778),(2.54,-1.27)]),
-            line([(-2.03,2.54),(-1.02,2.54)]), line([(-1.52,3.05),(-1.52,2.03)])],
-  pins=[("+","1",'T',0,"passive"), ("-","2",'B',0,"passive")])
-S("LED", 5.08, 5.08, "D", hide_nums=True, no_box=True, desc="3 mm LED",
-  graphics=[line([(-1.905,1.27),(1.905,1.27),(0,-1.27),(-1.905,1.27)], fill="none"),
-            line([(-1.905,-1.27),(1.905,-1.27)]),
-            line([(2.159,2.286),(3.683,3.81)]), line([(3.683,3.81),(2.794,3.683)]),
-            line([(3.683,3.81),(3.556,2.921)]),
-            line([(0.635,2.794),(2.159,4.318)]), line([(2.159,4.318),(1.27,4.191)]),
-            line([(2.159,4.318),(2.032,3.429)])],
-  pins=[("A","1",'T',0,"passive"), ("K","2",'B',0,"passive")])
-S("D_Schottky", 5.08, 5.08, "D", hide_nums=True, no_box=True, desc="1N5819 Schottky",
-  graphics=[line([(-1.27,1.905),(-1.27,-1.905),(1.905,0),(-1.27,1.905)]),
-            line([(1.905,1.905),(1.905,-1.905)]),
-            line([(1.905,1.905),(1.016,1.905)]), line([(1.905,-1.905),(2.794,-1.905)])],
-  pins=[("A","1",'L',0,"passive"), ("K","2",'R',0,"passive")])
-S("Q_NMOS", 7.62, 10.16, "Q", hide_nums=True, no_box=True, desc="Logic-level N-channel MOSFET (IRLZ44N / AO3400)",
-  graphics=[line([(-2.54,3.81),(-2.54,-3.81)]),                    # gate bar
-            line([(-1.27,3.81),(-1.27,2.032)]),                     # channel segs
-            line([(-1.27,0.889),(-1.27,-0.889)]),
-            line([(-1.27,-2.032),(-1.27,-3.81)]),
-            line([(-1.27,2.921),(2.54,2.921)]), line([(2.54,2.921),(2.54,5.08)]),
-            line([(-1.27,-2.921),(2.54,-2.921)]), line([(2.54,-2.921),(2.54,-5.08)]),
-            line([(-1.27,0),(2.54,0)]), line([(2.54,0),(2.54,-2.921)]),
-            line([(0.635,0.762),(0.635,-0.762),(-0.254,0),(0.635,0.762)], fill="outline"),
-            circ(0.635,0,4.826)],
-  pins=[("G","1",'L',0,"input"), ("D","2",'T',2.54,"passive"), ("S","3",'B',2.54,"passive")])
-S("Buzzer", 12.7, 10.16, "BZ", desc="Active piezo buzzer, 3.3 V",
-  pins=[("+","1",'T',-3.81,"passive"), ("-","2",'B',-3.81,"passive")])
+  pins=[("~", "1", 'T', 0, "passive"), ("~", "2", 'B', 0, "passive")])
 
 # ---- power path ---------------------------------------------------------
-S("Solar_6V_2W", 20.32, 15.24, "PV", desc="6 V 2 W solar panel, ~110 x 136 mm",
-  pins=[("+","1",'R', 3.81,"power_out"), ("-","2",'R', -3.81,"passive")])
-S("CN3065", 25.4, 20.32, "M", desc="CN3065 / CN3791 solar Li-ion charger. NOT TP4056: it brown-out loops on a sagging panel.",
-  pins=[("IN+","1",'L', 5.08,"power_in"), ("IN-","2",'L', -5.08,"passive"),
-        ("BAT+","3",'R', 5.08,"power_out"), ("BAT-","4",'R', -5.08,"passive")])
-S("LiPo_1000mAh", 20.32, 12.7, "BT", desc="1000-2000 mAh protected LiPo, JST-PH 2-pin",
-  pins=[("+","1",'T',-5.08,"passive"), ("-","2",'B',-5.08,"passive")])
-S("USB-C_Breakout", 20.32, 25.4, "J", desc="USB-C female to DIP breakout, 5 V 3 A supply",
-  pins=[("VBUS","1",'R', 8.89,"passive"), ("GND","2",'R', -8.89,"passive"),
-        ("CC1","3",'R', 2.54,"passive"), ("CC2","4",'R', 0,"passive")])
-S("TerminalBlock_5V", 25.4, 33.02, "TB", desc="Screw terminal distribution bus. EVERY ground in the model meets here.",
-  pins=[("IN+","1",'L', 12.7,"passive"), ("IN-","2",'L', 10.16,"passive"),
-        ("A+","3",'R', 12.7,"passive"), ("A-","4",'R', 10.16,"passive"),
-        ("B+","5",'R', 5.08,"passive"), ("B-","6",'R', 2.54,"passive"),
-        ("D+","7",'R', -2.54,"passive"), ("D-","8",'R', -5.08,"passive"),
-        ("E+","9",'R', -10.16,"passive"), ("E-","10",'R', -12.7,"passive")])
-S("Conn_1x04", 10.16, 12.7, "J", desc="Programming header",
-  pins=[("1","1",'R', 3.81,"passive"), ("2","2",'R', 1.27,"passive"),
-        ("3","3",'R', -1.27,"passive"), ("4","4",'R', -3.81,"passive")])
+S("Powerbank", 25.4, 22.86, "BT", desc="Intenso XS5000 powerbank (Aura 'Powerbank Arduino Auto'), 5000 mAh, 5 V USB out.",
+  pins=[("IN+", "1", 'L', 5.08, "passive"), ("IN-", "2", 'L', -5.08, "passive"),
+        ("OUT+", "3", 'R', 5.08, "power_out"), ("OUT-", "4", 'R', -5.08, "passive")])
+S("USB-C_Breakout", 20.32, 20.32, "J", desc="USB-C female to DIP breakout. Fed from the powerbank by a USB-A to C cable.",
+  pins=[("VBUS", "1", 'L', 5.08, "passive"), ("GND", "2", 'L', -5.08, "passive"),
+        ("CC1", "3", 'R', 2.54, "passive"), ("CC2", "4", 'R', -2.54, "passive")])
+S("Solar_0.5W", 20.32, 12.7, "PV", desc="Solar panel 55 x 70 mm, 0.5 W, 5.5 V typical.",
+  pins=[("+", "1", 'R', 2.54, "power_out"), ("-", "2", 'R', -2.54, "passive")])
 
 # ---- power ports --------------------------------------------------------
-for n in ("+5V", "+3V3_A", "+3V3_B", "+3V3_C"):
+for n in ("+5V", "+5V_R1", "+5V_R2", "+3V3_R1", "+3V3_R2", "+3V3_C", "+3V3_E"):
     S(n, 0, 0, "#PWR", power=True, in_bom=False, no_box=True, zero=True,
       graphics=[line([(0,0),(0,1.905)]), line([(-0.762,1.27),(0,2.54),(0.762,1.27)])],
       pins=[(n,"1",'T',0,"power_in")])
@@ -239,6 +215,15 @@ S("PWR_FLAG", 0, 0, "#FLG", power=True, in_bom=False, no_box=True, zero=True,
   graphics=[line([(0,0),(0,1.27)]),
             line([(0,1.27),(-1.016,1.905),(0,2.54),(1.016,1.905),(0,1.27)])],
   pins=[("pwr","1",'T',0,"power_out")])
+
+def mirrored(name):
+    """Same part with its left and right pins swapped, for parts left of a board."""
+    src = SYMS[name]
+    sw = {'L': 'R', 'R': 'L'}
+    return S(name + "_M", src.w, src.h, src.ref, desc=src.desc, hide_nums=src.hide_nums,
+             pins=[(n, num, sw.get(sd, sd), off, et) for (n, num, sd, off, et) in src.pins])
+for _sym in ("HC-SR501", "MH-Z19", "WaterLevel", "KY-016"):
+    mirrored(_sym)
 
 # ====================================================================== sheet
 class Inst:
@@ -390,201 +375,264 @@ def pullup(x, y, net3v3, value="4.7k"):
     sh.junction((x, y))
     return r
 
+
 # ===================================================================== POWER
-sh.box(16, 20, 182, 126, "Mains 5 V supply and distribution")
-j1 = sh.place("USB-C_Breakout", "J1", 45, 70, "USB-C 5V 3A")
-vb, gb = j1.p("VBUS"), j1.p("GND")
-sh.poly([vb, (vb[0], 50.0)]); sh.pwr("+5V", (vb[0], 50.0))
-sh.poly([(vb[0], 56.0), (46.0, 56.0)]); sh.flag((46.0, 56.0)); sh.junction((vb[0], 56.0))
-sh.poly([gb, (gb[0], 88.0)]); sh.pwr("GND", (gb[0], 88.0))
-sh.poly([(gb[0], 84.0), (66.0, 84.0)]); sh.flag((66.0, 84.0)); sh.junction((gb[0], 84.0))
-for pin, rx in (("CC1", 74.0), ("CC2", 84.0)):
-    t = j1.p(pin)
-    sh.place("R", None, rx, 95, "5.1k")
-    sh.poly([t, (rx, t[1]), (rx, 88.65)])
-    down_to((rx, 101.35), 3.81)
-c3 = sh.place("CP", "C3", 105, 70, "1000u 16V")
-up_to(c3.p("+"), "+5V", 7.0); down_to(c3.p("-"), 7.0)
-tb = sh.place("TerminalBlock_5V", "TB1", 142, 70, "5V / GND bus")
-side_up(tb.p("IN+"), "+5V", -6.0, 7.0)
-side_down(tb.p("IN-"), -9.0, 9.0)
-for pin, net in (("A+", "+5V"), ("A-", "GND"), ("B+", "+5V"), ("B-", "GND"),
-                 ("D+", "+5V"), ("D-", "GND"), ("E+", "+5V"), ("E-", "GND")):
-    t = tb.p(pin)
-    sh.wire(t, (t[0] + 8.89, t[1]))
-    sh.label(net, (t[0] + 8.89, t[1]))
-sh.text("TB1 feeds: A = Node A, B = Node B, D/E = cameras.", 18, 110, 1.8)
-sh.text("Every ground in the model meets here (HARDWARE-BOM.md 6.8).", 18, 114.5, 1.8)
-sh.text("Node C is NOT on this rail: it runs from the cell (see Node C).", 18, 119, 1.8)
+sh.box(16, 20, 330, 250, "Power - powerbank, solar input, 5 V rail")
+bt = sh.place("Powerbank", "BT1", 95, 95, "Powerbank 5000 mAh")
+j1 = sh.place("USB-C_Breakout", "J1", 175, 95, "USB-C breakout")
+sh.wire(bt.p("OUT+"), j1.p("VBUS"))
+sh.wire(bt.p("OUT-"), j1.p("GND"))
+# VBANK leaves the box as a label; it reaches U-main on the common-area node
+vb = bt.p("OUT+")
+mid = (g((vb[0] + j1.p("VBUS")[0]) / 2), vb[1])
+sh.poly([mid, (mid[0], mid[1] - 12.7), (mid[0] + 25.4, mid[1] - 12.7)])
+sh.junction(mid)
+sh.label("VBANK", (mid[0] + 25.4, mid[1] - 12.7))
+gm = (g((bt.p("OUT-")[0] + j1.p("GND")[0]) / 2), bt.p("OUT-")[1])
+sh.junction(gm)
+down_to(gm, 8.89)
+sh.nc(j1.p("CC1")); sh.nc(j1.p("CC2"))
+sh.text("USB-A to USB-C cable between BT1 and J1", 112, 72, 1.6)
+# charge input
+sh.wire(bt.p("IN+"), (bt.p("IN+")[0] - 15.24, bt.p("IN+")[1]))
+sh.label("VCHG", (bt.p("IN+")[0] - 15.24, bt.p("IN+")[1]))
+sh.flag((bt.p("IN+")[0] - 7.62, bt.p("IN+")[1]))
+sh.junction((bt.p("IN+")[0] - 7.62, bt.p("IN+")[1]))
+down_to(bt.p("IN-"), 6.35, -6.35)
+# solar panel
+pv = sh.place("Solar_0.5W", "PV1", 95, 160, "Solar 0.5 W 5.5 V")
+sh.wire(pv.p("+"), (pv.p("+")[0] + 15.24, pv.p("+")[1]))
+sh.label("PV+", (pv.p("+")[0] + 15.24, pv.p("+")[1]))
+side_down(pv.p("-"), 7.62, 7.62)
+# rail flags: the rails are driven through passive INA226 shunts
+for net, x in (("+5V", 250), ("GND", 280)):
+    if net == "GND":
+        sh.pwr("GND", (x, 140)); sh.wire((x, 140), (x, 132.38)); sh.flag((x, 132.38))
+    else:
+        sh.pwr(net, (x, 132.38)); sh.wire((x, 132.38), (x, 140)); sh.flag((x, 140))
+POWER_NOTES = [
+ "Chain: BT1 -> J1 -> VBANK -> U-main (common node, measures the whole",
+ "model) -> +5V rail -> every node. Rooms get their own feed through",
+ "their own INA226: +5V -> U-room -> +5V_R1 / +5V_R2.",
+ "Solar: PV1 -> PV+ -> U-solar (entrance node) -> VCHG -> powerbank",
+ "charge input, through a cable that fits its input port.",
+ "5000 mAh x 3.7 V = 18.5 Wh. At about 4 W that is roughly 4 hours:",
+ "borrow two powerbanks (26 at R10) and swap. Indoors the 0.5 W panel",
+ "gives a few mA - it is measured, not relied on.",
+ "One common GND for everything, including the panel and camera.",
+]
+for i, t in enumerate(POWER_NOTES):
+    sh.text(t, 20, 186 + i * 4.6, 1.8)
 
-# =================================================================== CAMERAS
-sh.box(16, 130, 182, 262, "Cameras - D and E, own nodes, 5 V")
-sh.text("Header is for flashing only. 470 uF at each camera's own pins; never run", 18, 136, 1.8)
-sh.text("a camera off another board's 3V3 regulator - it browns out at 300 mA peaks.", 18, 140.5, 1.8)
-for ref, jref, cy, where in (("A4", "J2", 180, "entrance"), ("A5", "J3", 232, "container hallway")):
-    cam = sh.place("ESP32-CAM", ref, 120, cy, "ESP32-CAM " + where)
-    up_to(cam.p("5V"), "+5V", 4.0)
-    down_to(cam.p("GND"), 4.0)
-    sh.wire(cam.p("3V3"), (cam.p("3V3")[0] + 6.0, cam.p("3V3")[1]))
-    sh.nc((cam.p("3V3")[0] + 6.0, cam.p("3V3")[1]))
-    cp = sh.place("CP", None, 162, cy, "470u 16V")
-    up_to(cp.p("+"), "+5V", 6.0); down_to(cp.p("-"), 6.0)
-    jp = sh.place("Conn_1x04", jref, 70, cy - 3.81, "prog header")
-    for pnum, cpin in (("1", "U0T"), ("2", "U0R"), ("3", "IO0")):
-        sh.wire(jp.p(pnum), cam.p(cpin))
-    down_to(jp.p("4"), 6.0)
+# ================================================================== helpers
+def esp_power(esp, v5, v3):
+    up_to(esp.p("5V"), v5, 8.0)
+    up_to(esp.p("3V3"), v3, 8.0)
+    down_to(esp.p("GND"), 8.0)
 
-# ===================================================================== NODE A
-sh.box(16, 268, 240, 566, "Node A - common area (ESP32 DevKitC, mains)")
-TIPA = 150.0
-espA = sh.place("ESP32-DevKitC_NodeA", "A1", 55, 400, "ESP32-DevKitC")
-up_to(espA.p("5V"), "+5V", 8.0)
-up_to(espA.p("3V3"), "+3V3_A", 8.0)
-down_to(espA.p("GND"), 8.0)
-chA = Chan(76.2)
-bme1 = sh.place("BME280", "U1", TIPA + 12.7, 300, "BME280 0x76")
-powered(bme1, "+3V3_A", "VIN")
-side_up(bme1.p("CSB"), "+3V3_A", 7.0, 6.0)
-side_down(bme1.p("SDO"), 12.0, 9.0)
-bh1 = sh.place("BH1750", "U2", TIPA + 12.7, 334, "BH1750 0x23")
-powered(bh1, "+3V3_A")
-side_down(bh1.p("ADDR"), 7.0, 6.0)
-ina1 = sh.place("INA219", "U3", TIPA + 13.97, 368, "INA219 0x40")
-powered(ina1, "+3V3_A")
-side_up(ina1.p("VIN+"), "+3V3_A", 9.0, 7.0)
-sh.wire(ina1.p("VIN-"), (ina1.p("VIN-")[0] + 13.97, ina1.p("VIN-")[1]))
-sh.label("LIGHT_A", (ina1.p("VIN-")[0] + 13.97, ina1.p("VIN-")[1]))
-pir1 = sh.place("AM312", "U4", TIPA + 12.7, 402, "AM312")
-powered(pir1, "+3V3_A")
-pir2 = sh.place("AM312", "U5", TIPA + 12.7, 430, "AM312")
-powered(pir2, "+3V3_A")
-ds1 = sh.place("DS18B20", "U6", TIPA + 10.16, 458, "DS18B20 floor")
-powered(ds1, "+3V3_A", "VDD")
-bz1 = sh.place("Buzzer", "BZ1", TIPA + 8.89, 490, "active 3.3V")
-down_to(bz1.p("-"), 5.0)
-gateA = sh.led_group(TIPA + 6.35, 530, 3, ("label", "LIGHT_A"))
-sh.net(chA.n(), [espA.p("GPIO21"), bme1.p("SDA"), bh1.p("SDA"), ina1.p("SDA")])
-sh.net(chA.n(), [espA.p("GPIO22"), bme1.p("SCL"), bh1.p("SCL"), ina1.p("SCL")])
-sh.net(chA.n(), [espA.p("GPIO27"), pir1.p("OUT")])
-sh.net(chA.n(), [espA.p("GPIO26"), pir2.p("OUT")])
-sh.net(chA.n(), [espA.p("GPIO4"), ds1.p("DQ")])
-pullup(TIPA - 10.16, ds1.p("DQ")[1], "+3V3_A")
-sh.net(chA.n(), [espA.p("GPIO25")] + gateA)
-sh.net(chA.n(), [espA.p("GPIO33"), (bz1.p("+")[0], bz1.p("+")[1], 'V', 5.0)])
-sh.nc(espA.p("GPIO34")); sh.nc(espA.p("GPIO35"))
-sh.text("GPIO34 / GPIO35 are free. DESIGN.md 4.2 assigns them to an MQ-2 gas", 18, 544, 1.8)
-sh.text("sensor and a leak probe; HARDWARE-BOM.md 1 lists neither part. Resolve", 18, 548.5, 1.8)
-sh.text("before week 2 - both are ADC1 pins, so the assignment still works.", 18, 553, 1.8)
-sh.text("LIGHT_A is the lighting rail: it is fed from +3V3_A through U3, so U3", 18, 557.5, 1.8)
-sh.text("measures exactly what the lighting draws.", 18, 562, 1.8)
+def bme(x, y, v3, ref):
+    u = sh.place("BME280", ref, x, y, "BME280 0x76")
+    powered(u, v3, "VIN")
+    side_up(u.p("CSB"), v3, 7.0, 6.0)
+    side_down(u.p("SDO"), 12.0, 9.0)
+    return u
 
-# ===================================================================== NODE B
-sh.box(248, 268, 474, 566, "Node B - corridor and room 2 (ESP32 DevKitC, mains)")
-TIPB = 380.0
-espB = sh.place("ESP32-DevKitC_NodeB", "A2", 285, 395, "ESP32-DevKitC")
-up_to(espB.p("5V"), "+5V", 8.0)
-up_to(espB.p("3V3"), "+3V3_B", 8.0)
-down_to(espB.p("GND"), 8.0)
-chB = Chan(306.0)
-rc = sh.place("RC522", "U7", TIPB + 15.24, 300, "RC522 RFID")
-powered(rc, "+3V3_B", "3.3V")
-sh.wire(rc.p("IRQ"), (rc.p("IRQ")[0] - 5.0, rc.p("IRQ")[1]))
-sh.nc((rc.p("IRQ")[0] - 5.0, rc.p("IRQ")[1]))
-bme2 = sh.place("BME280", "U8", TIPB + 12.7, 352, "BME280 0x77")
-powered(bme2, "+3V3_B", "VIN")
-side_up(bme2.p("CSB"), "+3V3_B", 7.0, 6.0)
-side_up(bme2.p("SDO"), "+3V3_B", 13.0, 11.0)
-ds2 = sh.place("DS18B20", "U9", TIPB + 10.16, 386, "DS18B20 floor")
-powered(ds2, "+3V3_B", "VDD")
-pir3 = sh.place("AM312", "U10", TIPB + 12.7, 414, "AM312 corridor")
-powered(pir3, "+3V3_B")
-entry, entry_refs = [], []
-for (ex, col, stub, what) in ((TIPB, "3mm green - open", 3.81, "door open"),
-                              (TIPB + 20.32, "3mm red - closing", 8.89, "door closing")):
-    r = sh.place("R", None, ex, 444, "220")
-    led = sh.place("LED", None, ex, 460, col)
-    entry_refs.append(led.ref)
-    sh.wire((ex, 444 + 6.35), led.p("A"))
-    down_to(led.p("K"), 5.0)
-    entry.append((ex, 444 - 6.35, 'V', stub))
-gateB = sh.led_group(TIPB + 6.35, 512, 3, ("pwr", "+3V3_B"))
-sh.net(chB.n(), [espB.p("GPIO18"), rc.p("SCK")])
-sh.net(chB.n(), [espB.p("GPIO19"), rc.p("MISO")])
-sh.net(chB.n(), [espB.p("GPIO23"), rc.p("MOSI")])
-sh.net(chB.n(), [espB.p("GPIO5"), rc.p("SDA/SS")])
-sh.net(chB.n(), [espB.p("GPIO17"), rc.p("RST")])
-sh.net(chB.n(), [espB.p("GPIO21"), bme2.p("SDA")])
-sh.net(chB.n(), [espB.p("GPIO22"), bme2.p("SCL")])
-sh.net(chB.n(), [espB.p("GPIO4"), ds2.p("DQ")])
-pullup(TIPB - 10.16, ds2.p("DQ")[1], "+3V3_B")
-sh.net(chB.n(), [espB.p("GPIO27"), pir3.p("OUT")])
-sh.net(chB.n(), [espB.p("GPIO16"), entry[0]])
-sh.net(chB.n(), [espB.p("GPIO13"), entry[1]])
-sh.net(chB.n(), [espB.p("GPIO25")] + gateB)
-sh.text("RC522 is the only SPI device and is 3.3 V only - 5 V on VCC destroys it.", 250, 544, 1.8)
-sh.text("U8 sits at 0x77 (SDO high) so it can share a bus with a 0x76 part later.", 250, 548.5, 1.8)
-sh.text(f"{entry_refs[0]} / {entry_refs[1]} are the door state: no moving doors in the model (D19, W11).", 250, 553, 1.8)
+def ina(x, y, v3, ref, value, supply, load, flag_load=False):
+    """supply/load: ('pwr', net) or ('label', net)."""
+    u = sh.place("INA226_20A", ref, x, y, value)
+    powered(u, v3)
+    for pin, (kind, net), dx, dy in (("SUPPLY+", supply, 6.35, 6.35), ("LOAD+", load, 13.97, 13.97)):
+        p = u.p(pin)
+        if kind == "pwr":
+            side_up(p, net, dx, dy)
+        else:
+            sh.wire(p, (p[0] + dx + 8.89, p[1]))
+            sh.label(net, (p[0] + dx + 8.89, p[1]))
+    if flag_load:
+        p = u.p("LOAD+")
+        sh.wire((p[0] + 13.97, p[1]), (p[0] + 13.97, p[1] + 5.08))
+        sh.flag((p[0] + 13.97, p[1] + 5.08))
+    return u
 
-# ===================================================================== NODE C
-sh.box(486, 20, 834, 258, "Node C - room 1 (FireBeetle ESP32-E, solar + LiPo, deep sleep)")
-TIPC = 640.0
-fb = sh.place("FireBeetle-ESP32-E", "A3", 545, 95, "FireBeetle ESP32-E")
-up_to(fb.p("3V3"), "+3V3_C", 8.0)
-down_to(fb.p("GND"), 8.0)
-sh.wire(fb.p("BAT+"), (fb.p("BAT+")[0] - 13.97, fb.p("BAT+")[1]))
-sh.label("VBAT", (fb.p("BAT+")[0] - 13.97, fb.p("BAT+")[1]))
-sh.poly([fb.p("BAT-"), (fb.p("BAT-")[0] - 8.0, fb.p("BAT-")[1]),
-         (fb.p("BAT-")[0] - 8.0, fb.p("BAT-")[1] + 6.0)])
-sh.pwr("GND", (fb.p("BAT-")[0] - 8.0, fb.p("BAT-")[1] + 6.0))
-chC = Chan(566.0)
-bme3 = sh.place("BME280", "U11", TIPC + 12.7, 50, "BME280 0x76")
-powered(bme3, "+3V3_C", "VIN")
-side_up(bme3.p("CSB"), "+3V3_C", 7.0, 6.0)
-side_down(bme3.p("SDO"), 12.0, 9.0)
-ds3 = sh.place("DS18B20", "U12", TIPC + 10.16, 85, "DS18B20 floor")
-powered(ds3, "+3V3_C", "VDD")
-ina2 = sh.place("INA219", "U13", TIPC + 13.97, 120, "INA219 0x40 battery")
-powered(ina2, "+3V3_C")
-sh.wire(ina2.p("VIN+"), (ina2.p("VIN+")[0] + 10.16, ina2.p("VIN+")[1]))
-sh.label("CELL+", (ina2.p("VIN+")[0] + 10.16, ina2.p("VIN+")[1]))
-sh.wire(ina2.p("VIN-"), (ina2.p("VIN-")[0] + 10.16, ina2.p("VIN-")[1]))
-sh.label("VBAT", (ina2.p("VIN-")[0] + 10.16, ina2.p("VIN-")[1]))
-gateC = sh.led_group(TIPC + 6.35, 168, 2, ("pwr", "+3V3_C"), gap=30.48)
-sh.net(chC.n(), [fb.p("IO21/SDA"), bme3.p("SDA"), ina2.p("SDA")])
-sh.net(chC.n(), [fb.p("IO22/SCL"), bme3.p("SCL"), ina2.p("SCL")])
-sh.net(chC.n(), [fb.p("IO4/D9"), ds3.p("DQ")])
-pullup(TIPC - 10.16, ds3.p("DQ")[1], "+3V3_C")
-sh.net(chC.n(), [fb.p("IO25/D2")] + gateC)
-# --- solar / battery chain
-pv = sh.place("Solar_6V_2W", "PV1", 512, 209.73, "6V 2W panel")
-d9 = sh.place("D_Schottky", "D11", 542.78, 205.92, "1N5819 (DNP)")
-sh.wire(pv.p("+"), d9.p("A"))
-m1 = sh.place("CN3065", "M1", 580, 211, "CN3065 solar charger")
-sh.wire(d9.p("K"), m1.p("IN+"))
-sh.poly([pv.p("-"), (pv.p("-")[0] + 4.0, pv.p("-")[1]),
-         (pv.p("-")[0] + 4.0, m1.p("IN-")[1]), m1.p("IN-")])
-bt = sh.place("LiPo_1000mAh", "BT1", 625, 214.81, "1000 mAh protected")
-sh.wire(m1.p("BAT+"), bt.p("+"))
-sh.label("CELL+", (606, m1.p("BAT+")[1]))
-sh.junction(((m1.p("BAT+")[0] + bt.p("+")[0]) / 2, m1.p("BAT+")[1])) if False else None
-down_to(bt.p("-"), 6.0)
-sh.poly([m1.p("BAT-"), (m1.p("BAT-")[0] + 5.0, m1.p("BAT-")[1]),
-         (m1.p("BAT-")[0] + 5.0, m1.p("BAT-")[1] + 8.0)])
-sh.pwr("GND", (m1.p("BAT-")[0] + 5.0, m1.p("BAT-")[1] + 8.0))
-sh.poly([(d9.p("K")[0] + 2.54, d9.p("K")[1]), (d9.p("K")[0] + 2.54, d9.p("K")[1] - 7.62)])
-sh.flag((d9.p("K")[0] + 2.54, d9.p("K")[1] - 7.62))
-sh.junction((d9.p("K")[0] + 2.54, d9.p("K")[1]))
-sh.poly([(fb.p("BAT+")[0] - 7.62, fb.p("BAT+")[1]),
-         (fb.p("BAT+")[0] - 7.62, fb.p("BAT+")[1] - 7.62)])
-sh.flag((fb.p("BAT+")[0] - 7.62, fb.p("BAT+")[1] - 7.62))
-sh.junction((fb.p("BAT+")[0] - 7.62, fb.p("BAT+")[1]))
-sh.text("D11 only if M1 has no reverse blocking of its own (P4).", 488, 228, 1.8)
-sh.text("Do not substitute TP4056: it brown-out loops on a sagging panel.", 488, 232.5, 1.8)
-sh.text("U13 sits high-side between the cell and the board, so the node", 488, 237, 1.8)
-sh.text("measures its own harvest and its own draw.", 488, 241.5, 1.8)
-sh.text("Node C shares GND with the mains rail - one common ground, warning 8.", 488, 246, 1.8)
-sh.text("+3V3_C is the FireBeetle regulator. The three 3V3 rails are separate nets", 488, 250.5, 1.8)
-sh.text("on purpose: paralleling three regulators is not a thing you do.", 488, 255, 1.8)
+def ds18(x, y, v3, ref, value="DS18B20 floor"):
+    u = sh.place("DS18B20", ref, x, y, value)
+    powered(u, v3, "VDD")
+    return u
+
+def leak(x, y, ref, value):
+    u = sh.place("WaterLevel", ref, x, y, value)
+    down_to(u.p("-"), 5.08)
+    return u
+
+def light(x, y, ref, value):
+    u = sh.place("KY-016", ref, x, y, value)
+    down_to(u.p("-"), 5.08)
+    return u
+
+# ==================================================================== ROOMS
+def room(bx, n):
+    v5, v3 = f"+5V_R{n}", f"+3V3_R{n}"
+    sh.box(bx, 262, bx + 254, 575, f"Room {n} node - ESP32 DevKit")
+    TIP = bx + 150.0
+    esp = sh.place("ESP32-DevKitC_Room", f"A{n}", bx + 45, 400.05, "ESP32 DevKit")
+    esp_power(esp, v5, v3)
+    ch = Chan(esp.p("GPIO21 SDA")[0] + 7.62)
+    u_bme = bme(TIP + 12.7, 300, v3, f"U{n}01")
+    u_ina = ina(TIP + 13.97, 345, v3, f"U{n}02", f"INA226 room {n}",
+                ("pwr", "+5V"), ("pwr", v5), flag_load=True)
+    u_ds = ds18(TIP + 10.16, 395, v3, f"U{n}03")
+    u_lk = leak(TIP + 12.7, 432, f"U{n}04", "leak probe, bathroom")
+    u_li = light(TIP + 11.43, 475, f"D{n}01", f"KY-016 room light")
+    sh.net(ch.n(), [esp.p("GPIO21 SDA"), u_bme.p("SDA"), u_ina.p("SDA")])
+    sh.net(ch.n(), [esp.p("GPIO22 SCL"), u_bme.p("SCL"), u_ina.p("SCL")])
+    sh.net(ch.n(), [esp.p("GPIO4 1W"), u_ds.p("DQ")])
+    pullup(TIP - 10.16, u_ds.p("DQ")[1], v3)
+    sh.net(ch.n(), [esp.p("GPIO32"), u_lk.p("+")])
+    sh.net(ch.n(), [esp.p("GPIO34 ADC"), u_lk.p("S")])
+    sh.net(ch.n(), [esp.p("GPIO25"), u_li.p("R")])
+    sh.net(ch.n(), [esp.p("GPIO26"), u_li.p("G")])
+    sh.net(ch.n(), [esp.p("GPIO27"), u_li.p("B")])
+    T = [f"Everything in room {n} draws from +5V_R{n}, so U{n}02 is the room's",
+         "electricity meter: board, sensors and light together.",
+         "Leak probe: powered from GPIO32 only while it is read (slows",
+         "corrosion). GPIO34 is ADC1, which keeps working with Wi-Fi on.",
+         "Light: all three colours on = white. 150 Ohm per colour on the board.",
+         "Pull-up: 4.7k, or two 10k from the S3 tech kit in parallel. A KY-001",
+         "has one on board - then leave this resistor out."]
+    for i, t in enumerate(T):
+        sh.text(t, bx + 4, 530 + i * 4.6, 1.8)
+
+room(16, 1)
+room(280, 2)
+
+# =============================================================== COMMON AREA
+# Parts on both sides of the board, like the DevKit's two headers.
+bx = 544
+sh.box(bx, 262, 830, 575, "Common area node - ESP32 DevKit")
+XE = bx + 125.0
+espC = sh.place("ESP32-DevKitC_Common", "A3", XE, 412.75, "ESP32 DevKit")
+esp_power(espC, "+5V", "+3V3_C")
+TIP = XE + 45.0
+c_bme = bme(TIP + 12.7, 300, "+3V3_C", "U301")
+c_lux = sh.place("TSL2561_Grove", "U302", TIP + 13.97, 345, "TSL2561 Grove 0x29")
+powered(c_lux, "+3V3_C")
+c_ina = ina(TIP + 13.97, 392, "+3V3_C", "U303", "INA226 whole model",
+            ("label", "VBANK"), ("pwr", "+5V"))
+c_ds = ds18(TIP + 10.16, 446.5, "+3V3_C", "U304")
+chR = Chan(espC.p("GPIO21 SDA")[0] + 7.62)
+sh.net(chR.n(), [espC.p("GPIO21 SDA"), c_bme.p("SDA"), c_lux.p("SDA"), c_ina.p("SDA")])
+sh.net(chR.n(), [espC.p("GPIO22 SCL"), c_bme.p("SCL"), c_lux.p("SCL"), c_ina.p("SCL")])
+sh.net(chR.n(), [espC.p("GPIO4 1W"), c_ds.p("DQ")])
+pullup(TIP - 10.16, c_ds.p("DQ")[1], "+3V3_C")
+LX = XE - 72.0
+c_p1 = sh.place("HC-SR501_M", "U305", LX, 300, "HC-SR501 PIR 1")
+powered(c_p1, "+5V")
+c_p2 = sh.place("HC-SR501_M", "U306", LX, 340, "HC-SR501 PIR 2")
+powered(c_p2, "+5V")
+c_co2 = sh.place("MH-Z19_M", "U307", LX, 381, "MH-Z19 CO2")
+powered(c_co2, "+5V", "Vin")
+c_lk = sh.place("WaterLevel_M", "U308", LX, 427.99, "leak probe, kitchen")
+down_to(c_lk.p("-"), 5.08)
+c_li = sh.place("KY-016_M", "D301", LX, 470, "KY-016 common light")
+down_to(c_li.p("-"), 5.08)
+chL = Chan(espC.p("GPIO35")[0] - 7.62, -2.54)
+sh.net(chL.n(), [espC.p("GPIO35"), c_p1.p("OUT")])
+sh.net(chL.n(), [espC.p("GPIO13"), c_p2.p("OUT")])
+sh.net(chL.n(), [espC.p("GPIO16 RX2"), c_co2.p("TX")])
+sh.net(chL.n(), [espC.p("GPIO17 TX2"), c_co2.p("RX")])
+sh.net(chL.n(), [espC.p("GPIO32"), c_lk.p("+")])
+sh.net(chL.n(), [espC.p("GPIO34 ADC"), c_lk.p("S")])
+sh.net(chL.n(), [espC.p("GPIO25"), c_li.p("R")])
+sh.net(chL.n(), [espC.p("GPIO26"), c_li.p("G")])
+sh.net(chL.n(), [espC.p("GPIO27"), c_li.p("B")])
+T = ["U303 sits between the powerbank and the +5V rail: it measures the whole model.",
+     "Light on when either PIR fires and the TSL2561 reads dark; off after the hold time.",
+     "HC-SR501 and MH-Z19 need 5 V supply; their signal pins are 3.3 V, safe for the ESP32.",
+     "MH-Z19 crosses over: its TX goes to RX2 (GPIO16), its RX to TX2 (GPIO17)."]
+for i, t in enumerate(T):
+    sh.text(t, bx + 4, 548 + i * 4.6, 1.8)
+
+# ================================================================== ENTRANCE
+bx = 340
+sh.box(bx, 20, 600, 250, "Entrance node - ESP32 DevKit")
+TIP = bx + 160.0
+espE = sh.place("ESP32-DevKitC_Entrance", "A4", bx + 45, 121.92, "ESP32 DevKit")
+esp_power(espE, "+5V", "+3V3_E")
+ch = Chan(espE.p("GPIO5 SS")[0] + 7.62)
+e_rc = sh.place("RC522", "U401", TIP + 15.24, 58, "RC522 card reader")
+powered(e_rc, "+3V3_E", "3.3V")
+sh.wire(e_rc.p("IRQ"), (e_rc.p("IRQ")[0] + 5.08, e_rc.p("IRQ")[1]))
+sh.nc((e_rc.p("IRQ")[0] + 5.08, e_rc.p("IRQ")[1]))
+e_bme = bme(TIP + 12.7, 103, "+3V3_E", "U402")
+e_ina = ina(TIP + 13.97, 147.32, "+3V3_E", "U403", "INA226 solar",
+            ("label", "PV+"), ("label", "VCHG"))
+e_bz = sh.place("KY-012", "BZ401", TIP + 10.16, 181, "KY-012 buzzer")
+up_to(e_bz.p("+"), "+3V3_E", 4.0)
+down_to(e_bz.p("-"), 5.08)
+e_li = light(TIP + 11.43, 208, "D401", "KY-016 entry red/green")
+sh.nc(e_li.p("B"))
+sh.net(ch.n(), [espE.p("GPIO5 SS"), e_rc.p("SDA/SS")])
+sh.net(ch.n(), [espE.p("GPIO18 SCK"), e_rc.p("SCK")])
+sh.net(ch.n(), [espE.p("GPIO23 MOSI"), e_rc.p("MOSI")])
+sh.net(ch.n(), [espE.p("GPIO19 MISO"), e_rc.p("MISO")])
+sh.net(ch.n(), [espE.p("GPIO14"), e_rc.p("RST")])
+sh.net(ch.n(), [espE.p("GPIO21 SDA"), e_bme.p("SDA"), e_ina.p("SDA")])
+sh.net(ch.n(), [espE.p("GPIO22 SCL"), e_bme.p("SCL"), e_ina.p("SCL")])
+sh.net(ch.n(), [espE.p("GPIO33"), e_bz.p("S")])
+sh.net(ch.n(), [espE.p("GPIO25"), e_li.p("R")])
+sh.net(ch.n(), [espE.p("GPIO26"), e_li.p("G")])
+T = ["RC522 is 3.3 V only - 5 V on its supply pin destroys it.",
+     "U402 is the outdoor BME280, on the outside wall by the door.",
+     "Green = card accepted, red = refused or door closing (D19).",
+     "U403 measures what the panel delivers into the powerbank."]
+for i, t in enumerate(T):
+    sh.text(t, bx + 4, 228 + i * 4.6, 1.8)
+
+# ==================================================================== CAMERA
+sh.box(610, 20, 830, 72, "Entrance camera - ESP32-CAM")
+cam = sh.place("ESP32-CAM", "A5", 650, 48, "ESP32-CAM")
+up_to(cam.p("5V"), "+5V", 4.0)
+down_to(cam.p("GND"), 4.0)
+sh.wire(cam.p("3V3"), (cam.p("3V3")[0] + 5.08, cam.p("3V3")[1]))
+sh.nc((cam.p("3V3")[0] + 5.08, cam.p("3V3")[1]))
+sh.text("Outside, aimed at the card reader.", 680, 40, 1.8)
+sh.text("Own Wi-Fi; only 5 V and GND are wired.", 680, 44.6, 1.8)
+sh.text("Flash it on its own USB adapter, then", 680, 49.2, 1.8)
+sh.text("move it to the rail.", 680, 53.8, 1.8)
+
+# ===================================================================== NOTES
+sh.box(610, 80, 830, 250, "Read this before wiring anything")
+NOTES = [
+ ("What this sheet is", True),
+ ("The final model: four ESP32 DevKits (room 1, room 2, common area,", False),
+ ("entrance) and one ESP32-CAM. Every part is borrowable from Fontys", False),
+ ("Aura; nothing on this sheet is bought. Bench version: bench_wiring.svg.", False),
+ ("", False),
+ ("Power", True),
+ ("1  One powerbank feeds one 5 V rail. +3V3_R1, +3V3_R2, +3V3_C and", False),
+ ("   +3V3_E are four separate nets, each one board's own regulator.", False),
+ ("   Never link them.", False),
+ ("2  One common ground. A floating ground gives drifting readings.", False),
+ ("3  Do not plug a node into USB while it is on the rail unless the", False),
+ ("   board has a diode on VIN. Flash with the rail disconnected.", False),
+ ("", False),
+ ("Parts that bite", True),
+ ("4  RC522 is 3.3 V only. GPIO 34-39 are input-only.", False),
+ ("5  Every node has one BME280 at 0x76 and at most one INA226 at 0x40,", False),
+ ("   so no address clashes. TSL2561 is 0x29.", False),
+ ("6  One 4.7k pull-up per 1-Wire bus, not one per sensor.", False),
+ ("7  INA226 module: check the shunt. 2 mOhm = 1.25 mA steps - fine for a", False),
+ ("   room, coarse for the panel indoors.", False),
+ ("", False),
+ ("Real building, not in the model", True),
+ ("Per-apartment kWh meter instead of an INA226, window and door", False),
+ ("contacts, a card reader per room door. See DESIGN.md section 3.4.", False),
+]
+_y = 90.0
+for txt, bold in NOTES:
+    if txt:
+        sh.text(txt, 613, _y, 2.0 if bold else 1.75, "left top", bold)
+    _y += 5.0 if bold else 4.4
 
 # ---- sanity check: collinear overlapping wires would merge two nets -------
 def check_overlaps():
@@ -609,50 +657,6 @@ def check_overlaps():
                     if hi - lo > 1e-6:
                         bad.append((axis, k, segs[i], segs[j]))
     return bad
-
-# ===================================================================== NOTES
-sh.box(486, 266, 834, 516, "Read this before wiring anything")
-NOTES = [
- ("Where these nets come from", True),
- ("Pin numbers follow docs/DESIGN.md 4.2; parts and quantities follow", False),
- ("docs/HARDWARE-BOM.md. Board symbols show only the pins each node uses.", False),
- ("", False),
- ("Power", True),
- ("1  Nodes A, B and both cameras run off the 5 V mains rail. Node C runs off", False),
- ("   the cell. DESIGN.md 4.1 still shows the older single merged rail; the BOM", False),
- ("   of 9 Nov splits them, and this sheet follows the BOM.", False),
- ("2  +3V3_A, +3V3_B and +3V3_C are three separate nets. Each is one board's", False),
- ("   own regulator output. Never link them.", False),
- ("3  One common ground, at TB1. Floating grounds give drifting readings and", False),
- ("   you will lose days to it in software.", False),
- ("", False),
- ("Parts that bite", True),
- ("4  RC522 is 3.3 V only. 5 V on VCC destroys it. Only SPI device on the model.", False),
- ("5  ESP32-CAM pulls 300 mA peaks: 470 uF at its own pins, fed from the 5 V", False),
- ("   rail, never from another board's 3V3 regulator.", False),
- ("6  Each DS18B20 bus needs one 4.7 kOhm pull-up, not one per sensor.", False),
- ("7  I2C addresses: BME280 0x76 / 0x77, BH1750 0x23, INA219 0x40. Only two", False),
- ("   BME280 can share a bus - the address pin has two states and no third.", False),
- ("8  GPIO 6-11 are the flash chip. GPIO 34-39 are input-only: no LED, no", False),
- ("   buzzer, no output of any kind on those.", False),
- ("9  100 nF from VCC to GND at every sensor (W8). Not drawn per part here;", False),
- ("   fit them anyway.", False),
- ("", False),
- ("Not on this sheet", True),
- ("S9 LD2410 radar, S10 MH-Z19C CO2, S11 LD2450 and A2 WS2812B are could-haves.", False),
- ("A5 relay and the fourth BME280 are spares. Door contacts, strikes and a", False),
- ("per-room RC522 are building-level parts, excluded from the model (BOM 1b).", False),
- ("", False),
- ("Wiring", True),
- ("Silicone 26 AWG for every run inside the model (W4). Dupont jumper wire is", False),
- ("solid-core and snaps where it leaves a printed channel - that is the single", False),
- ("most common way a demo dies on the day. JST-XH at every room (W5).", False),
-]
-_y = 278.0
-for txt, bold in NOTES:
-    if txt:
-        sh.text(txt, 490, _y, 2.2 if bold else 1.9, "left top", bold)
-    _y += 5.2 if bold else 4.6
 
 # =================================================================== EMIT
 def inst_sexp(inst):
@@ -694,12 +698,12 @@ sch = ['(kicad_sch (version 20231120) (generator "housing_gen") (generator_versi
        f'  (uuid "{ROOT_UUID}")',
        '  (paper "A1")',
        '  (title_block',
-       '    (title "HouseMe! - wiring of the 1:25 model")',
-       '    (date "2026-11-11")',
-       '    (rev "A")',
+       '    (title "HouseMe! - final wiring of the 1:25 model")',
+       '    (date "2026-11-19")',
+       '    (rev "B")',
        '    (company "Challenge 3 - PR.Student Housing BV - Fontys ICT")',
-       '    (comment 1 "Nets from docs/DESIGN.md 4.2; parts from docs/HARDWARE-BOM.md")',
-       '    (comment 2 "Board symbols show only the pins used on that node")',
+       '    (comment 1 "Four ESP32 nodes + ESP32-CAM; pins match DESIGN.md 4.2 and bench_wiring.svg")',
+       '    (comment 2 "Board symbols show only the pins used on that node; pin number = GPIO number")',
        '    (comment 3 "Generated from electronics/gen_sch.py - edit the script, not the sheet")',
        '  )',
        '  (lib_symbols']

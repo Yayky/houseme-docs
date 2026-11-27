@@ -39,3 +39,6 @@ model/print/
 docs/docx/
 
 electronics/exclude/
+
+.claude/
+.venv/

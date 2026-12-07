@@ -44,4 +44,7 @@ electronics/exclude/
 .venv/
 # HouseMe node firmware: Wi-Fi and broker passwords (DESIGN.md D16)
 firmware/houseme_node/secrets.h
+firmware/houseme_node/allowed_cards.local.h
 firmware/entrance_test/*.jpg
+
+secrets.md

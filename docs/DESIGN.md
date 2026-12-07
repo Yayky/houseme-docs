@@ -464,6 +464,25 @@ Body text at the WCAG AA contrast level, a Lighthouse accessibility score of 90 
 control reachable by keyboard, any page within two clicks of home, and no sideways scrolling on a
 phone.
 
+### 9.5 Optional card enrollment
+
+If time allows, add an **Add card** button to the admin dashboard. The operator enters a label,
+such as a room number or resident name, then taps the new card on the entrance reader.
+
+1. The dashboard starts a short enrollment window for that reader. It shows when the reader is
+   ready, and lets the operator cancel.
+2. The reader reports the next scan to that enrollment session. The dashboard shows whether the
+   card is new or already registered. The operator confirms the new card before it grants access.
+3. The entrance board saves the updated allowlist locally and acknowledges the change. The
+   dashboard shows **Added** only after that acknowledgment. The board keeps checking cards
+   locally when the laptop or server is offline.
+
+The dashboard would use the existing admin-only API boundary. Keep the label and enrollment
+history on the admin side. Use a room number by default so the demo can run without storing
+resident names. The USB relay can carry the enrollment request, scan and acknowledgment when
+this is implemented. Until then, the current USB enrollment command saves the card to the local
+firmware allowlist, and a reflash applies it.
+
 ---
 
 ## 10. What happens when things go wrong

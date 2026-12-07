@@ -6,7 +6,7 @@ Josip · Challenge 3 – Student Housing BV case · 7 December 2026
 
 Project: HouseMe! – affordable smart housing from refurbished shipping containers
 
-Part: Intelligent Technologies – common-area node, entrance node, 3D model, project organisation on GitHub
+Part: Intelligent Technologies – common-area node, entrance node, the 3D models, project organisation on GitHub
 
 Author: Josip
 
@@ -20,7 +20,7 @@ Version: 1.0 – 7 December 2026
 
 1. Introduction
 2. Project context and requirements
-3. Design work: the printed model
+3. Design work: the 3D models
 4. Hardware: components and wiring
 5. Firmware implementation
 6. Communication with the platform
@@ -32,27 +32,27 @@ Version: 1.0 – 7 December 2026
 
 ### 1.1 Purpose
 
-This document describes what I realized for the Intelligent Technologies part of HouseMe!: the generated 3D model that gets printed, the common-area and entrance sensor nodes, the shared firmware all three boards run, and the GitHub setup the six of us work in.
+This document describes what I realized for the Intelligent Technologies part of HouseMe!: the 3D model that gets printed and the model that is displayed on the website, the common-area and entrance sensor nodes, the shared firmware my nodes run, and the GitHub setup the six of us work in.
 
 ### 1.2 Scope
 
-The document covers the common-area node (`A-common`), the entrance node (`A-entrance`), the Blender and build123d scripts that produce the printed kit, and the five repositories plus the project board. The Room 1 node is Kaloyan's and is described only where the three boards share code. The broker, database, dashboard and network are owned by other team members and appear only as far as my nodes depend on them.
+The document covers the common-area node (`A-common`), the entrance node (`A-entrance`), the Blender work behind the printed parts and the website model, and the five repositories plus the project board. The Room 1 node is Kaloyan's and is described only where the three boards share code. The broker, database, dashboard and network are owned by other team members and appear only as far as my nodes depend on them.
 
 ### 1.3 How to read
 
-Chapter 2 gives the context and what was asked of my two nodes. Chapter 3 is the model: how the parts are generated instead of drawn. Chapters 4 and 5 are the build and the firmware, chapter 6 the integration with the platform, chapter 7 the testing and the parts that failed, chapter 8 the GitHub setup, and chapter 9 the results and what is still open.
+Chapter 2 gives the context and what was asked of my two nodes. Chapter 3 is the models: how the printed parts are made, and the one that goes on the website. Chapters 4 and 5 are the build and the firmware, chapter 6 the integration with the platform, chapter 7 the testing and the parts that failed, chapter 8 the GitHub setup, and chapter 9 the results and what is still open.
 
 ## 2. Project context and requirements
 
 ### 2.1 The project
 
-HouseMe! is a concept for affordable housing: comfortable living conditions in facilities that are affordable, modern, sustainable, compact and energy-efficient. The idea is a smart building made from refurbished shipping containers. The deliverable is a scaled physical model built with a 3D printer, with sensors, lighting and wiring, plus a website with a dashboard that displays the data. The project started on 2 November 2026 as part of Challenge 3 (Student Housing BV case) and is carried out by six students.
+HouseMe! is a concept for affordable housing: comfortable living conditions in facilities that are affordable, modern, sustainable, compact and energy-efficient. The idea is a smart building made from refurbished shipping containers. The deliverable is a scaled physical model built with a 3D printer, with sensors, lighting and wiring, plus a website with a dashboard that displays the data. The project started on 2 November 2026 as part of Challenge 3 (Student Housing BV case).
 
 ### 2.2 My role
 
 My focus is Intelligent Technologies, shared with Kaloyan. He took Room 1; I took the common area and the entrance, which are the two spaces where the interesting decisions live. The common area is the only room where nobody has a reason to switch the lights off, so it is where motion-driven lighting has to prove itself. The entrance is where the building decides whether to let somebody in, which is the one decision that cannot wait for a server.
 
-Next to the two nodes I generated the printed model, I did the group's GitHub setup, and I wrote the firmware that all three boards share.
+Next to the two nodes I made the printed model — the common area in particular, and the bottom floor in general — I did the group's GitHub setup, and I wrote the firmware for my nodes.
 
 ### 2.3 Architecture
 
@@ -62,15 +62,15 @@ Each node reads its own sensors, decides its own lights and door, and pushes rea
 
 From `DESIGN.md` 3.3, 4.2 and 6.1:
 
-| Item | Common area | Entrance |
-| --- | --- | --- |
-| Room ID | `A-common` | `A-entrance` |
-| Topic prefix | `houseme/blockA/common/` | `houseme/blockA/entrance/` |
-| Read interval | 2 s | 2 s |
-| Send interval | 10 s | 10 s |
-| Sensors | climate, floor temperature, light, CO₂, motion, leak probe | outdoor climate, card reader, solar panel, camera |
-| Actuators | KY-016 ceiling light | red/green door LED, KY-012 buzzer |
-| Decisions taken locally | lighting | access |
+| Item                    | Common area                                                 | Entrance                                          |
+| ----------------------- | ----------------------------------------------------------- | ------------------------------------------------- |
+| Room ID                 | `A-common`                                                | `A-entrance`                                    |
+| Topic prefix            | `houseme/blockA/common/`                                  | `houseme/blockA/entrance/`                      |
+| Read interval           | 2 s                                                         | 2 s                                               |
+| Send interval           | 10 s                                                        | 10 s                                              |
+| Sensors                 | climate, floor temperature, light, CO₂, motion, leak probe | outdoor climate, card reader, solar panel, camera |
+| Actuators               | KY-016 ceiling light                                        | red/green door LED, KY-012 buzzer                 |
+| Decisions taken locally | lighting                                                    | access                                            |
 
 The requirement IDs these cover are `M5` (local lighting loop), `M6` (per-space controller), `S7` (keycard entry), `S11` (power measurement) and `C1`/`C8` (air quality and solar).
 
@@ -82,110 +82,119 @@ The requirement IDs these cover are `M5` (local lighting loop), `M6` (per-space 
 - Readings must survive a connection loss and carry the time they were measured.
 - No credential, Wi-Fi key or card UID may enter git (`M17`).
 
-## 3. Design work: the printed model
+## 3. Design work: the 3D models
 
-### 3.1 Why the parts are generated and not drawn
+### 3.1 How the parts are made
 
-The first containers were drawn by hand in Fusion 360 and printed five times before the fits were right (`model/print/FirstTry.3mf` through `FIFTHHHTRY.gcode.3mf`). Every time a wall thickness or a door width changed, every part that touched it had to be redrawn, and one of them always got forgotten.
+The first containers were drawn in Fusion 360 and printed five times before the fits were right (`model/print/FirstTry.3mf` through `FIFTHHHTRY.gcode.3mf`). Every time a wall thickness or a door width changed, every part that touched it had to be redrawn, and one of them always got forgotten.
 
-So I stopped drawing them. The kit is now described in Python and generated: `model/gen/kit123.py` builds the solids on the build123d/OCCT kernel, `model/gen/blkit.py` wraps Blender's exact boolean solver for the parts that are easier as ordered add/subtract lists, and `model/gen/housekit.py` holds the part descriptions. One parameter change regenerates the whole kit, consistently.
+So I rebuilt the whole kit in Blender, in one file: `model/print/HouseMe.blend`. Every printable part is its own object in it — the room shells and liners, the end and side panels with their door, window and reader openings, the corridor parts, the foundation deck, sides and hatch, the trays, tiles, the stair and the alignment pins. Having them in one file instead of one file per part is what keeps them consistent: a panel and the tray it drops into sit next to each other on screen, at the same scale, so a changed thickness is visible instead of something I have to remember.
 
-Units are millimetres of the printed model: one Blender unit is 1 mm, the scale is 1:25.
+Units are millimetres of the printed model: one Blender unit is 1 mm, and the scale is 1:25.
 
-### 3.2 The parameters
+Alongside the Blender file I keep a CAD export of the same parts:
 
-Everything comes out of one parameter block, stored next to the output in `model/print/kit.json`:
+- `model/print/cad/step/` — 28 STEP files, one per part, for anybody who wants to open a part in a real CAD package rather than in Blender
+- `model/print/cad/HouseMe-all-parts.step` — all of them in one file
+- `model/print/cad/layout.json` — each part's bounding size, its position on the print grid, and its 4×4 matrix in the assembled building, so the plate layout and the assembly can be rebuilt without opening Blender
+- `model/print/ASSEMBLY-GUIDE.pdf` — the build order for whoever puts the printed parts together
 
-| Parameter | Value | What it is |
-| --- | --- | --- |
-| `BX` × `BY` × `H` | 98 × 240 × 112 mm | one container bay at 1:25 |
-| `PLINTH` | 48 mm | the service space under the ground floor |
-| `WALL` | 1.6 mm | wall thickness on the rooms with sensors |
-| `CLR` | 0.3 mm | clearance on every mating surface |
-| `CHASE` | 8 mm | cable channel width, enough for a four-wire bundle |
-| `DOOR_W` × `DOOR_H` | 36 × 80 mm | internal door |
-| `ENTR_W` × `ENTR_H` | 44 × 84 mm | front entrance |
-| `WIN_W` × `WIN_H` | 58 × 38 mm | window |
-| `MAXB` | 14 mm | widest flat ceiling that bridges without support |
+### 3.2 The sizes I built to
 
-A 40 ft container is 6058 × 2438 × 2591 mm, which at 1:25 is 242 × 98 × 104 mm. The printer plate is 256 mm, so a container prints whole.
+A 40 ft container is 6058 × 2438 × 2591 mm, which at 1:25 is 242 × 98 × 104 mm. The printer plate is 256 mm, so a container fits on it whole. The numbers the parts are built to:
+
+| Dimension                        | Value               | What it is                                         |
+| -------------------------------- | ------------------- | -------------------------------------------------- |
+| bay                              | 98 × 240 × 112 mm | one container bay at 1:25                          |
+| plinth                           | 48 mm               | the service space under the ground floor           |
+| wall                             | 1.6 mm              | wall thickness on the rooms with sensors           |
+| clearance                        | 0.3 mm              | on every mating surface                            |
+| cable chase                      | 8 mm                | enough for a four-wire bundle                      |
+| internal door                    | 36 × 80 mm         | door opening                                       |
+| front entrance                   | 44 × 84 mm         | entrance opening                                   |
+| window                           | 58 × 38 mm         | window opening                                     |
+| widest unsupported flat ceiling  | 14 mm               | above this it needs support or a rib               |
+
+The whole set is written down in `model/print/kit.json` next to the exported parts, so the file that went to the slicer and the sizes it was built to travel together.
 
 ### 3.3 Two variants
 
-The kit exists twice because the printer time did not.
+The kit exists twice, because the printer time did not.
 
-- `model/print/kit_1-25/` – 28 parts, printed as solids. Whole room shells, lounge and kitchen blocks, hall decks, plinths, roof tiles, stair, trays.
-- `model/print/flat_1-25/` – 25 parts, flat-packed by `model/gen/flatpack.py`. The same building split into panels that lie flat on the plate, which prints in a fraction of the time and needs no support.
+- `model/print/kit_1-25/` — 28 parts printed as solids: whole room shells, lounge and kitchen blocks, hall decks, plinths, roof tiles, stair, trays.
+- `model/print/flat_1-25/` — the same building split into panels that lie flat on the plate. It prints in a fraction of the time and needs almost no support, which is why the parts that actually got printed came from this set.
 
-`model/gen/plates.sh` arranges both sets onto plates; `model/print/plates_1-25/` holds the eleven plate files that went to Bambu Studio for the P1S.
+`model/print/plates_1-25/` and `flatplates_1-25/` hold the eleven plate arrangements that went into Bambu Studio for the P1S.
 
 ### 3.4 Checking before printing, not after
 
-Two scripts gate every regeneration, and both are deliberately independent of the generator, because the point is to catch the generator being wrong:
+A part that looks right in Blender can still be unprintable, and finding that out after four hours on the plate is expensive. So every export goes through two checks before it is sliced, and both are deliberately independent of how the part was made:
 
-- `model/gen/check.py` audits each STL for manifoldness, boundary and flipped edges, bounding size, volume, estimated print weight and time, and unsupported overhangs.
-- `model/gen/dfm.py` is the printability gate and exits non-zero, so a broken build cannot quietly become 44 confident files. Its checks are the ones that actually bit us, in the order they bit us: manifold, one solid per file, islands with nothing underneath, flat ceilings wider than `MAXB`, features thinner than two extrusion beads, and first-layer bed contact.
+- `model/gen/check.py` audits each exported mesh for manifoldness, boundary and flipped edges, bounding size, volume, estimated weight and print time, and unsupported overhangs.
+- `model/gen/dfm.py` is the printability gate and exits non-zero, so a bad export cannot quietly become a plate of confident-looking files. Its checks are the ones that actually bit us, in the order they bit us: manifold, one solid per file, material in a layer with nothing underneath it, flat ceilings wider than 14 mm, features thinner than two extrusion beads, and first-layer bed contact.
 
-`model/gen/fittest.py` and `model/gen/droptest.py` print small test coupons for the pin-and-socket fits instead of a whole wall.
+Before a whole wall went on the plate I printed small coupons of the pin-and-socket fits, which is how the 0.3 mm clearance was settled.
 
 ### 3.5 The electronics assembly
 
-`model/gen/assemble_electronics.py` is the script I use most in reviews. It loads the kit's own STLs, places every board, sensor and cable where it will actually sit, and then tests each cable against the plastic with a BVH tree. Where a cable has to pass through a part that has no opening for it, the spot is listed and marked in red in an `OPENINGS TO ADD` collection. That list, not the render, is the useful output: it goes straight back into the part description.
+`model/kit_assembly_electronics.blend` is the one I use most in reviews. It takes the printed parts and places every board, sensor and cable where it will actually sit, and then tests each cable against the plastic: where a cable has to pass through a part that has no opening for it, the spot is marked in red in an `OPENINGS TO ADD` collection. That list, not the render, is the useful output — it goes straight back into the part it belongs to.
 
-Nothing in that scene is modelled by hand. Board positions are read out of the `comps` lists in `kit123.py` with `ast`, because `kit123.py` imports build123d and Blender's bundled Python does not have it.
+Outputs from it:
 
-Outputs:
+- `model/kit_assembly_electronics.mp4` — the model assembling itself, part by part
+- `model/electronics_views/` — nine stills: the whole model, the foundation with the breadboard, the ground-floor reader and leak probe, the ceiling nodes on both floors, the entrance with reader, camera and outdoor sensor, and two wiring-only views with the plastic hidden
 
-- `model/student_housing.blend`, `model/student_housing_realistic.blend`, `model/kit_assembly_electronics.blend`
-- `.glb` exports of both, for the website
-- `model/kit_assembly_electronics.mp4` – the model assembling itself, part by part
-- `model/student_housing_rotation.mp4` and the environment version
-- `model/electronics_views/` – nine stills: whole model, foundation with the breadboard, ground-floor reader and leak probe, the ceiling nodes on both floors, the entrance with reader, camera and outdoor sensor, and two wiring-only views with the plastic hidden
-- `model/preview_iso.png`, `preview_top.png`, `preview_front.png`, `plan_ground.png`, `Room_Dimensions .png`
+### 3.6 The model on the website
 
-### 3.6 Wiring diagrams
+The printed kit and the model on the website are not the same model, and they should not be. The print file carries clearances, ribs and pin sockets that are there for the printer; the website model carries materials, light and surroundings and nothing that exists only for manufacturing.
 
-The bench diagram (`electronics/bench_wiring.svg`) and the model diagram (`electronics/housing_wiring.png`) are generated too, from KiCad sources with a netlist check (`electronics/exclude/check_netlist.py`), so the diagram and the pin table cannot drift apart. `electronics/common_area_breadboard.png` is the layout I actually wired the common-area board from, and the test sketch's pin comments point at it by name.
+`model/student_housing_realistic.blend` is that second model. It exports to `model/student_housing_realistic.glb` and `model/student_housing_realistic_environment.glb` for Vivien to load on the site. `model/student_housing.glb`, exported from the earlier and much simpler `model/student_housing.blend`, is the fallback for a slow connection. `model/student_housing_rotation.mp4` and the environment version are the turntable renders for the pages where a 3D viewer would be too much.
+
+Stills for the documents come from the same file: `model/preview_iso.png`, `preview_top.png`, `preview_front.png`, `plan_ground.png` and `Room_Dimensions .png`.
+
+### 3.7 Wiring diagrams
+
+The bench diagram (`electronics/bench_wiring.svg`) and the model diagram (`electronics/housing_wiring.png`) come from KiCad sources with a netlist check (`electronics/exclude/check_netlist.py`), so the diagram and the pin table cannot drift apart. `electronics/common_area_breadboard.png` is the layout I actually wired the common-area board from, and the test sketch's pin comments point at it by name.
 
 ## 4. Hardware: components and wiring
 
 ### 4.1 Components in the common area
 
-| Component | Purpose | Interface |
-| --- | --- | --- |
-| ESP32 DevKit (ESP-WROOM-32) | controller | – |
-| BME280 | air temperature, humidity, pressure | I2C, 0x76 or 0x77 |
-| Water level sensor | leak detection in the kitchen corner | analog (ADC1) |
-| KY-016 RGB LED module | ceiling light, warm white | three PWM pins |
-| HC-SR501 PIR | motion for the lighting rule | digital, G13 |
+| Component                   | Purpose                              | Interface         |
+| --------------------------- | ------------------------------------ | ----------------- |
+| ESP32 DevKit (ESP-WROOM-32) | controller                           | –                |
+| BME280                      | air temperature, humidity, pressure  | I2C, 0x76 or 0x77 |
+| Water level sensor          | leak detection in the kitchen corner | analog (ADC1)     |
+| KY-016 RGB LED module       | ceiling light, warm white            | three PWM pins    |
+| HC-SR501 PIR                | motion for the lighting rule         | digital, G13      |
 
 ### 4.2 Components in the entrance
 
-| Component | Purpose | Interface |
-| --- | --- | --- |
-| ESP32 DevKit | controller | – |
-| BME280 | outdoor climate, for the damp comparison | I2C |
-| RC522 | card reader, **3.3 V only** | SPI |
-| 4-leg RGB LED + 2 × 220 Ω | red/green door feedback | two PWM pins |
-| KY-012 buzzer | audible feedback | digital, G33 |
-| Solar panel + 220 Ω load + divider | panel voltage and power | analog (ADC1) |
-| VC0706 serial camera | picture on a denied card | UART2, 38400 baud |
+| Component                           | Purpose                                  | Interface         |
+| ----------------------------------- | ---------------------------------------- | ----------------- |
+| ESP32 DevKit                        | controller                               | –                |
+| BME280                              | outdoor climate, for the damp comparison | I2C               |
+| RC522                               | card reader, **3.3 V only**        | SPI               |
+| 4-leg RGB LED + 2 × 220 Ω         | red/green door feedback                  | two PWM pins      |
+| KY-012 buzzer                       | audible feedback                         | digital, G33      |
+| Solar panel + 220 Ω load + divider | panel voltage and power                  | analog (ADC1)     |
+| VC0706 serial camera                | picture on a denied card                 | UART2, 38400 baud |
 
 ### 4.3 Pin map
 
 Every board gives the same job the same GPIO, so a sketch moves between boards without a pin hunt. The map lives in `firmware/houseme_node/node_config.h`:
 
-| Signal | GPIO | Boards |
-| --- | --- | --- |
-| I2C SDA / SCL | 21 / 22 | all three |
-| 1-Wire (DS18B20), 4.7 kΩ pull-up | 4 | rooms |
-| Leak probe power / reading | 32 / 34 | rooms, common area |
-| Solar divider tap | 34 | entrance |
-| Light R / G / B | 25 / 26 / 27 | all three (entrance: R and G only) |
-| Motion | 13 | common area |
-| UART2 RX / TX | 16 / 17 | common area (CO₂), entrance (camera) |
-| Card reader SS, SCK, MOSI, MISO, RST | 5, 18, 23, 19, 14 | entrance |
-| Buzzer | 33 | entrance |
+| Signal                               | GPIO              | Boards                                |
+| ------------------------------------ | ----------------- | ------------------------------------- |
+| I2C SDA / SCL                        | 21 / 22           | all three                             |
+| 1-Wire (DS18B20), 4.7 kΩ pull-up    | 4                 | rooms                                 |
+| Leak probe power / reading           | 32 / 34           | rooms, common area                    |
+| Solar divider tap                    | 34                | entrance                              |
+| Light R / G / B                      | 25 / 26 / 27      | all three (entrance: R and G only)    |
+| Motion                               | 13                | common area                           |
+| UART2 RX / TX                        | 16 / 17           | common area (CO₂), entrance (camera) |
+| Card reader SS, SCK, MOSI, MISO, RST | 5, 18, 23, 19, 14 | entrance                              |
+| Buzzer                               | 33                | entrance                              |
 
 G34 is input-only and does double duty: leak reading on the room and common boards, solar on the entrance board. No board needs both.
 
@@ -273,17 +282,17 @@ Wi-Fi is retried every 10 s and MQTT every 5 s, with a 10 s keep-alive and a 5 s
 
 Topics are `houseme/blockA/<node>/<reading>`, with `<node>` being `room1`, `common` or `entrance`. Each message is one JSON object with the room, the measurement time, and the values that passed their range check.
 
-| Topic | Payload | Node |
-| --- | --- | --- |
-| `climate` | `{"room","ts","temp_c","rh_pct","pressure_hpa"}`, plus `surface_c` on the rooms | all |
-| `leak` | `{"room","ts","leak_raw","wet"}` | rooms, common |
-| `motion` | `{"room","ts","motion":true}` | common |
-| `light` | `{"room","ts","on","rgb"}` (retained) | rooms, common |
-| `entry` | `{"room","ts","uid","granted","event_id"}` | entrance |
-| `solar` | `{"room","ts","panel_v","panel_mw"}` | entrance |
-| `camera/meta` + `camera` | metadata, then the JPEG itself | entrance |
-| `status` | `{"room","online",...}` (retained, last will) | all |
-| `light/set` | `"on"`, `"off"` or `"#RRGGBB"` (incoming) | rooms, common |
+| Topic                        | Payload                                                                             | Node          |
+| ---------------------------- | ----------------------------------------------------------------------------------- | ------------- |
+| `climate`                  | `{"room","ts","temp_c","rh_pct","pressure_hpa"}`, plus `surface_c` on the rooms | all           |
+| `leak`                     | `{"room","ts","leak_raw","wet"}`                                                  | rooms, common |
+| `motion`                   | `{"room","ts","motion":true}`                                                     | common        |
+| `light`                    | `{"room","ts","on","rgb"}` (retained)                                             | rooms, common |
+| `entry`                    | `{"room","ts","uid","granted","event_id"}`                                        | entrance      |
+| `solar`                    | `{"room","ts","panel_v","panel_mw"}`                                              | entrance      |
+| `camera/meta` + `camera` | metadata, then the JPEG itself                                                      | entrance      |
+| `status`                   | `{"room","online",...}` (retained, last will)                                     | all           |
+| `light/set`                | `"on"`, `"off"` or `"#RRGGBB"` (incoming)                                     | rooms, common |
 
 Examples as they appear on the broker:
 
@@ -321,19 +330,19 @@ The common-area board was tested part by part on 27 November and the entrance bo
 
 ### 7.2 Problems and solutions
 
-| Problem | Cause | Solution |
-| --- | --- | --- |
-| MH-Z19C never replied, then replied with garbage | the module was shorted internally | checked the UART both ways and the checksum path against a known-good command, confirmed the module was dead, no replacement at ISSC; CO₂ dropped from the node and `C1` marked "Cant do" with the reason |
-| TSL2561 missing from the I2C scan while the BME280 on the same bus answered | the sensor's SCL pin was dead | proved the bus with the scan and by moving the sensor, then dropped the light sensor; the lighting rule now treats the room as always dark enough, which is documented in 5.3 instead of hidden |
-| No PIR and no INA226 available | not in stock at ISSC | the firmware keeps motion behind `HAS_PIR` so the node is complete as soon as one exists; `S11` and `open-6` marked "Cant do" with the reason |
-| ESP32-CAM would not hold a Wi-Fi connection on the bench | board and antenna | dropped the ESP32-CAM, moved to a VC0706 serial camera on the entrance board's UART2; the picture now arrives over the same cable as the logs and there is one less board to power |
-| The door stalled for seconds while a picture was taken | the capture ran inside `loop()` | capture moved to its own FreeRTOS task with request and frame queues; the loop drains frames in 48-byte pieces |
-| One leg of the door LED much brighter than the other at the same duty | different dies in one package | the green leg has its own PWM constant (`DOOR_GREEN_LEVEL`) so the two can be matched by eye |
-| The LED lit when it should have been dark | that package was common anode, an earlier one was common cathode | `DOOR_COMMON_ANODE` flag; the level is inverted in one place instead of in every call |
-| Solar never read below about 0.43 V, even in a dark room | the ESP32 ADC cannot measure under roughly 0.15 V on the pin | anything under 0.16 V on the pin is reported as 0 V, with the limit written in the code comment |
-| No powerbank to borrow | none available | the model runs from a USB charger; the panel's output is still measured and reported, but charging cannot be demonstrated, so `C8` is "Cant do" |
-| Parts that fitted in the model did not fit when printed | clearance assumed, not measured | `CLR` 0.3 mm on every mating surface, proved with the coupons from `fittest.py` and `droptest.py` before a whole wall was printed |
-| A regenerated kit silently produced unprintable parts | no check between generating and slicing | `dfm.py` as a gate that exits non-zero, plus `check.py` for the mesh audit |
+| Problem                                                                     | Cause                                                            | Solution                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| MH-Z19C never replied, then replied with garbage                            | the module was shorted internally                                | checked the UART both ways and the checksum path against a known-good command, confirmed the module was dead, no replacement at ISSC; CO₂ dropped from the node and `C1` marked "Cant do" with the reason |
+| TSL2561 missing from the I2C scan while the BME280 on the same bus answered | the sensor's SCL pin was dead                                    | proved the bus with the scan and by moving the sensor, then dropped the light sensor; the lighting rule now treats the room as always dark enough, which is documented in 5.3 instead of hidden              |
+| No PIR and no INA226 available                                              | not in stock at ISSC                                             | the firmware keeps motion behind `HAS_PIR` so the node is complete as soon as one exists; `S11` and `open-6` marked "Cant do" with the reason                                                          |
+| ESP32-CAM would not hold a Wi-Fi connection on the bench                    | board and antenna                                                | dropped the ESP32-CAM, moved to a VC0706 serial camera on the entrance board's UART2; the picture now arrives over the same cable as the logs and there is one less board to power                           |
+| The door stalled for seconds while a picture was taken                      | the capture ran inside `loop()`                                | capture moved to its own FreeRTOS task with request and frame queues; the loop drains frames in 48-byte pieces                                                                                               |
+| One leg of the door LED much brighter than the other at the same duty       | different dies in one package                                    | the green leg has its own PWM constant (`DOOR_GREEN_LEVEL`) so the two can be matched by eye                                                                                                               |
+| The LED lit when it should have been dark                                   | that package was common anode, an earlier one was common cathode | `DOOR_COMMON_ANODE` flag; the level is inverted in one place instead of in every call                                                                                                                      |
+| Solar never read below about 0.43 V, even in a dark room                    | the ESP32 ADC cannot measure under roughly 0.15 V on the pin     | anything under 0.16 V on the pin is reported as 0 V, with the limit written in the code comment                                                                                                              |
+| No powerbank to borrow                                                      | none available                                                   | the model runs from a USB charger; the panel's output is still measured and reported, but charging cannot be demonstrated, so `C8` is "Cant do"                                                            |
+| Parts that fitted in Blender did not fit when printed                       | clearance assumed, not measured                                  | 0.3 mm clearance on every mating surface, proved with small printed fit coupons before a whole wall went on the plate                                                                                         |
+| Parts that looked right in Blender were unprintable once sliced             | no check between exporting and slicing                           | `dfm.py` as a gate on every export that exits non-zero, plus `check.py` for the mesh audit                                                                                                              |
 
 ### 7.3 What the test output looks like
 
@@ -367,29 +376,29 @@ And the common-area board on 27 November, with the two broken sensors still atta
 
 Six people editing one repository produces merge conflicts all day. Six people publishing to one agreed message format produces a system. So I split the work by discipline and joined it with the message contract in `DESIGN.md` 6.1, which means nobody waits for anybody else's code to compile.
 
-| Repository | Who works in it | What is in it |
-| --- | --- | --- |
-| `houseme-docs` | everyone | analysis, advice, design, product flow, sprint plan, the model |
-| `houseme-firmware` | Josip, Kaloyan | ESP32 code for the nodes and the camera |
-| `houseme-platform` | Joensley | broker, ingest service, database, DNS, the EDUCloud servers |
-| `houseme-web` | Vivien | website, dashboard, REST API |
-| `houseme-security` | Adam, Andrei | threat model, firewall rules, WAF, test reports |
+| Repository           | Who works in it | What is in it                                                  |
+| -------------------- | --------------- | -------------------------------------------------------------- |
+| `houseme-docs`     | everyone        | analysis, advice, design, product flow, sprint plan, the model |
+| `houseme-firmware` | Josip, Kaloyan  | ESP32 code for the nodes and the camera                        |
+| `houseme-platform` | Joensley        | broker, ingest service, database, DNS, the EDUCloud servers    |
+| `houseme-web`      | Vivien          | website, dashboard, REST API                                   |
+| `houseme-security` | Adam, Andrei    | threat model, firewall rules, WAF, test reports                |
 
-Board: <https://github.com/users/Yayky/projects/1>. Everyone has push access to all five and opens a pull request on somebody else's.
+Board: [https://github.com/users/Yayky/projects/1](https://github.com/users/Yayky/projects/1). Everyone has push access to all five and opens a pull request on somebody else's.
 
 ### 8.2 The board
 
 Every item is one piece of work with one named owner. Next to GitHub's own fields I added:
 
-| Field | What it means |
-| --- | --- |
-| **Owner** | who is responsible — a person, not "the group", except for the four group decisions |
-| **Discipline** | which of our four topics it belongs to |
-| **Iteration** | which sprint, Monday to Friday |
-| **Priority** | P0 blocks somebody else, P1 is this sprint, P2 is nice to have |
-| **Size** | rough effort, XS to XL |
-| **Req ID** | the requirement from `ANALYSIS.md`, e.g. `M8` |
-| **Evidence** | a link to the thing that proves it is finished |
+| Field                | What it means                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| **Owner**      | who is responsible — a person, not "the group", except for the four group decisions |
+| **Discipline** | which of our four topics it belongs to                                               |
+| **Iteration**  | which sprint, Monday to Friday                                                       |
+| **Priority**   | P0 blocks somebody else, P1 is this sprint, P2 is nice to have                       |
+| **Size**       | rough effort, XS to XL                                                               |
+| **Req ID**     | the requirement from `ANALYSIS.md`, e.g. `M8`                                    |
+| **Evidence**   | a link to the thing that proves it is finished                                       |
 
 `Evidence` is the field that matters. An item is not done because the code runs; it is done when something exists that a teacher can look at — a pull request, a photo of the wired board, a scan log, a dashboard screenshot. That is what turns the board from a to-do list into assessable material for LO3, because GitHub timestamps every move.
 
@@ -430,26 +439,27 @@ The weekly rhythm from `GROUP_RULES.md` is attached to the board: Monday plan, W
 
 ### 9.1 Requirements and status
 
-| Requirement | Status |
-| --- | --- |
-| One controller per space, common area and entrance (`M6`) | Done |
-| Local lighting loop, works with the broker down (`M5`) | Done |
-| Keycard entry, decided on the board (`S7`) | Done |
-| Door feedback: red/green LED and buzzer | Done |
-| Picture on a denied card | Done, over the serial camera; three shots per event, linked by `event_id` |
-| Outdoor climate for the damp comparison | Done |
-| Leak probe in the common area | Done |
-| Motion-driven light in the common area | Firmware done, no PIR available to wire |
-| Light level drives the lighting rule | Not done — TSL2561 dead, no replacement; the rule treats the room as dark |
-| CO₂ in the common area (`C1`) | Cant do — MH-Z19C shorted, none in stock |
-| Solar panel output measured (`C8`) | Measured and published; charging not demonstrable without a battery |
-| Power draw per room (`S11`) | Cant do — no INA226, no batteries |
-| Readings survive a connection loss, with their measurement time | Done, one hour in a 760-sample ring buffer |
-| Bad readings reported as faults, never invented | Done |
-| Printed kit generated and checked before printing | Done — 28 solid parts, 25 flat-pack parts, eleven plates, both gated by `dfm.py` |
-| Electronics assembly model with cable-clash list | Done |
-| Five repositories, board, team access | Done |
-| No credential in git (`M17`) | Done |
+| Requirement                                                     | Status                                                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| One controller per space, common area and entrance (`M6`)     | Done                                                                                |
+| Local lighting loop, works with the broker down (`M5`)        | Done                                                                                |
+| Keycard entry, decided on the board (`S7`)                    | Done                                                                                |
+| Door feedback: red/green LED and buzzer                         | Done                                                                                |
+| Picture on a denied card                                        | Done, over the serial camera; three shots per event, linked by `event_id`         |
+| Outdoor climate for the damp comparison                         | Done                                                                                |
+| Leak probe in the common area                                   | Done                                                                                |
+| Motion-driven light in the common area                          | Firmware done, no PIR available to wire                                             |
+| Light level drives the lighting rule                            | Not done — TSL2561 dead, no replacement; the rule treats the room as dark          |
+| CO₂ in the common area (`C1`)                                | Cant do — MH-Z19C shorted, none in stock                                           |
+| Solar panel output measured (`C8`)                            | Measured and published; charging not demonstrable without a battery                 |
+| Power draw per room (`S11`)                                   | Cant do — no INA226, no batteries                                                  |
+| Readings survive a connection loss, with their measurement time | Done, one hour in a 760-sample ring buffer                                          |
+| Bad readings reported as faults, never invented                 | Done                                                                                |
+| Printed parts modelled in Blender and checked before printing   | Done — one Blender file, 28 parts, also exported to STEP, eleven plates, every export gated by `dfm.py` |
+| Electronics assembly model with cable-clash list                | Done                                                                                |
+| Website model exported for the dashboard                        | Done — `.glb` for the viewer, turntable renders for the other pages               |
+| Five repositories, board, team access                           | Done                                                                                |
+| No credential in git (`M17`)                                  | Done                                                                                |
 
 Board state at the time of writing: 30 items, 17 Done, 8 In progress, 5 Cant do.
 
@@ -458,7 +468,8 @@ Board state at the time of writing: 30 items, 17 Done, 8 In progress, 5 Cant do.
 - Part-by-part test output from both boards, as in 7.3, and `firmware/entrance_test/cam.jpg` — a picture taken by the entrance camera and downloaded over the serial line by `cam_view.py`.
 - MQTT messages on the broker, echoed on the serial monitor as they are published.
 - `electronics/common_area_breadboard.png` and `electronics/housing_wiring.png` — the layouts the boards were wired from, generated from the KiCad sources and netlist-checked.
-- `model/electronics_views/` (nine views), `model/kit_assembly_electronics.mp4`, `model/print/kit.json` with the parameter set that produced the printed parts.
+- `model/print/HouseMe.blend` with every printable part in it, the 28 STEP exports and `layout.json` in `model/print/cad/`, `model/print/ASSEMBLY-GUIDE.pdf`, and `model/print/kit.json` with the sizes the printed parts were built to.
+- `model/electronics_views/` (nine views), `model/kit_assembly_electronics.mp4`, and the `.glb` exports of the website model.
 - `docs/GITHUB-GUIDE.md`, the board with its Owner, Req ID and Evidence fields, and the commit history from 4 November onwards.
 
 ### 9.3 Still open

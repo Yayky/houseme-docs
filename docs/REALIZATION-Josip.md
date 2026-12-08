@@ -103,17 +103,17 @@ Alongside the Blender file I keep a CAD export of the same parts:
 
 A 40 ft container is 6058 × 2438 × 2591 mm, which at 1:25 is 242 × 98 × 104 mm. The printer plate is 256 mm, so a container fits on it whole. The numbers the parts are built to:
 
-| Dimension                        | Value               | What it is                                         |
-| -------------------------------- | ------------------- | -------------------------------------------------- |
-| bay                              | 98 × 240 × 112 mm | one container bay at 1:25                          |
-| plinth                           | 48 mm               | the service space under the ground floor           |
-| wall                             | 1.6 mm              | wall thickness on the rooms with sensors           |
-| clearance                        | 0.3 mm              | on every mating surface                            |
-| cable chase                      | 8 mm                | enough for a four-wire bundle                      |
-| internal door                    | 36 × 80 mm         | door opening                                       |
-| front entrance                   | 44 × 84 mm         | entrance opening                                   |
-| window                           | 58 × 38 mm         | window opening                                     |
-| widest unsupported flat ceiling  | 14 mm               | above this it needs support or a rib               |
+| Dimension                       | Value               | What it is                               |
+| ------------------------------- | ------------------- | ---------------------------------------- |
+| bay                             | 98 × 240 × 112 mm | one container bay at 1:25                |
+| plinth                          | 48 mm               | the service space under the ground floor |
+| wall                            | 1.6 mm              | wall thickness on the rooms with sensors |
+| clearance                       | 0.3 mm              | on every mating surface                  |
+| cable chase                     | 8 mm                | enough for a four-wire bundle            |
+| internal door                   | 36 × 80 mm         | door opening                             |
+| front entrance                  | 44 × 84 mm         | entrance opening                         |
+| window                          | 58 × 38 mm         | window opening                           |
+| widest unsupported flat ceiling | 14 mm               | above this it needs support or a rib     |
 
 The whole set is written down in `model/print/kit.json` next to the exported parts, so the file that went to the slicer and the sizes it was built to travel together.
 
@@ -166,7 +166,9 @@ The bench diagram (`electronics/bench_wiring.svg`) and the model diagram (`elect
 | BME280                      | air temperature, humidity, pressure  | I2C, 0x76 or 0x77 |
 | Water level sensor          | leak detection in the kitchen corner | analog (ADC1)     |
 | KY-016 RGB LED module       | ceiling light, warm white            | three PWM pins    |
-| HC-SR501 PIR                | motion for the lighting rule         | digital, G13      |
+| HC-SR501 PIR                | motion for the lighting rule         | digital, G13 — **not fitted**, see 7.2 |
+
+The common-area board is the only one of the three wired without a breadboard. After the CO₂ and light sensors dropped out it has three parts left, and three parts go straight onto the ESP32's own header pins with less to come loose than a breadboard adds.
 
 ### 4.2 Components in the entrance
 
@@ -177,7 +179,7 @@ The bench diagram (`electronics/bench_wiring.svg`) and the model diagram (`elect
 | RC522                               | card reader, **3.3 V only**        | SPI               |
 | 4-leg RGB LED + 2 × 220 Ω         | red/green door feedback                  | two PWM pins      |
 | KY-012 buzzer                       | audible feedback                         | digital, G33      |
-| Solar panel + 220 Ω load + divider | panel voltage and power                  | analog (ADC1)     |
+| 5.5 V solar panel + 220 Ω load + divider | panel voltage and power            | analog (ADC1)     |
 | VC0706 serial camera                | picture on a denied card                 | UART2, 38400 baud |
 
 ### 4.3 Pin map
@@ -238,7 +240,7 @@ The dashboard can also command it, on `houseme/blockA/common/light/set`, with `o
 
 The rule is on the board, not on the server. A resident in the common area cannot tell whether the broker is up (`D2`), and that was the point of the requirement.
 
-There is no light sensor on the node, so "is it dark enough" is currently always true. That is a stated gap, not a silent one: see 7.2.
+There is no light sensor wired to the node, so "is it dark enough" is currently always true. That is a stated gap, not a silent one: see 7.2 and 9.3.
 
 ### 5.4 Access control in the entrance
 
@@ -305,11 +307,40 @@ houseme/blockA/entrance/solar  {"room":"A-entrance","ts":"2026-12-05T14:23:10Z",
 
 The server stores the messages itself, so the nodes need no database login.
 
-### 6.2 Why the room decides, not the server
+### 6.2 The sensor registry on the server
+
+Joensley keeps a registry on the server that gives every value its own `sensor_id`, tied to a device and a room. That is the contract my two nodes have to land in, and the IDs for them are:
+
+| `sensor_id` | Type                  | Unit  | Device     | Room        | Where it comes from in my messages |
+| ------------- | --------------------- | ----- | ---------- | ----------- | ---------------------------------- |
+| 12            | `Temperature`       | C     | `ESP32_02` | Common area | `climate.temp_c`                 |
+| 13            | `Humidity`          | %     | `ESP32_02` | Common area | `climate.rh_pct`                 |
+| 14            | `Pressure`          | hPa   | `ESP32_02` | Common area | `climate.pressure_hpa`           |
+| 20            | `Water_Level`       | –    | `ESP32_02` | Common area | `leak.leak_raw`                  |
+| 21            | `Lighting_Level`    | %     | `ESP32_02` | Common area | `light.on` / `light.rgb`       |
+| 15            | `Outdoor_Temperature` | C     | `ESP32_03` | Entrance    | `climate.temp_c`                 |
+| 16            | `Outdoor_Humidity`  | %     | `ESP32_03` | Entrance    | `climate.rh_pct`                 |
+| 17            | `Outdoor_Pressure`  | hPa   | `ESP32_03` | Entrance    | `climate.pressure_hpa`           |
+| 22            | `Red_LED`           | bool  | `ESP32_03` | Entrance    | the door state, not yet published  |
+| 23            | `Green_LED`         | bool  | `ESP32_03` | Entrance    | the door state, not yet published  |
+| 24            | `Buzzer`            | bool  | `ESP32_03` | Entrance    | the beep, not yet published        |
+| 25            | `Solar_Voltage`     | V     | `ESP32_03` | Entrance    | `solar.panel_v`                  |
+
+The registry is per value, my messages are per topic with named fields, so the ingest service does the mapping. That is the right place for it: a node that has to know its own database IDs cannot be moved to another room without reflashing.
+
+Three things are worth writing down about the fit, because they are where it does not line up exactly:
+
+- **`Water_Level` has no unit.** I send `leak_raw`, the raw ADC count out of 4095, and a `wet` boolean next to it. Room 1 sends a percentage. One of the two has to give, and since the dashboard shows a bar, the percentage is the better choice — it is a one-line change on my side once we agree.
+- **`Lighting_Level` is a percentage, my `light` message is an on/off plus a hex colour.** The lamp is either off or at its warm-white setting, so the honest value is 0 or 100 until there is something to dim it with.
+- **`Red_LED`, `Green_LED` and `Buzzer` are outputs, not sensors.** The entrance board drives all three and publishes the `entry` event that caused them; it does not publish the three states themselves. Everything needed to derive them is in the event, but if the dashboard wants to show the door's own state, the board should send it rather than have the server guess.
+
+Four things my nodes publish have no `sensor_id` at all: motion, CO₂, the card event (`uid`, `granted`) and the camera. CO₂ is dead hardware and motion has no sensor, so neither is urgent. The card event is the one that matters, because `S7` is a requirement and the entry log is its evidence. It currently lives on the broker and in the serial log, not in the registry.
+
+### 6.3 Why the room decides, not the server
 
 Lighting and access are the two things a resident notices immediately, and both are decided on the board. The message that follows is a record. This cost nothing in code and it is the difference between a demo that survives the broker being restarted during a review and one that does not.
 
-### 6.3 Network path during development
+### 6.4 Network path during development
 
 The ESP32 cannot join the school VPN. During the realization phase we ran it through a laptop hotspot with a port forward to the broker, as described in Kaloyan's document for Room 1; my two nodes use the same path and the same credentials file (`secrets.h`, gitignored, with `secrets.example.h` committed in its place).
 
@@ -333,7 +364,7 @@ The common-area board was tested part by part on 27 November and the entrance bo
 | Problem                                                                     | Cause                                                            | Solution                                                                                                                                                                                                     |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | MH-Z19C never replied, then replied with garbage                            | the module was shorted internally                                | checked the UART both ways and the checksum path against a known-good command, confirmed the module was dead, no replacement at ISSC; CO₂ dropped from the node and `C1` marked "Cant do" with the reason |
-| TSL2561 missing from the I2C scan while the BME280 on the same bus answered | the sensor's SCL pin was dead                                    | proved the bus with the scan and by moving the sensor, then dropped the light sensor; the lighting rule now treats the room as always dark enough, which is documented in 5.3 instead of hidden              |
+| TSL2561 missing from the I2C scan while the BME280 on the same bus answered | the sensor's SCL pin was dead                                    | proved the bus with the scan and by moving the sensor, then dropped the light sensor from the build; the lighting rule treats the room as always dark enough, which is documented in 5.3 instead of hidden. A replacement digital light sensor is on the bench but not wired, for the reason in 9.3 |
 | No PIR and no INA226 available                                              | not in stock at ISSC                                             | the firmware keeps motion behind `HAS_PIR` so the node is complete as soon as one exists; `S11` and `open-6` marked "Cant do" with the reason                                                          |
 | ESP32-CAM would not hold a Wi-Fi connection on the bench                    | board and antenna                                                | dropped the ESP32-CAM, moved to a VC0706 serial camera on the entrance board's UART2; the picture now arrives over the same cable as the logs and there is one less board to power                           |
 | The door stalled for seconds while a picture was taken                      | the capture ran inside `loop()`                                | capture moved to its own FreeRTOS task with request and frame queues; the loop drains frames in 48-byte pieces                                                                                               |
@@ -341,8 +372,8 @@ The common-area board was tested part by part on 27 November and the entrance bo
 | The LED lit when it should have been dark                                   | that package was common anode, an earlier one was common cathode | `DOOR_COMMON_ANODE` flag; the level is inverted in one place instead of in every call                                                                                                                      |
 | Solar never read below about 0.43 V, even in a dark room                    | the ESP32 ADC cannot measure under roughly 0.15 V on the pin     | anything under 0.16 V on the pin is reported as 0 V, with the limit written in the code comment                                                                                                              |
 | No powerbank to borrow                                                      | none available                                                   | the model runs from a USB charger; the panel's output is still measured and reported, but charging cannot be demonstrated, so `C8` is "Cant do"                                                            |
-| Parts that fitted in Blender did not fit when printed                       | clearance assumed, not measured                                  | 0.3 mm clearance on every mating surface, proved with small printed fit coupons before a whole wall went on the plate                                                                                         |
-| Parts that looked right in Blender were unprintable once sliced             | no check between exporting and slicing                           | `dfm.py` as a gate on every export that exits non-zero, plus `check.py` for the mesh audit                                                                                                              |
+| Parts that fitted in Blender did not fit when printed                       | clearance assumed, not measured                                  | 0.3 mm clearance on every mating surface, proved with small printed fit coupons before a whole wall went on the plate                                                                                        |
+| Parts that looked right in Blender were unprintable once sliced             | no check between exporting and slicing                           | `dfm.py` as a gate on every export that exits non-zero, plus `check.py` for the mesh audit                                                                                                               |
 
 ### 7.3 What the test output looks like
 
@@ -439,27 +470,28 @@ The weekly rhythm from `GROUP_RULES.md` is attached to the board: Monday plan, W
 
 ### 9.1 Requirements and status
 
-| Requirement                                                     | Status                                                                              |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| One controller per space, common area and entrance (`M6`)     | Done                                                                                |
-| Local lighting loop, works with the broker down (`M5`)        | Done                                                                                |
-| Keycard entry, decided on the board (`S7`)                    | Done                                                                                |
-| Door feedback: red/green LED and buzzer                         | Done                                                                                |
-| Picture on a denied card                                        | Done, over the serial camera; three shots per event, linked by `event_id`         |
-| Outdoor climate for the damp comparison                         | Done                                                                                |
-| Leak probe in the common area                                   | Done                                                                                |
-| Motion-driven light in the common area                          | Firmware done, no PIR available to wire                                             |
-| Light level drives the lighting rule                            | Not done — TSL2561 dead, no replacement; the rule treats the room as dark          |
-| CO₂ in the common area (`C1`)                                | Cant do — MH-Z19C shorted, none in stock                                           |
-| Solar panel output measured (`C8`)                            | Measured and published; charging not demonstrable without a battery                 |
-| Power draw per room (`S11`)                                   | Cant do — no INA226, no batteries                                                  |
-| Readings survive a connection loss, with their measurement time | Done, one hour in a 760-sample ring buffer                                          |
-| Bad readings reported as faults, never invented                 | Done                                                                                |
+| Requirement                                                     | Status                                                                                                     |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| One controller per space, common area and entrance (`M6`)     | Done                                                                                                       |
+| Local lighting loop, works with the broker down (`M5`)        | Done                                                                                                       |
+| Keycard entry, decided on the board (`S7`)                    | Done                                                                                                       |
+| Door feedback: red/green LED and buzzer                         | Done                                                                                                       |
+| Picture on a denied card                                        | Done, over the serial camera; three shots per event, linked by `event_id`                                |
+| Outdoor climate for the damp comparison                         | Done                                                                                                       |
+| Leak probe in the common area                                   | Done                                                                                                       |
+| Motion-driven light in the common area                          | Firmware done, no PIR available to wire                                                                    |
+| Light level drives the lighting rule                            | Not done — the first TSL2561 was dead; a replacement is on the bench, unwired (9.3)                       |
+| CO₂ in the common area (`C1`)                                | Cant do — MH-Z19C shorted, none in stock                                                                  |
+| Solar panel output measured (`C8`)                            | Measured and published; charging not demonstrable without a battery                                        |
+| Power draw per room (`S11`)                                   | Cant do — no INA226, no batteries                                                                         |
+| Readings survive a connection loss, with their measurement time | Done, one hour in a 760-sample ring buffer                                                                 |
+| Bad readings reported as faults, never invented                 | Done                                                                                                       |
 | Printed parts modelled in Blender and checked before printing   | Done — one Blender file, 28 parts, also exported to STEP, eleven plates, every export gated by `dfm.py` |
-| Electronics assembly model with cable-clash list                | Done                                                                                |
-| Website model exported for the dashboard                        | Done — `.glb` for the viewer, turntable renders for the other pages               |
-| Five repositories, board, team access                           | Done                                                                                |
-| No credential in git (`M17`)                                  | Done                                                                                |
+| Electronics assembly model with cable-clash list                | Done                                                                                                       |
+| Website model exported for the dashboard                        | Done — `.glb` for the viewer, turntable renders for the other pages                                     |
+| Five repositories, board, team access                           | Done                                                                                                       |
+| No credential in git (`M17`)                                  | Done                                                                                                       |
+| My values land in the server's sensor registry                  | Done for climate, leak and solar; three unit and format points still to agree (6.2)                        |
 
 Board state at the time of writing: 30 items, 17 Done, 8 In progress, 5 Cant do.
 
@@ -476,6 +508,8 @@ Board state at the time of writing: 30 items, 17 Done, 8 In progress, 5 Cant do.
 
 - **Evidence links.** Several of my Done items have the status but not yet the link in the `Evidence` field. The link is the thing being assessed, so this is the first item to clear.
 - **Motion.** The common-area node is complete except for a PIR. If one turns up, it is one wire to G13 and no code change.
-- **Light level.** Worth one more attempt with a different light sensor, because the lighting rule is currently half a rule.
+- **Light level.** A working digital light sensor is on the bench. I am not fitting it before the review, and the reason is the server, not the sensor: the registry has no `sensor_id` for a lux reading, and `Lighting_Level` is the lamp's own level, not what the room measures — the `Red_LED`, `Green_LED` and `Buzzer` entries next to it are output states too. Giving lux an ID means a registry and ingest change three days before the demo, for a value nothing on the dashboard is waiting for. If there is time after the evidence links are done, the sensor is worth wiring for the lighting rule alone, with nothing published: that closes the gap in 5.3 and touches no server code.
+- **The three entrance output states.** `Red_LED`, `Green_LED` and `Buzzer` have IDs and nothing publishes them. A few lines next to the existing `entry` message would fill them.
+- **The card event has no `sensor_id`.** `S7` is a requirement and the entry log is its evidence, so this is worth asking Joensley for before the light sensor is.
 - **The buffer survives an outage, not a reset.** Moving it to flash would fix that, and nobody has needed it yet.
 - **Camera over MQTT.** The non-telemetry build publishes the JPEG on `camera`, but a picture taken while the broker is down is dropped rather than buffered. The frame queue is there; the buffer is not.

@@ -1,0 +1,465 @@
+{
+ "scale": 25.0,
+ "kernel": "build123d/OCCT",
+ "variant": "assembled",
+ "params": {
+  "scale": 25.0,
+  "BX": 98.0,
+  "BY": 240.0,
+  "H": 112.0,
+  "PLINTH": 48.0,
+  "CORR": 96.0,
+  "DOOR_W": 36.0,
+  "DOOR_H": 80.0,
+  "DDOOR_W": 72.0,
+  "WIN_W": 58.0,
+  "WIN_H": 38.0,
+  "WIN_SILL": 31.0,
+  "ENTR_W": 44.0,
+  "ENTR_H": 84.0,
+  "CLR": 0.5,
+  "WALL": 1.6,
+  "GRID": 1.6,
+  "CHASE": 8.0,
+  "RIB": 1.2,
+  "PLATE": 2.0,
+  "POST": 8.0,
+  "PIN_H": 4.0,
+  "PIN_D": 4.6,
+  "SOCK_D": 5.6,
+  "SOCK_H": 4.8,
+  "BRK": 2.0,
+  "VOID": 26.0,
+  "TRAY_H": 30.0,
+  "HEAD_MIN": 4.0,
+  "MAXB": 14.0,
+  "MULL": 2.0,
+  "MIN_RECT": 10.0,
+  "FOOT_W": 3.0,
+  "FOOT_H": 2.0,
+  "CH_BOT": 0.6,
+  "CH_PIN": 0.5,
+  "RAIL": 8.0,
+  "COL_MAX": 80.0,
+  "EAR_D": 12.0,
+  "EAR_H": 0.8,
+  "EAR_MAX": 60.0,
+  "chase_x1": 94.4,
+  "chase_x0": 86.4,
+  "rib_x1": 86.4,
+  "rib_x0": 85.2,
+  "room_x0": 1.6,
+  "room_x1": 85.2,
+  "room_y0": 1.6,
+  "room_y1": 238.4,
+  "room_cx": 43.4
+ },
+ "parts": {
+  "room_shell": {
+   "size": [
+    114.8,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 293.24,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 24 line edges",
+    "mouse ears"
+   ]
+  },
+  "room_shell_plain": {
+   "size": [
+    115.6,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 267.64,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 24 line edges",
+    "mouse ears"
+   ]
+  },
+  "room_tray": {
+   "size": [
+    93.8,
+    235.8,
+    30.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 89.49,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 32 line edges"
+   ]
+  },
+  "roof_tile": {
+   "size": [
+    90.0,
+    232.0,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 41.16,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 20 line edges"
+   ]
+  },
+  "gf_kitchen_2bay": {
+   "size": [
+    212.8,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 211.36,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 70 line edges",
+    "mouse ears"
+   ]
+  },
+  "gf_kitchen_1bay": {
+   "size": [
+    114.8,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 138.33,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 30 line edges",
+    "mouse ears"
+   ]
+  },
+  "gf_lounge_2bay": {
+   "size": [
+    212.8,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 215.16,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 62 line edges",
+    "mouse ears"
+   ]
+  },
+  "gf_lounge_1bay": {
+   "size": [
+    114.8,
+    240.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 138.33,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 30 line edges",
+    "mouse ears"
+   ]
+  },
+  "gf_hall_2bay": {
+   "size": [
+    212.8,
+    96.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 170.17,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 44 line edges",
+    "mouse ears"
+   ]
+  },
+  "gf_hall_1bay": {
+   "size": [
+    114.8,
+    96.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 114.41,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 16 line edges",
+    "mouse ears"
+   ]
+  },
+  "tray_2bay": {
+   "size": [
+    191.8,
+    235.8,
+    30.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 145.22,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 48 line edges"
+   ]
+  },
+  "tile_2bay": {
+   "size": [
+    188.0,
+    232.0,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 86.04,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 20 line edges"
+   ]
+  },
+  "tray_hall2": {
+   "size": [
+    191.8,
+    91.8,
+    30.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 69.74,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 28 line edges"
+   ]
+  },
+  "tile_hall2": {
+   "size": [
+    188.0,
+    88.0,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 31.95,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 20 line edges"
+   ]
+  },
+  "tray_hall1": {
+   "size": [
+    93.8,
+    91.8,
+    30.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 40.68,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 12 line edges"
+   ]
+  },
+  "tile_hall1": {
+   "size": [
+    90.0,
+    88.0,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 15.29,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 20 line edges"
+   ]
+  },
+  "gf_deck_2bay": {
+   "size": [
+    191.8,
+    235.8,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 88.45,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 22 line edges"
+   ]
+  },
+  "gf_deck_1bay": {
+   "size": [
+    93.8,
+    235.8,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 43.26,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 12 line edges"
+   ]
+  },
+  "gf_deck_hall2": {
+   "size": [
+    191.8,
+    91.8,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 33.66,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 20 line edges"
+   ]
+  },
+  "gf_deck_hall1": {
+   "size": [
+    93.8,
+    91.8,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 16.51,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 12 line edges"
+   ]
+  },
+  "stair": {
+   "size": [
+    87.8,
+    75.8,
+    112.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 105.0,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 36 line edges"
+   ]
+  },
+  "ff_corr_2bay": {
+   "size": [
+    212.8,
+    96.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 108.5,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 48 line edges",
+    "mouse ears"
+   ]
+  },
+  "ff_corr_1bay": {
+   "size": [
+    114.8,
+    96.0,
+    116.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 57.11,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 16 line edges",
+    "mouse ears"
+   ]
+  },
+  "plinth_2bay": {
+   "size": [
+    212.8,
+    240.0,
+    52.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 164.0,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 46 line edges",
+    "mouse ears"
+   ]
+  },
+  "plinth_1bay": {
+   "size": [
+    114.8,
+    240.0,
+    52.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 122.83,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 22 line edges",
+    "mouse ears"
+   ]
+  },
+  "plinth_hall2": {
+   "size": [
+    212.8,
+    96.0,
+    52.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 113.37,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 32 line edges",
+    "mouse ears"
+   ]
+  },
+  "plinth_hall1": {
+   "size": [
+    114.8,
+    96.0,
+    52.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 73.39,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.3 on 22 line edges",
+    "mouse ears"
+   ]
+  },
+  "plinth_hatch": {
+   "size": [
+    69.0,
+    43.5,
+    2.0
+   ],
+   "min_z": -0.0,
+   "volume_cm3": 5.9,
+   "solids": 1,
+   "valid": true,
+   "notes": [
+    "bottom chamfer 0.6 on 8 line edges"
+   ]
+  }
+ }
+}

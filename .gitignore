@@ -48,3 +48,6 @@ firmware/houseme_node/allowed_cards.local.h
 firmware/entrance_test/*.jpg
 
 secrets.md
+# The firmware lives in its own repository (github.com/Yayky/houseme-firmware).
+# Locally it is cloned into firmware/, so it is ignored here.
+firmware/
